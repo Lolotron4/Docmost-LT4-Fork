@@ -2898,5 +2898,11 @@
   "Follow {{name}}": "Follow {{name}}",
   "Following": "Following",
   "Follow": "Follow",
-  "{{name}} is presenting this page live": "{{name}} is presenting this page live"
+  "{{name}} is presenting this page live": "{{name}} is presenting this page live",
+  "Refresh preview": "Refresh preview",
+  "Couldn't refresh the preview": "Couldn't refresh the preview",
+  "Link actions": "Link actions",
+  "Remove from list": "Remove from list",
+  "Remove {{name}} from list": "Remove {{name}} from list",
+  "Failed to remove workspace from list": "Failed to remove workspace from list"
 }
