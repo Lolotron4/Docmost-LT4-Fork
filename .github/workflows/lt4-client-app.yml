@@ -148,6 +148,12 @@ jobs:
         run: |
           pnpm tauri android init --ci
           pnpm tauri icon src-tauri/icons/icon.png
+          # Eigene MainActivity: rückt die Oberfläche unter Status- und Navigationsleiste ein.
+          GEN=$(find src-tauri/gen/android/app/src/main -name MainActivity.kt | head -n 1)
+          test -n "$GEN"
+          PKG=$(grep -m1 '^package ' "$GEN")
+          sed "s/^package .*/$PKG/" android/MainActivity.kt > "$GEN"
+          grep -q setOnApplyWindowInsetsListener "$GEN"
 
       - name: APK bauen
         working-directory: apps/client-app

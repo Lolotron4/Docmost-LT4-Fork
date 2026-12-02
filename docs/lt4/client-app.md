@@ -52,6 +52,7 @@ Die Datei `lt4docs.jks` gut aufheben, sie lässt sich nicht neu erzeugen.
 - Server öffnen sich im Browser des Handys (eigene Fenster gibt es dort nicht).
 - PDF-Export fehlt noch (kein Druckdialog in der App); Word, Excel, .lt4docs und Markdown gehen.
 - Fingerabdruck kommt mit Phase 4.
+- Ab Client 0.3.3 rückt die App ihre Oberfläche unter die Statusleiste (Uhrzeit, Akku) und über die Navigationsleiste bzw. Tastatur ein. Die eigene `MainActivity` liegt in `apps/client-app/android/` und wird beim APK-Bau über die erzeugte Datei kopiert.
 
 Für eine feste Version einen Tag `client-vX.Y.Z` pushen, dann entsteht ein Release-Entwurf mit allen Dateien.
 
