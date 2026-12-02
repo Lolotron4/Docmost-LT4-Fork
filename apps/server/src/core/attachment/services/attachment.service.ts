@@ -283,7 +283,12 @@ export class AttachmentService {
     try {
       await this.storageService.upload(filePath, fileContent);
     } catch (err) {
-      this.logger.error('Error uploading file to drive:', err);
+      // LT4: echte Ursache (z. B. EACCES = keine Schreibrechte im Speicherordner) mitloggen
+      const reason = (err as Error)?.message ?? String(err);
+      this.logger.error(
+        `Error uploading file to drive (${filePath}): ${reason}`,
+        (err as Error)?.stack,
+      );
       throw new BadRequestException('Error uploading file to drive');
     }
   }
