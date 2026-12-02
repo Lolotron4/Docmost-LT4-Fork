@@ -206,7 +206,9 @@ jobs:
   # herunterladbar unter Releases (nur bei main oder manuellem Start, nicht bei Tags).
   publish:
     needs: [build, android]
-    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    # Auch veröffentlichen, wenn einzelne Plattformen fehlen (z. B. macOS-Runner
+    # nicht verfügbar): dann nur mit den Dateien, die fertig geworden sind.
+    if: ${{ always() && !startsWith(github.ref, 'refs/tags/') && (needs.android.result == 'success' || needs.build.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
