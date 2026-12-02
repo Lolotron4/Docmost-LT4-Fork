@@ -58,6 +58,10 @@ selbst. Zusätzlich meldet die App beim Hochfahren im Log
 `Dateispeicher ... ist NICHT beschreibbar`, und beim Upload steht die echte Ursache
 (z. B. `EACCES: permission denied`) im Log.
 
+Der Dateiordner lässt sich per Variable verlegen: `LT4_STORAGE_DIR` (Standard
+`DATA_DIR/docmost`). Beide Dienste nutzen denselben Wert, die Rechte werden also
+auch für einen verlegten Ordner gesetzt.
+
 Von Hand prüfen und beheben:
 
 ```
