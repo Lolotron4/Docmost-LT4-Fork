@@ -16,7 +16,7 @@ Plan für die weiteren Phasen: Dokument „LT4-Docs Client für Desktop und Andr
 2. Die Datei für dein System laden:
    - `lt4-docs-windows`: `.msi` oder `…-setup.exe`
    - `lt4-docs-linux`: `.deb` (Debian/Ubuntu) oder `.AppImage` (alle Distributionen)
-   - `lt4-docs-macos`: `.dmg` (Apple Silicon)
+   - `lt4-docs-macos`: `.dmg` als Universal-App (Apple-Chip und Intel). Hat GitHub keinen arm64-Mac frei, baut automatisch ein Intel-Runner.
    - `lt4-docs-android`: `LT4-Docs_<version>.apk`
 3. Die Dateien sind **nicht signiert**:
    - Windows: SmartScreen › „Weitere Informationen“ › „Trotzdem ausführen“.

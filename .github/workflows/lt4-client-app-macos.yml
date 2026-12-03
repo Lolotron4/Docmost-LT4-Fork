@@ -1,0 +1,68 @@
+# LT4-Fork: baut den LT4-Docs Client für macOS als Universal-App (Apple-Chip + Intel
+# in einer .dmg). Wird von lt4-client-app.yml aufgerufen, zuerst auf einem
+# arm64-Runner und, falls GitHub dafür keinen Runner hat, auf einem Intel-Runner.
+name: LT4 Client-App macOS
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/client-app/src-tauri -> target
+
+      - name: Abhängigkeiten installieren
+        run: pnpm install --frozen-lockfile
+
+      - name: Editor-Bausteine bauen
+        run: pnpm --filter @docmost/editor-ext build
+
+      - name: Oberflächen-Tests
+        working-directory: apps/client-app
+        run: pnpm test
+
+      - name: Rust-Tests
+        working-directory: apps/client-app/src-tauri
+        run: cargo test --lib
+
+      - name: Universal-App bauen
+        working-directory: apps/client-app
+        run: pnpm tauri build --target universal-apple-darwin
+
+      - name: Dateien hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: lt4-docs-macos
+          if-no-files-found: error
+          path: apps/client-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+
+      - name: Release-Entwurf
+        if: startsWith(github.ref, 'refs/tags/client-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          name: LT4-Docs Client ${{ github.ref_name }}
+          files: apps/client-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
