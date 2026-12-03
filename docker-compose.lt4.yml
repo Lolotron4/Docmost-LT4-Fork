@@ -27,6 +27,10 @@
 #   CONTAINER_APP_NAME / CONTAINER_DB_NAME / CONTAINER_REDIS_NAME  Containernamen
 #   DOCMOST_INTERNAL_NETWORK  Name des internen Netzes (Standard: lt4-dm-test)
 #   FILE_UPLOAD_SIZE_LIMIT / FILE_IMPORT_SIZE_LIMIT  z. B. 500mb / 800mb
+#   LT4_STORAGE_DIR  Eigener Host-Ordner nur für Dateien/Bilder/Sicherungen (Standard:
+#                  DATA_DIR/docmost). Im Container ist es immer /app/data/storage.
+#   Dateirechte: Der Dienst "storage-permissions" gibt diesen Dateiordner vor jedem Start
+#                  dem Benutzer node (UID 1000). Hängt Docmost beim Start, dessen Log prüfen.
 #   LT4_BACKUP_UPLOAD_LIMIT  Höchstgröße beim Hochladen einer Sicherung (Standard 20gb).
 #                  Sicherungen liegen in DATA_DIR/docmost/lt4-backups (Anleitung: docs/lt4/sicherungen.md)
 #
@@ -49,6 +53,8 @@ services:
     pull_policy: ${LT4_PULL_POLICY:-always}
     container_name: ${CONTAINER_APP_NAME:-docmost-lt4-test1}
     depends_on:
+      storage-permissions:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:
@@ -73,10 +79,26 @@ services:
       - "3000"
     restart: unless-stopped
     volumes:
-      - ${DATA_DIR:-./lt4-data}/docmost:/app/data/storage
+      - ${LT4_STORAGE_DIR:-${DATA_DIR:-./lt4-data}/docmost}:/app/data/storage
     networks:
       - lt4-internal
       - proxy
+
+  # Läuft vor jedem Start kurz als root und gibt den Dateiordner (LT4_STORAGE_DIR,
+  # Standard DATA_DIR/docmost, derselbe Mount wie beim docmost-Dienst)
+  # dem Benutzer "node" (UID 1000), unter dem Docmost läuft. Legt Docker den Ordner
+  # beim ersten Start selbst an oder wurden Dateien per sudo hineinkopiert, gehört er
+  # sonst root, und jeder Bild-Upload scheitert mit "Error uploading file to drive".
+  # Nutzt dasselbe Image wie Docmost, es wird also nichts zusätzlich geladen.
+  storage-permissions:
+    image: ${LT4_IMAGE:-ghcr.io/lolotron4/docmost-lt4-fork:main}
+    pull_policy: ${LT4_PULL_POLICY:-always}
+    user: "0:0"
+    entrypoint: ["sh", "-c", "find /app/data/storage ! -user 1000 -exec chown -h 1000:1000 {} + && echo Dateirechte ok || echo WARNUNG Dateirechte nicht anpassbar; exit 0"]
+    restart: "no"
+    volumes:
+      - ${LT4_STORAGE_DIR:-${DATA_DIR:-./lt4-data}/docmost}:/app/data/storage
+    network_mode: none
 
   # Nur wenn auf dem Server gebaut werden soll: COMPOSE_PROFILES=local-build,
   # LT4_IMAGE=docmost-lt4:local und LT4_PULL_POLICY=never setzen.

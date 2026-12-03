@@ -1,5 +1,6 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
 import { Module } from '@nestjs/common';
+import { StorageCheckService } from './storage-check/storage-check.service';
 import { PagePermissionController } from './page-permission/page-permission.controller';
 import { PagePermissionService } from './page-permission/page-permission.service';
 import { TokenModule } from '../core/auth/token.module';
@@ -74,7 +75,7 @@ import { ScimAuthGuard } from './scim/scim-auth.guard';
 @Module({
   imports: [TokenModule, AuthModule, PageModule, AttachmentModule, SpaceModule, PageAccessModule, NotificationModule, Lt4IntegrationsModule, Lt4McpModule, CollaborationModule, WorkspaceModule, GroupModule],
   controllers: [PagePermissionController, MfaController, JoinCodeController, SessionNameController, SsoController, BaseController, AiController, TemplateController, PersonalSpaceController, AnnouncementController, ApiKeyController, DocxExportController, PageVerificationController, ReadConfirmationController, AuditLogController, SecuritySettingsController, AttachmentSearchController, LdapController, RoleController, AssignmentController, PageStatsController, WebhookController, BackupController, TaskController, ScimController, ScimSettingsController],
-  providers: [PagePermissionService, MfaService, JoinCodeService, SsoProviderService, SsoAuthService, BaseService, AiService, TemplateService, TemplateAccessService, PersonalSpaceService, AnnouncementService, ApiKeyService, DocxExportService, PageVerificationService, PageVerificationSchedulerService, ReadConfirmationService, ImportImageStoreService, DocxImportService, PdfImportService, AttachmentIndexService, LdapService, RoleService, AssignmentService, PageStatsService, WebhookService, WebhookDispatcherService, BackupService, TaskService, TaskReminderService, ScimService, ScimTokenService, ScimAuthGuard],
+  providers: [PagePermissionService, MfaService, JoinCodeService, SsoProviderService, SsoAuthService, BaseService, AiService, TemplateService, TemplateAccessService, PersonalSpaceService, AnnouncementService, ApiKeyService, DocxExportService, PageVerificationService, PageVerificationSchedulerService, ReadConfirmationService, ImportImageStoreService, DocxImportService, PdfImportService, AttachmentIndexService, LdapService, RoleService, AssignmentService, PageStatsService, WebhookService, WebhookDispatcherService, BackupService, TaskService, TaskReminderService, ScimService, ScimTokenService, ScimAuthGuard, StorageCheckService],
   exports: [MfaService, TemplateAccessService],
 })
 export class Lt4Module {}

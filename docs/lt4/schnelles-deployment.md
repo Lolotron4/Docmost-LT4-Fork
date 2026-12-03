@@ -44,3 +44,27 @@ Git-Stacks sonst immer auf dem Server baut. Ohne Variablen wird
 
 Im Stack setzen: `COMPOSE_PROFILES=local-build`, `LT4_IMAGE=docmost-lt4:local`,
 `LT4_PULL_POLICY=never`. Dann baut der Hilfsdienst `docmost-build` das Image.
+
+## Bilder lassen sich nicht hochladen ("Error uploading file to drive")
+
+Docmost läuft im Container als Benutzer `node` (UID 1000). Der Dateiordner
+`DATA_DIR/docmost` ist per Bind-Mount eingebunden, es gelten also die Rechte des
+Ordners auf dem Host. Hat Docker den Ordner beim ersten Start selbst angelegt (als
+`root`) oder wurden Dateien per `sudo cp` hineinkopiert, darf die App dort nicht
+schreiben, und jeder Upload scheitert.
+
+Seit LT4 v1.14.1 behebt das der Dienst `storage-permissions` im Stack bei jedem Start
+selbst. Zusätzlich meldet die App beim Hochfahren im Log
+`Dateispeicher ... ist NICHT beschreibbar`, und beim Upload steht die echte Ursache
+(z. B. `EACCES: permission denied`) im Log.
+
+Der Dateiordner lässt sich per Variable verlegen: `LT4_STORAGE_DIR` (Standard
+`DATA_DIR/docmost`). Beide Dienste nutzen denselben Wert, die Rechte werden also
+auch für einen verlegten Ordner gesetzt.
+
+Von Hand prüfen und beheben:
+
+```
+docker exec <app-container> sh -c 'id; ls -ld /app/data/storage; touch /app/data/storage/.probe && echo SCHREIBEN_OK'
+sudo chown -R 1000:1000 <DATA_DIR>/docmost
+```
