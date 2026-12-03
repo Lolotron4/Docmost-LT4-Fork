@@ -1,0 +1,355 @@
+// LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
+// Lückentext: Antworten speichern – je nach Block pro Person, pro Gruppe oder
+// gemeinsam für alle. Ausgewertet wird immer gegen den aktuellen Seiteninhalt,
+// damit spätere Korrekturen an den Lösungen zählen.
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectKysely } from 'nestjs-kysely';
+import { sql } from 'kysely';
+import { KyselyDB } from '@docmost/db/types/kysely.types';
+import { Page, User } from '@docmost/db/types/entity.types';
+import { PageRepo } from '@docmost/db/repos/page/page.repo';
+import { PageAccessService } from '../../core/page/page-access/page-access.service';
+import { ReadConfirmationService } from '../read-confirmation/read-confirmation.service';
+import {
+  CLOZE_MAX_ANSWER_LENGTH,
+  CLOZE_MAX_GAPS,
+  clozeGaps,
+  scoreCloze,
+} from '@docmost/editor-ext';
+
+export type ClozeScope = 'person' | 'group' | 'all';
+
+type ClozeNodeAttrs = {
+  clozeId: string;
+  title?: string;
+  text?: string;
+  caseSensitive?: boolean;
+  saveMode?: string;
+  groupIds?: string[];
+};
+
+type GroupRef = { id: string; name: string };
+
+@Injectable()
+export class ClozeService {
+  constructor(
+    @InjectKysely() private readonly db: KyselyDB,
+    private readonly pageRepo: PageRepo,
+    private readonly pageAccessService: PageAccessService,
+    private readonly readConfirmationService: ReadConfirmationService,
+  ) {}
+
+  private async loadPage(pageId: string, user: User, withContent = false): Promise<Page> {
+    const page = await this.pageRepo.findById(pageId, { includeContent: withContent });
+    if (!page || page.deletedAt || page.workspaceId !== user.workspaceId) {
+      throw new NotFoundException('Page not found');
+    }
+    await this.pageAccessService.validateCanView(page, user);
+    return page;
+  }
+
+  private async canEdit(page: Page, user: User) {
+    try {
+      await this.pageAccessService.validateCanEdit(page, user);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Alle Lückentext-Blöcke im (gespeicherten) Seiteninhalt. */
+  private findBlock(content: any, clozeId: string): ClozeNodeAttrs | null {
+    let found: ClozeNodeAttrs | null = null;
+    const walk = (node: any) => {
+      if (found || !node || typeof node !== 'object') return;
+      if (node.type === 'cloze' && node.attrs?.clozeId === clozeId) {
+        found = node.attrs;
+        return;
+      }
+      if (Array.isArray(node.content)) node.content.forEach(walk);
+    };
+    walk(content);
+    return found;
+  }
+
+  private cleanAnswers(answers: unknown): string[] {
+    if (!Array.isArray(answers)) return [];
+    return answers
+      .slice(0, CLOZE_MAX_GAPS)
+      .map((a) => (typeof a === 'string' ? a.slice(0, CLOZE_MAX_ANSWER_LENGTH) : ''));
+  }
+
+  /** Gruppen der Person (ohne die Standardgruppe "Jeder"). */
+  private async userGroups(user: User): Promise<GroupRef[]> {
+    return this.db
+      .selectFrom('groupUsers')
+      .innerJoin('groups', 'groups.id', 'groupUsers.groupId')
+      .select(['groups.id', 'groups.name'])
+      .where('groupUsers.userId', '=', user.id)
+      .where('groups.workspaceId', '=', user.workspaceId)
+      .where('groups.isDefault', '=', false)
+      .orderBy('groups.name')
+      .execute();
+  }
+
+  /** Prüft, wohin gespeichert werden darf, und liefert den Schlüssel. */
+  private async resolveScope(
+    page: Page,
+    user: User,
+    scope: ClozeScope,
+    groupId: string | null | undefined,
+    clozeId: string,
+    write: boolean,
+  ): Promise<{ scopeKey: string; groupId: string | null }> {
+    if (scope === 'person') return { scopeKey: `u:${user.id}`, groupId: null };
+    if (scope === 'all') {
+      // "Für alle – Lösungen": nur mit Schreibrecht; "Für alle – Bearbeitung": alle Lesenden
+      if (write && !(await this.canEdit(page, user))) {
+        const full = await this.pageRepo.findById(page.id, { includeContent: true });
+        if (this.findBlock(full?.content, clozeId)?.saveMode !== 'allEdit') {
+          throw new ForbiddenException();
+        }
+      }
+      return { scopeKey: 'all', groupId: null };
+    }
+    if (!groupId) throw new BadRequestException('groupId required');
+    const groups = await this.userGroups(user);
+    if (!groups.some((g) => g.id === groupId)) throw new ForbiddenException();
+    if (write) {
+      const full = await this.pageRepo.findById(page.id, { includeContent: true });
+      const block = this.findBlock(full?.content, clozeId);
+      const allowed = block?.groupIds;
+      if (Array.isArray(allowed) && allowed.length && !allowed.includes(groupId)) {
+        throw new ForbiddenException();
+      }
+    }
+    return { scopeKey: `g:${groupId}`, groupId };
+  }
+
+  /** Eigene, Gruppen- und gemeinsame Antworten für alle Lückentexte einer Seite. */
+  async mine(pageId: string, user: User) {
+    const page = await this.loadPage(pageId, user);
+    const groups = await this.userGroups(user);
+    const keys = [`u:${user.id}`, 'all', ...groups.map((g) => `g:${g.id}`)];
+    const rows = await this.db
+      .selectFrom('lt4ClozeAnswers')
+      .leftJoin('users', 'users.id', 'lt4ClozeAnswers.userId')
+      .select([
+        'lt4ClozeAnswers.clozeId',
+        'lt4ClozeAnswers.scopeKey',
+        'lt4ClozeAnswers.answers',
+        'lt4ClozeAnswers.checkCount',
+        'lt4ClozeAnswers.lastCheckedAt',
+        'lt4ClozeAnswers.updatedAt',
+        'users.name as updatedByName',
+      ])
+      .where('lt4ClozeAnswers.pageId', '=', page.id)
+      .where('lt4ClozeAnswers.scopeKey', 'in', keys)
+      .execute();
+    return {
+      canEdit: await this.canEdit(page, user),
+      groups,
+      items: rows.map((r) => ({ ...r, answers: this.cleanAnswers(r.answers) })),
+    };
+  }
+
+  async save(
+    dto: {
+      pageId: string;
+      clozeId: string;
+      scope: ClozeScope;
+      groupId?: string | null;
+      answers: string[];
+      checked?: boolean;
+    },
+    user: User,
+  ) {
+    const page = await this.loadPage(dto.pageId, user);
+    const { scopeKey, groupId } = await this.resolveScope(
+      page,
+      user,
+      dto.scope,
+      dto.groupId,
+      dto.clozeId,
+      true,
+    );
+    const answers = this.cleanAnswers(dto.answers);
+    const json = JSON.stringify(answers);
+    const now = new Date();
+    const checked = !!dto.checked;
+    const row = await this.db
+      .insertInto('lt4ClozeAnswers')
+      .values({
+        workspaceId: page.workspaceId,
+        pageId: page.id,
+        clozeId: dto.clozeId,
+        scopeKey,
+        userId: user.id,
+        groupId,
+        answers: sql`${json}::text::jsonb`,
+        checkCount: checked ? 1 : 0,
+        lastCheckedAt: checked ? now : null,
+        updatedAt: now,
+      })
+      .onConflict((oc) =>
+        oc.columns(['pageId', 'clozeId', 'scopeKey']).doUpdateSet({
+          answers: sql`${json}::text::jsonb`,
+          userId: user.id,
+          updatedAt: now,
+          ...(checked
+            ? {
+                checkCount: sql`lt4_cloze_answers.check_count + 1`,
+                lastCheckedAt: now,
+              }
+            : {}),
+        }),
+      )
+      .returning(['clozeId', 'scopeKey', 'answers', 'checkCount', 'lastCheckedAt', 'updatedAt'])
+      .executeTakeFirst();
+    return { ...row, answers: this.cleanAnswers(row?.answers) };
+  }
+
+  /**
+   * Antworten löschen: die eigenen bzw. der eigenen Gruppe (bei "alle" nur mit
+   * Schreibrecht). Mit scopeKey (aus der Übersicht) nur mit Schreibrecht.
+   */
+  async reset(
+    dto: {
+      pageId: string;
+      clozeId: string;
+      scope?: ClozeScope;
+      groupId?: string | null;
+      scopeKey?: string | null;
+    },
+    user: User,
+  ) {
+    const page = await this.loadPage(dto.pageId, user);
+    let scopeKey: string;
+    if (dto.scopeKey) {
+      if (!(await this.canEdit(page, user))) throw new ForbiddenException();
+      scopeKey = dto.scopeKey;
+    } else {
+      scopeKey = (
+        await this.resolveScope(page, user, dto.scope || 'person', dto.groupId, dto.clozeId, true)
+      ).scopeKey;
+    }
+    await this.db
+      .deleteFrom('lt4ClozeAnswers')
+      .where('pageId', '=', page.id)
+      .where('clozeId', '=', dto.clozeId)
+      .where('scopeKey', '=', scopeKey)
+      .execute();
+    return { success: true };
+  }
+
+  /** Übersicht für alle, die die Seite bearbeiten dürfen. */
+  async results(pageId: string, clozeId: string, user: User) {
+    const page = await this.loadPage(pageId, user, true);
+    if (!(await this.canEdit(page, user))) throw new ForbiddenException();
+
+    const block = this.findBlock(page.content, clozeId);
+    const gaps = block ? clozeGaps(block.text) : [];
+    const mode = (block?.saveMode as string) || 'person';
+
+    const rows = await this.db
+      .selectFrom('lt4ClozeAnswers')
+      .leftJoin('users', 'users.id', 'lt4ClozeAnswers.userId')
+      .leftJoin('groups', 'groups.id', 'lt4ClozeAnswers.groupId')
+      .select([
+        'lt4ClozeAnswers.scopeKey',
+        'lt4ClozeAnswers.userId',
+        'lt4ClozeAnswers.groupId',
+        'lt4ClozeAnswers.answers',
+        'lt4ClozeAnswers.checkCount',
+        'lt4ClozeAnswers.lastCheckedAt',
+        'lt4ClozeAnswers.updatedAt',
+        'users.name as userName',
+        'users.avatarUrl',
+        'groups.name as groupName',
+      ])
+      .where('lt4ClozeAnswers.pageId', '=', page.id)
+      .where('lt4ClozeAnswers.clozeId', '=', clozeId)
+      .execute();
+
+    const kindOf = (key: string) =>
+      key === 'all' ? 'all' : key.startsWith('g:') ? 'group' : 'person';
+
+    const result = rows
+      .filter((r) => kindOf(r.scopeKey) !== 'person' || r.userId)
+      .map((r) => {
+        const answers = this.cleanAnswers(r.answers);
+        const score = block
+          ? scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive })
+          : { correct: 0, total: 0, filled: 0, results: [] as boolean[] };
+        const kind = kindOf(r.scopeKey);
+        return {
+          scopeKey: r.scopeKey,
+          kind,
+          label:
+            kind === 'all' ? null : kind === 'group' ? r.groupName : r.userName,
+          avatarUrl: kind === 'person' ? r.avatarUrl : null,
+          updatedByName: r.userName,
+          answers,
+          ...score,
+          checkCount: r.checkCount,
+          lastCheckedAt: r.lastCheckedAt,
+          updatedAt: r.updatedAt,
+        };
+      })
+      .sort((a, b) => {
+        // aktueller Modus zuerst, dann nach Name
+        const am = a.kind === mode ? 0 : 1;
+        const bm = b.kind === mode ? 0 : 1;
+        return am - bm || String(a.label ?? '').localeCompare(String(b.label ?? ''), 'de');
+      });
+
+    // Wer fehlt noch? Personen (Modus Person) bzw. Gruppen (Modus Gruppe)
+    let missing: { id: string; name: string | null }[] = [];
+    try {
+      if (mode === 'person') {
+        const answered = new Set(result.filter((r) => r.kind === 'person').map((r) => r.scopeKey));
+        missing = (await this.readConfirmationService.audience(page))
+          .filter((u) => !answered.has(`u:${u.id}`))
+          .map((u) => ({ id: u.id, name: u.name }));
+      } else if (mode === 'group') {
+        const answered = new Set(result.filter((r) => r.kind === 'group').map((r) => r.scopeKey));
+        let q = this.db
+          .selectFrom('groups')
+          .select(['id', 'name'])
+          .where('workspaceId', '=', page.workspaceId)
+          .where('isDefault', '=', false);
+        const allowed = Array.isArray(block?.groupIds) ? block.groupIds : [];
+        if (allowed.length) q = q.where('id', 'in', allowed);
+        const groups = await q.orderBy('name').execute();
+        missing = groups.filter((g) => !answered.has(`g:${g.id}`));
+      }
+    } catch {
+      missing = [];
+    }
+
+    return {
+      found: !!block,
+      mode,
+      title: block?.title ?? '',
+      gaps: gaps.map((g) => g.answers),
+      rows: result,
+      missing,
+    };
+  }
+
+  /** Gruppen zur Auswahl im Bearbeiten-Dialog. */
+  async groups(user: User) {
+    return this.db
+      .selectFrom('groups')
+      .select(['id', 'name'])
+      .where('workspaceId', '=', user.workspaceId)
+      .where('isDefault', '=', false)
+      .orderBy('name')
+      .execute();
+  }
+}

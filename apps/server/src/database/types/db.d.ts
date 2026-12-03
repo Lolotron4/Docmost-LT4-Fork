@@ -869,6 +869,21 @@ export interface Lt4PageViews {
   lastViewedAt: Generated<Timestamp>;
 }
 
+export interface Lt4ClozeAnswers {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  clozeId: string;
+  scopeKey: string;
+  userId: string | null;
+  groupId: string | null;
+  answers: Generated<Json>;
+  checkCount: Generated<number>;
+  lastCheckedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4ReadConfirmations {
   id: Generated<string>;
   requestId: string;
@@ -995,6 +1010,7 @@ export interface DB {
   lt4Tasks: Lt4Tasks;
   lt4PageViews: Lt4PageViews;
   lt4ReadConfirmations: Lt4ReadConfirmations;
+  lt4ClozeAnswers: Lt4ClozeAnswers;
   aiChats: AiChats;
   aiChatMessages: AiChatMessages;
   announcements: Announcements;

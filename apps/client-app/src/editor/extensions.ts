@@ -15,6 +15,7 @@ import { ReactNodeViewRenderer } from "@tiptap/react";
 import {
   BaseEmbed,
   Callout,
+  Cloze,
   Column,
   Columns,
   DateNode,
@@ -48,6 +49,7 @@ import { MathBlockView, MathInlineView } from "./math-view";
 import StatusView from "./status-view";
 import TabsView from "./tabs-view";
 import BaseEmbedView from "./base-embed-view";
+import ClozeView from "./cloze-view";
 
 // Zellen erlauben im Server weitere Knoten (Video, Mathe ...), die der Client
 // noch nicht kennt. Hier nur die vorhandenen, sonst baut ProseMirror kein Schema.
@@ -95,6 +97,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     TabLabel,
     TabPanel,
     Status.configure({ view: StatusView }),
+    Cloze.configure({ view: ClozeView }),
     BaseEmbed.extend({
       addNodeView() {
         return ReactNodeViewRenderer(BaseEmbedView, {

@@ -21,6 +21,7 @@ import {
   OptionsAsync,
 } from './serializer';
 import { writeDocx } from './utils';
+import { clozeToBlankText, clozeWordBank } from '../cloze/cloze-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -278,6 +279,27 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   itemsByLabel(state, node) {
     state.text(node.attrs.heading || 'Pages by label');
     state.closeBlock(node);
+  },
+  // LT4: Lückentext als Arbeitsblatt (Lücken als Linie, keine Lösungen)
+  cloze(state, node) {
+    const a = node.attrs as any;
+    state.text(a.title || 'Lückentext', { bold: true });
+    state.closeBlock(node);
+    if (a.instruction) {
+      state.text(a.instruction);
+      state.closeBlock(node);
+    }
+    if (a.showWordBank) {
+      const words = clozeWordBank(a.text, a.extraWords, a.clozeId || '');
+      if (words.length) {
+        state.text(`Wörter: ${words.join(', ')}`, { italics: true });
+        state.closeBlock(node);
+      }
+    }
+    for (const line of clozeToBlankText(a.text, '_______________').split('\n')) {
+      if (line) state.text(line);
+      state.closeBlock(node);
+    }
   },
   pageBreak(state, node) {
     state.closeBlock(node, { pageBreakBefore: true });

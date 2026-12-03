@@ -63,6 +63,7 @@ import {
   TabPanel,
   MicrosoftFile,
   MicrosoftFolder,
+  Cloze,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -157,6 +158,7 @@ export const tiptapExtensions = [
   IntegrationMention,
   MicrosoftFile,
   MicrosoftFolder,
+  Cloze,
 ] as any;
 
 export const templateExtensions: Extensions = [
