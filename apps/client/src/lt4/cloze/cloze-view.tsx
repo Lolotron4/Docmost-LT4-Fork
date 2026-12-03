@@ -59,7 +59,8 @@ import classes from "./cloze.module.css";
 
 const MODE_INFO: Record<ClozeSaveMode, { label: string; hint: string; color: string }> = {
   person: { label: "Saved per person", hint: "Everyone has their own answers.", color: "blue" },
-  all: { label: "Shared with everyone", hint: "One set of answers that everyone sees.", color: "grape" },
+  all: { label: "For everyone: solutions", hint: "One set of answers that everyone sees. Only people who can edit the page fill it in.", color: "grape" },
+  allEdit: { label: "For everyone: editing", hint: "One set of answers that everyone fills in and sees together.", color: "violet" },
   group: { label: "Saved per group", hint: "Each group shares one set of answers.", color: "teal" },
   none: { label: "Not saved", hint: "Answers are cleared when the page is reloaded.", color: "gray" },
 };
@@ -89,7 +90,8 @@ export default function ClozeView(props: NodeViewProps) {
   }, [words, gaps]);
 
   const mode: ClozeSaveMode = attrs.saveMode || "person";
-  const shared = mode === "all" || mode === "group";
+  const isAll = mode === "all" || mode === "allEdit";
+  const shared = isAll || mode === "group";
 
   const mine = useQuery({
     queryKey: clozeMineKey(pageId || ""),
@@ -116,7 +118,7 @@ export default function ClozeView(props: NodeViewProps) {
 
   const userId = currentUser?.user?.id ?? "guest";
   const scopeKey =
-    mode === "all" ? "all" : mode === "group" ? `g:${activeGroupId ?? "local"}` : `u:${userId}`;
+    isAll ? "all" : mode === "group" ? `g:${activeGroupId ?? "local"}` : `u:${userId}`;
   const localScope = `${clozeId}:${scopeKey}`;
 
   const [answers, setAnswers] = useState<string[]>(() =>
@@ -189,7 +191,7 @@ export default function ClozeView(props: NodeViewProps) {
       await saveClozeAnswers({
         pageId,
         clozeId,
-        scope: mode === "group" ? "group" : mode === "all" ? "all" : "person",
+        scope: mode === "group" ? "group" : isAll ? "all" : "person",
         groupId: activeGroupId,
         answers: values,
         checked: isCheck,
@@ -243,7 +245,7 @@ export default function ClozeView(props: NodeViewProps) {
           await resetClozeAnswers({
             pageId,
             clozeId,
-            scope: mode === "group" ? "group" : mode === "all" ? "all" : "person",
+            scope: mode === "group" ? "group" : isAll ? "all" : "person",
             groupId: activeGroupId,
           });
           setSaveState("idle");

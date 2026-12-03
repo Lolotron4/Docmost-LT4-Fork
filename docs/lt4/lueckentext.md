@@ -28,7 +28,8 @@ Einstellungen im Dialog:
 | Art | Gedacht für | Verhalten |
 |---|---|---|
 | **Pro Person** | Übungen, Tests | Jede Person hat eigene Antworten (auch mit nur Leserecht). |
-| **Für alle** | Lösungen | Eine gemeinsame Fassung. Ausfüllen darf nur, wer die Seite bearbeiten darf; alle anderen sehen sie nur. |
+| **Für alle: Bearbeitung** | gemeinsames Ausfüllen (ganze Klasse) | Eine gemeinsame Fassung, die alle mit Zugriff (auch nur Leserecht) zusammen ausfüllen. Änderungen anderer erscheinen nach spätestens ~10 Sekunden. |
+| **Für alle: Lösungen** | Lösungen | Eine gemeinsame Fassung. Ausfüllen darf nur, wer die Seite bearbeiten darf; alle anderen sehen sie nur. |
 | **Pro Gruppe** | Gruppenarbeit | Mitglieder einer Gruppe (Einstellungen > Gruppen, ohne „Jeder“) teilen die Antworten. Im Dialog lassen sich die Gruppen einschränken. Wer in mehreren passenden Gruppen ist, wählt oben im Block die Gruppe. Änderungen anderer erscheinen nach spätestens ~10 Sekunden. |
 | **Nicht speichern** | wiederholtes Üben | Nichts wird gespeichert; nach dem Neuladen ist alles leer. |
 

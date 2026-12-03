@@ -3537,5 +3537,13 @@
   "{{count}} groups answered_one": "1 Gruppe hat geantwortet",
   "{{count}} people answered": "{{count}} Personen haben geantwortet",
   "{{count}} people answered_one": "1 Person hat geantwortet",
-  "Text with gaps to fill in, e.g. for exercises.": "Text mit Lücken zum Ausfüllen, z. B. für Übungen."
+  "Text with gaps to fill in, e.g. for exercises.": "Text mit Lücken zum Ausfüllen, z. B. für Übungen.",
+  "For everyone": "Für alle",
+  "For everyone: editing (everyone fills in together)": "Für alle: Bearbeitung (alle füllen gemeinsam aus)",
+  "For everyone: solutions (only editors fill in)": "Für alle: Lösungen (nur mit Schreibrecht)",
+  "Everyone sees and fills in the same answers together, also with read access.": "Alle sehen dieselben Antworten und füllen sie gemeinsam aus, auch mit Leserecht.",
+  "For everyone: solutions": "Für alle: Lösungen",
+  "For everyone: editing": "Für alle: Bearbeitung",
+  "One set of answers that everyone sees. Only people who can edit the page fill it in.": "Gemeinsame Antworten für alle. Ausfüllen darf nur, wer die Seite bearbeiten darf.",
+  "One set of answers that everyone fills in and sees together.": "Gemeinsame Antworten, die alle zusammen ausfüllen und sehen."
 }

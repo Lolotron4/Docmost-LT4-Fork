@@ -213,7 +213,10 @@ function EditModal({ attrs, onClose, onSave }: { attrs: ClozeAttributes; onClose
           onChange={(v) => v && up({ saveMode: v as ClozeSaveMode })}
           data={[
             { value: "person", label: "Pro Person (z. B. Übungen, Tests)" },
-            { value: "all", label: "Für alle gemeinsam (z. B. Lösungen)" },
+            { group: "Für alle", items: [
+              { value: "allEdit", label: "Für alle: Bearbeitung (alle füllen gemeinsam aus)" },
+              { value: "all", label: "Für alle: Lösungen (nur mit Schreibrecht)" },
+            ] },
             { value: "group", label: "Pro Gruppe (z. B. Gruppenarbeit)" },
             { value: "none", label: "Nicht speichern (z. B. wiederholtes Üben)" },
           ]} />

@@ -130,14 +130,22 @@ export default function ClozeEditModal({ opened, attrs, onClose, onSave }: Props
           comboboxProps={{ withinPortal: true }}
           data={[
             { value: "person", label: t("Per person (e.g. exercises, tests)") },
-            { value: "all", label: t("Shared with everyone (e.g. solutions)") },
+            {
+              group: t("For everyone"),
+              items: [
+                { value: "allEdit", label: t("For everyone: editing (everyone fills in together)") },
+                { value: "all", label: t("For everyone: solutions (only editors fill in)") },
+              ],
+            },
             { value: "group", label: t("Per group (e.g. group work)") },
             { value: "none", label: t("Do not save (e.g. repeated practice)") },
           ]}
           description={
             saveMode === "all"
               ? t("Everyone sees the same answers. Only people who can edit the page can fill them in.")
-              : saveMode === "group"
+              : saveMode === "allEdit"
+                ? t("Everyone sees and fills in the same answers together, also with read access.")
+                : saveMode === "group"
                 ? t("Members of a group share their answers. People in several groups choose one.")
                 : saveMode === "none"
                   ? t("Nothing is stored, the gaps are empty again after reloading.")

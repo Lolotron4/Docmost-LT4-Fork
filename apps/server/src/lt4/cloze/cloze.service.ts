@@ -108,7 +108,13 @@ export class ClozeService {
   ): Promise<{ scopeKey: string; groupId: string | null }> {
     if (scope === 'person') return { scopeKey: `u:${user.id}`, groupId: null };
     if (scope === 'all') {
-      if (write && !(await this.canEdit(page, user))) throw new ForbiddenException();
+      // "Für alle – Lösungen": nur mit Schreibrecht; "Für alle – Bearbeitung": alle Lesenden
+      if (write && !(await this.canEdit(page, user))) {
+        const full = await this.pageRepo.findById(page.id, { includeContent: true });
+        if (this.findBlock(full?.content, clozeId)?.saveMode !== 'allEdit') {
+          throw new ForbiddenException();
+        }
+      }
       return { scopeKey: 'all', groupId: null };
     }
     if (!groupId) throw new BadRequestException('groupId required');

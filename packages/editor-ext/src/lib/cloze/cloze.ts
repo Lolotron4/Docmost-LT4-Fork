@@ -27,8 +27,9 @@ export interface ClozeAttributes {
   groupIds: string[];
 }
 
-export type ClozeSaveMode = 'person' | 'all' | 'group' | 'none';
-export const CLOZE_SAVE_MODES: ClozeSaveMode[] = ['person', 'all', 'group', 'none'];
+/** all = Für alle: Lösungen (nur mit Schreibrecht), allEdit = Für alle: gemeinsam bearbeiten */
+export type ClozeSaveMode = 'person' | 'all' | 'allEdit' | 'group' | 'none';
+export const CLOZE_SAVE_MODES: ClozeSaveMode[] = ['person', 'all', 'allEdit', 'group', 'none'];
 
 export interface ClozeOptions {
   HTMLAttributes: Record<string, any>;
