@@ -16,6 +16,7 @@ import {
   IconMathFunction,
   IconMathXDivideY,
   IconStatusChange,
+  IconForms,
   IconLayoutKanban,
   IconCalendar,
   IconDatabase,
@@ -116,6 +117,8 @@ export const SLASH_ITEMS: SlashItem[] = [
       e.chain().focus().deleteRange(r).run();
       window.dispatchEvent(new CustomEvent(INSERT_BASE_EVENT, { detail: "calendar" }));
     } },
+  { title: "Lückentext", description: "Text mit Lücken zum Ausfüllen", keywords: ["cloze", "lücke", "lückentext", "übung", "quiz", "test"], icon: IconForms,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertCloze().run() },
   { title: "Status", description: "Farbiges Status-Label", keywords: ["status", "label", "badge"], icon: IconStatusChange,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).setStatus().run() },
   { title: "Datum", description: "Datum einfügen", keywords: ["date", "datum", "heute", "kalender"], icon: IconCalendarEvent,

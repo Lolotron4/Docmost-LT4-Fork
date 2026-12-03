@@ -71,6 +71,7 @@ import {
   Columns,
   Column,
   Status,
+  Cloze,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -102,6 +103,7 @@ import MathBlockView from "@/features/editor/components/math/math-block.tsx";
 import ImageView from "@/features/editor/components/image/image-view.tsx";
 import CalloutView from "@/features/editor/components/callout/callout-view.tsx";
 import StatusView from "@/features/editor/components/status/status-view.tsx";
+import ClozeView from "@/lt4/cloze/cloze-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -445,6 +447,10 @@ export const mainExtensions = [
   }),
   Status.configure({
     view: StatusView,
+  }),
+  // LT4: Lückentext
+  Cloze.configure({
+    view: ClozeView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,

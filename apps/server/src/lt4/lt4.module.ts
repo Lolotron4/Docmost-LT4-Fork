@@ -37,6 +37,8 @@ import { PageVerificationService } from './page-verification/page-verification.s
 import { PageVerificationSchedulerService } from './page-verification/page-verification-scheduler.service';
 import { ReadConfirmationController } from './read-confirmation/read-confirmation.controller';
 import { ReadConfirmationService } from './read-confirmation/read-confirmation.service';
+import { ClozeController } from './cloze/cloze.controller';
+import { ClozeService } from './cloze/cloze.service';
 import { NotificationModule } from '../core/notification/notification.module';
 import { AuditLogController } from './audit/audit-log.controller';
 import { SecuritySettingsController } from './security/security-settings.controller';
@@ -74,8 +76,8 @@ import { ScimAuthGuard } from './scim/scim-auth.guard';
 
 @Module({
   imports: [TokenModule, AuthModule, PageModule, AttachmentModule, SpaceModule, PageAccessModule, NotificationModule, Lt4IntegrationsModule, Lt4McpModule, CollaborationModule, WorkspaceModule, GroupModule],
-  controllers: [PagePermissionController, MfaController, JoinCodeController, SessionNameController, SsoController, BaseController, AiController, TemplateController, PersonalSpaceController, AnnouncementController, ApiKeyController, DocxExportController, PageVerificationController, ReadConfirmationController, AuditLogController, SecuritySettingsController, AttachmentSearchController, LdapController, RoleController, AssignmentController, PageStatsController, WebhookController, BackupController, TaskController, ScimController, ScimSettingsController],
-  providers: [PagePermissionService, MfaService, JoinCodeService, SsoProviderService, SsoAuthService, BaseService, AiService, TemplateService, TemplateAccessService, PersonalSpaceService, AnnouncementService, ApiKeyService, DocxExportService, PageVerificationService, PageVerificationSchedulerService, ReadConfirmationService, ImportImageStoreService, DocxImportService, PdfImportService, AttachmentIndexService, LdapService, RoleService, AssignmentService, PageStatsService, WebhookService, WebhookDispatcherService, BackupService, TaskService, TaskReminderService, ScimService, ScimTokenService, ScimAuthGuard, StorageCheckService],
+  controllers: [PagePermissionController, MfaController, JoinCodeController, SessionNameController, SsoController, BaseController, AiController, TemplateController, PersonalSpaceController, AnnouncementController, ApiKeyController, DocxExportController, PageVerificationController, ReadConfirmationController, AuditLogController, SecuritySettingsController, AttachmentSearchController, LdapController, RoleController, AssignmentController, PageStatsController, WebhookController, BackupController, TaskController, ScimController, ScimSettingsController, ClozeController],
+  providers: [PagePermissionService, MfaService, JoinCodeService, SsoProviderService, SsoAuthService, BaseService, AiService, TemplateService, TemplateAccessService, PersonalSpaceService, AnnouncementService, ApiKeyService, DocxExportService, PageVerificationService, PageVerificationSchedulerService, ReadConfirmationService, ImportImageStoreService, DocxImportService, PdfImportService, AttachmentIndexService, LdapService, RoleService, AssignmentService, PageStatsService, WebhookService, WebhookDispatcherService, BackupService, TaskService, TaskReminderService, ScimService, ScimTokenService, ScimAuthGuard, StorageCheckService, ClozeService],
   exports: [MfaService, TemplateAccessService],
 })
 export class Lt4Module {}

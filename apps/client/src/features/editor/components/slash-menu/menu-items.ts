@@ -234,6 +234,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
         editor.chain().focus().deleteRange(range).setHorizontalRule().run(),
     },
     {
+      // LT4: Lückentext mit Wortliste, Prüfen und gespeicherten Antworten
+      title: "Cloze text",
+      description: "Text with gaps to fill in, e.g. for exercises.",
+      searchTerms: ["lückentext", "lücke", "cloze", "gap", "fill", "quiz", "übung", "test", "aufgabe"],
+      icon: IconForms,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCloze().run(),
+    },
+    {
       title: "Page break",
       description: "Insert a page break for printing.",
       searchTerms: ["page", "break", "pagebreak", "print"],
