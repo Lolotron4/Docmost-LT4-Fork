@@ -48,6 +48,7 @@ import { buildExtensions } from "./extensions";
 import { ColumnsMenu } from "./columns-menu";
 import { TableMenu } from "./table-menu";
 import { loadDoc, saveDoc, useStore } from "../lib/store";
+import { WHITEBOARD_PAGE_KEY } from "./whiteboard-view";
 import type { PageMeta, PmDoc } from "../lib/types";
 import { errorText } from "../lib/native";
 
@@ -287,6 +288,11 @@ function LoadedEditor({ page, doc }: { page: PageMeta; doc: PmDoc }) {
     },
     [page.id],
   );
+
+  // Whiteboards speichern ihr Bild als Anhang dieser Seite
+  useEffect(() => {
+    if (editor) (editor.storage as any)[WHITEBOARD_PAGE_KEY] = page.id;
+  }, [editor, page.id]);
 
   // "/"-Menü › Bild: Dateiauswahl öffnen
   useEffect(() => {

@@ -92,6 +92,7 @@ export function HistoryEditor({
           "attachment",
           "video",
           "excalidraw",
+          "whiteboard",
           "drawio",
           "mermaid",
           "mathBlock",

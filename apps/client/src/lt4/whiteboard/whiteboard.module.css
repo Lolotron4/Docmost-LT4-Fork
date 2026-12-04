@@ -1,0 +1,24 @@
+/* LT4-Fork: eigenständige Implementierung (AGPL-3.0). */
+.block {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  margin: 0.75rem 0;
+  background: var(--mantine-color-body);
+}
+
+.header {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.icon {
+  color: var(--mantine-color-blue-6);
+  flex-shrink: 0;
+}
+
+.preview {
+  cursor: zoom-in;
+  user-select: none;
+}

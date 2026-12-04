@@ -3590,5 +3590,21 @@
   "correct": "richtig",
   "{{answered}} answered, {{correct}} correct": "{{answered}} beantwortet, {{correct}} richtig",
   "{{count}} questions": "{{count}} Fragen",
-  "{{count}} questions_one": "1 Frage"
+  "{{count}} questions_one": "1 Frage",
+  "Shared whiteboard": "Gemeinsames Whiteboard",
+  "Draw and sketch together in real time.": "Gleichzeitig zusammen zeichnen und skizzieren.",
+  "Whiteboard": "Whiteboard",
+  "Live": "Live",
+  "Everyone with this page open sees changes immediately": "Alle, die diese Seite offen haben, sehen Änderungen sofort",
+  "Preview height": "Höhe der Vorschau",
+  "Small": "Klein",
+  "Medium": "Mittel",
+  "Large": "Groß",
+  "Draw together": "Mitzeichnen",
+  "Draw": "Zeichnen",
+  "Empty whiteboard. Double-click to draw.": "Leeres Whiteboard. Zum Zeichnen doppelklicken.",
+  "This whiteboard is still empty.": "Dieses Whiteboard ist noch leer.",
+  "Live: everyone on this page draws together": "Live: alle auf dieser Seite zeichnen gemeinsam",
+  "Live view (read only)": "Live-Ansicht (nur lesen)",
+  "View whiteboard": "Ansehen"
 }

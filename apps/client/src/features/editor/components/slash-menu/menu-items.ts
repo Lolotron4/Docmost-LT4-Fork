@@ -10,6 +10,7 @@ import {
   IconH3,
   IconInfoCircle,
   IconForms,
+  IconChalkboard,
   IconCircleDot,
   IconSquareCheck,
   IconLayoutKanban,
@@ -595,6 +596,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconDrawio,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).setDrawio().run(),
+    },
+    {
+      // LT4: Whiteboard, auf dem alle gleichzeitig zeichnen
+      title: "Shared whiteboard",
+      description: "Draw and sketch together in real time.",
+      searchTerms: ["whiteboard", "zeichnen", "zeichenfläche", "skizze", "tafel", "gruppenarbeit", "draw", "sketch", "collaborate", "live", "board"],
+      icon: IconChalkboard,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertWhiteboard().run(),
     },
     {
       title: "Excalidraw (Whiteboard)",
