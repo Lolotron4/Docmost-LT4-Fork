@@ -24,6 +24,7 @@ const ATTACHMENT_NODE_TYPES = [
   "attachment",
   "excalidraw",
   "drawio",
+  "whiteboard",
 ];
 
 const ATTACHMENT_URL_RE = /\/api\/files\/([0-9a-f-]+)\//;

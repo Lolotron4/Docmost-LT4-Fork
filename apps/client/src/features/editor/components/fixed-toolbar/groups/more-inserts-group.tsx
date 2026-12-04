@@ -5,6 +5,7 @@ import {
   IconAppWindow,
   IconCalendar,
   IconCalendarMonth,
+  IconChalkboard,
   IconCaretRightFilled,
   IconChevronDown,
   IconClockHour3,
@@ -232,6 +233,12 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
           onClick={() => editor.chain().focus().setExcalidraw().run()}
         >
           Excalidraw
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<IconChalkboard size={16} />}
+          onClick={() => editor.chain().focus().insertWhiteboard().run()}
+        >
+          {t("Shared whiteboard")}
         </Menu.Item>
 
         <Menu.Divider />

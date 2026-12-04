@@ -6,6 +6,8 @@ const ATTACHMENT_NODE_TYPES = [
   'pdf',
   'excalidraw',
   'drawio',
+  // LT4: Whiteboard speichert sein Bild als Anhang
+  'whiteboard',
 ];
 
 export function isAttachmentNode(nodeType: string): boolean {

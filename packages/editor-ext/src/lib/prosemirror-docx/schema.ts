@@ -231,6 +231,7 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   image: renderImage,
   drawio: renderImage,
   excalidraw: renderImage,
+  whiteboard: renderImage,
   video: renderFileLine,
   audio: renderFileLine,
   pdf: renderFileLine,
