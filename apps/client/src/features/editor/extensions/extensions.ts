@@ -73,6 +73,7 @@ import {
   Status,
   Cloze,
   Quiz,
+  Flashcards,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -106,6 +107,7 @@ import CalloutView from "@/features/editor/components/callout/callout-view.tsx";
 import StatusView from "@/features/editor/components/status/status-view.tsx";
 import ClozeView from "@/lt4/cloze/cloze-view";
 import QuizView from "@/lt4/quiz/quiz-view";
+import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -457,6 +459,10 @@ export const mainExtensions = [
   // LT4: Auswahlfragen (Single/Multiple Choice)
   Quiz.configure({
     view: QuizView,
+  }),
+  // LT4: Lernkarten mit Wiederholung nach Lernstand
+  Flashcards.configure({
+    view: FlashcardsView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,

@@ -884,6 +884,19 @@ export interface Lt4ClozeAnswers {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Lt4FlashcardProgress {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  deckId: string;
+  userId: string;
+  progress: Generated<Json>;
+  sessions: Generated<number>;
+  lastStudiedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4ReadConfirmations {
   id: Generated<string>;
   requestId: string;
@@ -1011,6 +1024,7 @@ export interface DB {
   lt4PageViews: Lt4PageViews;
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
+  lt4FlashcardProgress: Lt4FlashcardProgress;
   aiChats: AiChats;
   aiChatMessages: AiChatMessages;
   announcements: Announcements;

@@ -12,6 +12,7 @@ import {
   IconForms,
   IconCircleDot,
   IconSquareCheck,
+  IconCards,
   IconLayoutKanban,
   IconLayoutNavbar,
   IconList,
@@ -260,6 +261,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconSquareCheck,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertQuiz({ multiple: true }).run(),
+    },
+    {
+      // LT4: Lernkarten (Karteikarten mit Wiederholung)
+      title: "Flashcards",
+      description: "Cards to learn with repetition by progress.",
+      searchTerms: ["flashcards", "lernkarten", "karteikarten", "vokabeln", "karteikasten", "leitner", "lernen", "cards", "wiederholung"],
+      icon: IconCards,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertFlashcards().run(),
     },
     {
       title: "Page break",

@@ -28,6 +28,7 @@ import {
   quizLetter,
   quizVisibleOptions,
 } from '../quiz/quiz-utils';
+import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -324,6 +325,22 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
         state.text(`☐ ${quizLetter(j)}) ${o.text}`);
         state.closeBlock(node);
       });
+    });
+  },
+  // LT4: Lernkarten als Liste "Vorderseite – Rückseite"
+  flashcards(state, node) {
+    const a = node.attrs as any;
+    state.text(a.title || 'Lernkarten', { bold: true });
+    state.closeBlock(node);
+    if (a.instruction) {
+      state.text(a.instruction);
+      state.closeBlock(node);
+    }
+    flashcardUsableCards(normalizeFlashcards(a.cards)).forEach((c, i) => {
+      state.text(`${i + 1}. `);
+      state.text(c.front, { bold: true });
+      state.text(` – ${c.back}`);
+      state.closeBlock(node);
     });
   },
   pageBreak(state, node) {
