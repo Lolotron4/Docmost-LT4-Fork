@@ -44,6 +44,7 @@ const ReviewsPage = lazyWithPrefetch(() => import("@/lt4/page-verification/pages
 const TasksPage = lazyWithPrefetch(() => import("@/lt4/tasks/tasks-page"));
 const StalePagesPage = lazyWithPrefetch(() => import("@/lt4/page-stats/stale-pages-page"));
 const AssignmentsPage = lazyWithPrefetch(() => import("@/lt4/assignment/assignments-page"));
+const GradesPage = lazyWithPrefetch(() => import("@/lt4/grades/grades-page"));
 const TemplateEditorPage = lazyWithPrefetch(
   () => import("@/lt4/template/pages/template-editor-page"),
 );
@@ -185,6 +186,7 @@ export default function App() {
           <Route path={"/tasks"} element={<TasksPage />} />
           <Route path={"/outdated-pages"} element={<StalePagesPage />} />
           <Route path={"/assignments"} element={<AssignmentsPage />} />
+          <Route path={"/grades"} element={<GradesPage />} />
           <Route path={"/templates/:templateId"} element={<TemplateEditorPage />} />
           <Route path={"/people/:userId"} element={<UserProfilePage />} />
           <Route path={"/labels/:labelName"} element={<LabelPage />} />
