@@ -1,0 +1,196 @@
+/* LT4-Fork: Umfragen */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.option:hover:not(.optionDisabled) {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.optionDisabled {
+  cursor: default;
+}
+
+.optionChosen {
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+}
+
+.bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.15));
+  transition: width 400ms ease;
+  pointer-events: none;
+}
+
+.barLeader {
+  background: light-dark(var(--mantine-color-green-0), rgba(64, 192, 87, 0.16));
+}
+
+.optionContent {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.optionText {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.count {
+  position: relative;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gridWrap {
+  margin-top: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.grid {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.grid th,
+.grid td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.grid th:first-child,
+.grid td:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--mantine-color-body);
+  z-index: 1;
+  min-width: 140px;
+  max-width: 220px;
+}
+
+.grid tr:last-child td {
+  border-bottom: none;
+}
+
+.dateHead {
+  min-width: 92px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+.dateDay {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.leaderCol {
+  background: light-dark(var(--mantine-color-green-0), rgba(64, 192, 87, 0.12));
+}
+
+.meRow td {
+  background: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.1));
+}
+
+.meRow td:first-child {
+  background: light-dark(var(--mantine-color-blue-0), #1f2a36);
+}
+
+.sumRow td {
+  font-weight: 600;
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.cellBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  border-radius: var(--mantine-radius-sm);
+  border: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+  cursor: pointer;
+  color: var(--mantine-color-dimmed);
+}
+
+.cellBtn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.yes {
+  color: var(--mantine-color-white);
+  background: var(--mantine-color-green-6);
+  border-color: var(--mantine-color-green-6);
+}
+
+.maybe {
+  color: var(--mantine-color-black);
+  background: var(--mantine-color-yellow-4);
+  border-color: var(--mantine-color-yellow-5);
+}
+
+.no {
+  color: var(--mantine-color-red-6);
+}
+
+.iconYes {
+  color: var(--mantine-color-green-6);
+}
+
+.iconMaybe {
+  color: var(--mantine-color-yellow-7);
+}
+
+.iconNo {
+  color: var(--mantine-color-red-5);
+  opacity: 0.6;
+}
+
+.editOption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.editHint {
+  white-space: pre-wrap;
+}
+
+@media print {
+  .bar,
+  .count {
+    display: none;
+  }
+}
