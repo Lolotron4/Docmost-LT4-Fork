@@ -30,11 +30,23 @@ export interface IClozeResultRow {
   updatedAt: string;
 }
 
+export interface IQuizQuestionStats {
+  id: string;
+  text: string;
+  multiple: boolean;
+  explanation: string;
+  answered: number;
+  options: { id: string; text: string; correct: boolean; count: number }[];
+}
+
 export interface IClozeResults {
   found: boolean;
+  /** "cloze" (Lückentext) oder "quiz" (Auswahlfragen); null = Block nicht gefunden */
+  blockType: "cloze" | "quiz" | null;
   mode: string;
   title: string;
   gaps: string[][];
+  questions: IQuizQuestionStats[];
   rows: IClozeResultRow[];
   missing: { id: string; name: string | null }[];
 }

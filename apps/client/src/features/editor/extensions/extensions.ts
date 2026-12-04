@@ -72,6 +72,7 @@ import {
   Column,
   Status,
   Cloze,
+  Quiz,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -104,6 +105,7 @@ import ImageView from "@/features/editor/components/image/image-view.tsx";
 import CalloutView from "@/features/editor/components/callout/callout-view.tsx";
 import StatusView from "@/features/editor/components/status/status-view.tsx";
 import ClozeView from "@/lt4/cloze/cloze-view";
+import QuizView from "@/lt4/quiz/quiz-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -451,6 +453,10 @@ export const mainExtensions = [
   // LT4: Lückentext
   Cloze.configure({
     view: ClozeView,
+  }),
+  // LT4: Auswahlfragen (Single/Multiple Choice)
+  Quiz.configure({
+    view: QuizView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,

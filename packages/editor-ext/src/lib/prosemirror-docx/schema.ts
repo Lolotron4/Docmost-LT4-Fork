@@ -22,6 +22,12 @@ import {
 } from './serializer';
 import { writeDocx } from './utils';
 import { clozeToBlankText, clozeWordBank } from '../cloze/cloze-utils';
+import {
+  normalizeQuizQuestions,
+  quizAnswerableQuestions,
+  quizLetter,
+  quizVisibleOptions,
+} from '../quiz/quiz-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -300,6 +306,25 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
       if (line) state.text(line);
       state.closeBlock(node);
     }
+  },
+  // LT4: Auswahlfragen als Arbeitsblatt (Kästchen zum Ankreuzen, keine Lösungen)
+  quiz(state, node) {
+    const a = node.attrs as any;
+    state.text(a.title || 'Auswahlfragen', { bold: true });
+    state.closeBlock(node);
+    if (a.instruction) {
+      state.text(a.instruction);
+      state.closeBlock(node);
+    }
+    quizAnswerableQuestions(normalizeQuizQuestions(a.questions)).forEach((q, i) => {
+      state.text(`${i + 1}. ${q.text}`, { bold: true });
+      if (q.multiple) state.text(' (Mehrfachauswahl)', { italics: true });
+      state.closeBlock(node);
+      quizVisibleOptions(q).forEach((o, j) => {
+        state.text(`☐ ${quizLetter(j)}) ${o.text}`);
+        state.closeBlock(node);
+      });
+    });
   },
   pageBreak(state, node) {
     state.closeBlock(node, { pageBreakBefore: true });

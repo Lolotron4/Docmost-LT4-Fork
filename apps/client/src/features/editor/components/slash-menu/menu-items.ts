@@ -10,6 +10,8 @@ import {
   IconH3,
   IconInfoCircle,
   IconForms,
+  IconCircleDot,
+  IconSquareCheck,
   IconLayoutKanban,
   IconLayoutNavbar,
   IconList,
@@ -241,6 +243,23 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconForms,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertCloze().run(),
+    },
+    {
+      // LT4: Auswahlfragen (Single/Multiple Choice)
+      title: "Single choice",
+      description: "Question with one correct answer to tick.",
+      searchTerms: ["single choice", "auswahl", "auswahlfrage", "quiz", "frage", "test", "einfachauswahl", "radio", "ankreuzen"],
+      icon: IconCircleDot,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertQuiz({ multiple: false }).run(),
+    },
+    {
+      title: "Multiple choice",
+      description: "Question with several correct answers to tick.",
+      searchTerms: ["multiple choice", "mehrfachauswahl", "auswahl", "auswahlfrage", "quiz", "frage", "test", "checkbox", "ankreuzen"],
+      icon: IconSquareCheck,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertQuiz({ multiple: true }).run(),
     },
     {
       title: "Page break",

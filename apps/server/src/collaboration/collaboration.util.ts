@@ -64,6 +64,7 @@ import {
   MicrosoftFile,
   MicrosoftFolder,
   Cloze,
+  Quiz,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -159,6 +160,7 @@ export const tiptapExtensions = [
   MicrosoftFile,
   MicrosoftFolder,
   Cloze,
+  Quiz,
 ] as any;
 
 export const templateExtensions: Extensions = [
