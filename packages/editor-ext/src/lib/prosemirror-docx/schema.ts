@@ -28,6 +28,7 @@ import {
   quizLetter,
   quizVisibleOptions,
 } from '../quiz/quiz-utils';
+import { timerToPlainText } from '../timer/timer-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -325,6 +326,12 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
         state.closeBlock(node);
       });
     });
+  },
+  // LT4: Timer als einfache Zeile (Dauer bzw. Zieltermin)
+  timer(state, node) {
+    const a = node.attrs as any;
+    state.text(timerToPlainText(a.title, a), { bold: true });
+    state.closeBlock(node);
   },
   pageBreak(state, node) {
     state.closeBlock(node, { pageBreakBefore: true });
