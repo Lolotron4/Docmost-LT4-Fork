@@ -3592,5 +3592,6 @@
   "{{count}} questions": "{{count}} Fragen",
   "{{count}} questions_one": "1 Frage",
   "wrong": "falsch",
-  "This is the solution: correct answers are green, wrong ones red.": "Das ist die Lösung: richtige Antworten sind grün, falsche rot."
+  "This is the solution: correct answers are green, wrong ones red.": "Das ist die Lösung: richtige Antworten sind grün, falsche rot.",
+  "This is the solution: the gaps already show the correct answers.": "Das ist die Lösung: In den Lücken stehen bereits die richtigen Antworten."
 }
