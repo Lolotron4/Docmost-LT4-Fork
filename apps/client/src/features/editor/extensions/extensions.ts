@@ -73,6 +73,7 @@ import {
   Status,
   Cloze,
   Quiz,
+  Freetext,
   Flashcards,
   Matching,
   Timer,
@@ -109,6 +110,7 @@ import CalloutView from "@/features/editor/components/callout/callout-view.tsx";
 import StatusView from "@/features/editor/components/status/status-view.tsx";
 import ClozeView from "@/lt4/cloze/cloze-view";
 import QuizView from "@/lt4/quiz/quiz-view";
+import FreetextView from "@/lt4/freetext/freetext-view";
 import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
 import TimerView from "@/lt4/timer/timer-view";
@@ -463,6 +465,10 @@ export const mainExtensions = [
   // LT4: Auswahlfragen (Single/Multiple Choice)
   Quiz.configure({
     view: QuizView,
+  }),
+  // LT4: Freitext-Antworten mit Feedback und Punkten
+  Freetext.configure({
+    view: FreetextView,
   }),
   // LT4: Lernkarten mit Wiederholung nach Lernstand
   Flashcards.configure({

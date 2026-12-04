@@ -28,6 +28,7 @@ import {
   quizLetter,
   quizVisibleOptions,
 } from '../quiz/quiz-utils';
+import { formatFreetextPoints, freetextMaxPoints } from '../freetext/freetext-utils';
 import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 import { timerToPlainText } from '../timer/timer-utils';
@@ -328,6 +329,22 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
         state.closeBlock(node);
       });
     });
+  },
+  // LT4: Freitext-Aufgabe als Arbeitsblatt (Frage + Schreiblinien, ohne Musterlösung)
+  freetext(state, node) {
+    const a = node.attrs as any;
+    const max = freetextMaxPoints(a);
+    state.text(a.title || 'Freitext-Antwort', { bold: true });
+    if (max > 0) state.text(` (${formatFreetextPoints(max)} Punkte)`, { italics: true });
+    state.closeBlock(node);
+    for (const line of String(a.question || '').split('\n')) {
+      if (line) state.text(line);
+      state.closeBlock(node);
+    }
+    for (let i = 0; i < 5; i += 1) {
+      state.text('____________________________________________________________');
+      state.closeBlock(node);
+    }
   },
   // LT4: Lernkarten als Liste "Vorderseite – Rückseite"
   flashcards(state, node) {

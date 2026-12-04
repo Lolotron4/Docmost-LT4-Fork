@@ -68,6 +68,10 @@ export function NotificationItem({
         return "<bold>{{name}}</bold> changed a verified page";
       case "lt4.read_requested":
         return "<bold>{{name}}</bold> asked you to confirm that you have read a page";
+      case "lt4.freetext_feedback":
+        return notification.data?.kind === "returned"
+          ? "<bold>{{name}}</bold> returned your answer for revision"
+          : "<bold>{{name}}</bold> graded your answer";
       case "lt4.task_assigned":
         return notification.actor
           ? "<bold>{{name}}</bold> assigned a task to you"
@@ -160,7 +164,23 @@ export function NotificationItem({
     const text = typeof notification.data?.text === "string" ? notification.data.text : "";
     return text || null;
   };
-  const detail = lastError ?? getTaskDetail() ?? getImportDetail();
+  // LT4: Freitext-Bewertung – Aufgabe und Punkte unter der Meldung
+  const getFreetextDetail = (): string | null => {
+    if (notification.type !== "lt4.freetext_feedback") return null;
+    const d = notification.data ?? {};
+    const parts: string[] = [];
+    if (typeof d.title === "string" && d.title) parts.push(d.title);
+    if (typeof d.points === "number" && typeof d.maxPoints === "number") {
+      parts.push(
+        t("{{points}} of {{max}} points", {
+          points: d.points.toLocaleString(undefined, { maximumFractionDigits: 1 }),
+          max: d.maxPoints.toLocaleString(undefined, { maximumFractionDigits: 1 }),
+        }),
+      );
+    }
+    return parts.length ? parts.join(" · ") : null;
+  };
+  const detail = lastError ?? getTaskDetail() ?? getFreetextDetail() ?? getImportDetail();
 
   const markReadIfNeeded = () => {
     if (isUnread) {
