@@ -73,8 +73,10 @@ export default function QuizQuestions({
             <div className={classes.options}>
               {options.map((o, oi) => {
                 const isChosen = chosen.has(o.id);
-                // Nach dem Prüfen: gewählte Antworten grün/rot färben
-                const verdict = checked && isChosen ? (o.correct ? "ok" : "bad") : null;
+                // Nach dem Prüfen: gewählte Antworten grün/rot färben.
+                // Mit "Lösung zeigen": jede Antwort als richtig/falsch markieren.
+                const verdict =
+                  (checked || showSolution) && isChosen ? (o.correct ? "ok" : "bad") : null;
                 return (
                   <label
                     key={o.id}
@@ -84,7 +86,7 @@ export default function QuizQuestions({
                       isChosen && !verdict && classes.optionChosen,
                       verdict === "ok" && classes.optionCorrect,
                       verdict === "bad" && classes.optionWrong,
-                      showSolution && o.correct && !verdict && classes.optionSolution,
+                      showSolution && !verdict && (o.correct ? classes.optionSolution : classes.optionSolutionWrong),
                     )}
                     data-quiz-interactive
                   >
@@ -98,12 +100,16 @@ export default function QuizQuestions({
                     />
                     <span className={classes.letter}>{quizLetter(oi)}</span>
                     <span className={classes.optionText}>{o.text}</span>
-                    {verdict === "ok" && <IconCheck size={16} className={classes.markOk} />}
-                    {verdict === "bad" && <IconX size={16} className={classes.markBad} />}
-                    {showSolution && o.correct && !verdict && (
-                      <Text size="xs" fw={600} c="green.7">
-                        {t("correct")}
+                    {showSolution ? (
+                      <Text size="xs" fw={700} c={o.correct ? "green.7" : "red.7"} className={classes.solutionLabel}>
+                        {o.correct ? <IconCheck size={14} /> : <IconX size={14} />}
+                        {o.correct ? t("correct") : t("wrong")}
                       </Text>
+                    ) : (
+                      <>
+                        {verdict === "ok" && <IconCheck size={16} className={classes.markOk} />}
+                        {verdict === "bad" && <IconX size={16} className={classes.markBad} />}
+                      </>
                     )}
                   </label>
                 );
