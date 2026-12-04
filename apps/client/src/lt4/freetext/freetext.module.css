@@ -1,0 +1,91 @@
+/* LT4-Fork: Freitext-Antworten */
+.answer textarea {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.55;
+}
+
+.feedback {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--mantine-radius-sm);
+  border-left: 4px solid var(--mantine-color-blue-5);
+  background: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.1));
+}
+
+.feedbackReturned {
+  border-left-color: var(--mantine-color-orange-5);
+  background: light-dark(var(--mantine-color-orange-0), rgba(253, 126, 20, 0.1));
+}
+
+.feedbackGraded {
+  border-left-color: var(--mantine-color-green-6);
+  background: light-dark(var(--mantine-color-green-0), rgba(64, 192, 87, 0.1));
+}
+
+.solution {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--mantine-radius-sm);
+  border: 1px dashed var(--mantine-color-default-border);
+}
+
+.submittedText {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  padding: 10px 14px;
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.55;
+}
+
+.gradeList {
+  max-height: 60vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--mantine-color-default-border);
+  padding-right: 8px;
+}
+
+.gradeItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--mantine-radius-sm);
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+
+.gradeItem:hover {
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.gradeItemActive {
+  background: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.15));
+}
+
+.gradeDetailAnswer {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .gradeList {
+    max-height: 30vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+    padding: 0 0 8px;
+  }
+}
+
+@media print {
+  .feedback,
+  .solution {
+    break-inside: avoid;
+  }
+}

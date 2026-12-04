@@ -33,6 +33,9 @@ import {
   pollOptionLabel,
   pollVisibleOptions,
 } from '../poll/poll-utils';
+import { formatFreetextPoints, freetextMaxPoints } from '../freetext/freetext-utils';
+import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
+import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 import { timerToPlainText } from '../timer/timer-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
@@ -347,6 +350,48 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
           ? `${pollOptionLabel(o)}: ☐ Ja ☐ Nein`
           : `${a.kind === 'multiple' ? '☐' : '○'} ${pollOptionLabel(o)}`,
       );
+      state.closeBlock(node);
+    });
+  },
+  // LT4: Freitext-Aufgabe als Arbeitsblatt (Frage + Schreiblinien, ohne Musterlösung)
+  freetext(state, node) {
+    const a = node.attrs as any;
+    const max = freetextMaxPoints(a);
+    state.text(a.title || 'Freitext-Antwort', { bold: true });
+    if (max > 0) state.text(` (${formatFreetextPoints(max)} Punkte)`, { italics: true });
+    state.closeBlock(node);
+    for (const line of String(a.question || '').split('\n')) {
+      if (line) state.text(line);
+      state.closeBlock(node);
+    }
+    for (let i = 0; i < 5; i += 1) {
+      state.text('____________________________________________________________');
+      state.closeBlock(node);
+    }
+  },
+  // LT4: Lernkarten als Liste "Vorderseite – Rückseite"
+  flashcards(state, node) {
+    const a = node.attrs as any;
+    state.text(a.title || 'Lernkarten', { bold: true });
+    state.closeBlock(node);
+    if (a.instruction) {
+      state.text(a.instruction);
+      state.closeBlock(node);
+    }
+    flashcardUsableCards(normalizeFlashcards(a.cards)).forEach((c, i) => {
+      state.text(`${i + 1}. `);
+      state.text(c.front, { bold: true });
+      state.text(` – ${c.back}`);
+      state.closeBlock(node);
+    });
+  },
+  // LT4: Zuordnen/Reihenfolge als Arbeitsblatt (ohne Lösungen)
+  matching(state, node) {
+    const a = node.attrs as any;
+    const lines = matchingToPlainLines(a.title, a.instruction, matchingTask(a));
+    lines.forEach((line, i) => {
+      if (i === 0) state.text(line, { bold: true });
+      else state.text(line);
       state.closeBlock(node);
     });
   },

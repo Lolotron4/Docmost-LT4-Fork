@@ -897,6 +897,39 @@ export interface Lt4PollVotes {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Lt4FreetextAnswers {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  freetextId: string;
+  scopeKey: string;
+  userId: string | null;
+  groupId: string | null;
+  answer: Generated<string>;
+  status: Generated<string>;
+  submittedAt: Timestamp | null;
+  points: number | null;
+  maxPoints: number | null;
+  feedback: string | null;
+  gradedById: string | null;
+  gradedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
+export interface Lt4FlashcardProgress {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  deckId: string;
+  userId: string;
+  progress: Generated<Json>;
+  sessions: Generated<number>;
+  lastStudiedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4ReadConfirmations {
   id: Generated<string>;
   requestId: string;
@@ -1025,6 +1058,8 @@ export interface DB {
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
   lt4PollVotes: Lt4PollVotes;
+  lt4FreetextAnswers: Lt4FreetextAnswers;
+  lt4FlashcardProgress: Lt4FlashcardProgress;
   aiChats: AiChats;
   aiChatMessages: AiChatMessages;
   announcements: Announcements;

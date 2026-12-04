@@ -14,6 +14,11 @@ import {
   IconSquareCheck,
   IconChartBar,
   IconCalendarStats,
+  IconWriting,
+  IconCards,
+  IconPuzzle,
+  IconLayoutColumns,
+  IconArrowsSort,
   IconHourglassHigh,
   IconCalendarTime,
   IconLayoutKanban,
@@ -281,6 +286,49 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconCalendarStats,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertPoll({ kind: "schedule" }).run(),
+    },
+    {
+      // LT4: Freitext-Antwort mit Feedback und Punkten
+      title: "Free text answer",
+      description: "Open question, graded with feedback and points.",
+      searchTerms: ["freitext", "free text", "antwort", "aufsatz", "essay", "offene frage", "aufgabe", "abgabe", "feedback", "bewertung", "punkte", "test"],
+      icon: IconWriting,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertFreetext().run(),
+    },
+    {
+      // LT4: Lernkarten (Karteikarten mit Wiederholung)
+      title: "Flashcards",
+      description: "Cards to learn with repetition by progress.",
+      searchTerms: ["flashcards", "lernkarten", "karteikarten", "vokabeln", "karteikasten", "leitner", "lernen", "cards", "wiederholung"],
+      icon: IconCards,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertFlashcards().run(),
+    },
+    {
+      // LT4: Zuordnungs- und Reihenfolge-Aufgaben
+      title: "Match pairs",
+      description: "Drag cards to the matching terms.",
+      searchTerms: ["zuordnen", "zuordnung", "paare", "matching", "drag", "drop", "ziehen", "übung", "quiz", "test"],
+      icon: IconPuzzle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMatching({ kind: "pairs" }).run(),
+    },
+    {
+      title: "Sort into groups",
+      description: "Drag cards into the right groups.",
+      searchTerms: ["gruppen", "kategorien", "sortieren", "zuordnen", "einordnen", "categories", "drag", "drop", "übung", "quiz"],
+      icon: IconLayoutColumns,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMatching({ kind: "categories" }).run(),
+    },
+    {
+      title: "Put in order",
+      description: "Drag cards into the correct order.",
+      searchTerms: ["reihenfolge", "sortieren", "ordnen", "order", "sequence", "drag", "drop", "übung", "quiz", "zeitstrahl"],
+      icon: IconArrowsSort,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMatching({ kind: "order" }).run(),
     },
     {
       // LT4: Timer für Arbeitsphasen und Countdown bis Termin

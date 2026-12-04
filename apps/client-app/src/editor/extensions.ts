@@ -18,6 +18,9 @@ import {
   Cloze,
   Quiz,
   Poll,
+  Freetext,
+  Flashcards,
+  Matching,
   Timer,
   Column,
   Columns,
@@ -55,6 +58,9 @@ import BaseEmbedView from "./base-embed-view";
 import ClozeView from "./cloze-view";
 import QuizView from "./quiz-view";
 import PollView from "./poll-view";
+import FreetextView from "./freetext-view";
+import FlashcardsView from "./flashcards-view";
+import MatchingView from "./matching-view";
 import TimerView from "./timer-view";
 
 // Zellen erlauben im Server weitere Knoten (Video, Mathe ...), die der Client
@@ -106,6 +112,9 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Cloze.configure({ view: ClozeView }),
     Quiz.configure({ view: QuizView }),
     Poll.configure({ view: PollView }),
+    Freetext.configure({ view: FreetextView }),
+    Flashcards.configure({ view: FlashcardsView }),
+    Matching.configure({ view: MatchingView }),
     Timer.configure({ view: TimerView }),
     BaseEmbed.extend({
       addNodeView() {
