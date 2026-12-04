@@ -170,6 +170,9 @@ export default function QuizView(props: NodeViewProps) {
   const canViewResults = useServer && canEdit && !!mine.data?.canEdit;
   const noGroup = mode === "group" && useServer && !!mine.data && eligibleGroups.length === 0;
   const readOnly = (mode === "all" && useServer && !!mine.data && !mine.data.canEdit) || noGroup;
+  // "Für alle: Lösungen": wer nur liest, sieht die Lösung gleich (ohne anzukreuzen)
+  const autoSolution = mode === "all" && readOnly && !noGroup;
+  const solutionVisible = showSolution || autoSolution;
 
   async function pushToServer(values: string[], isCheck = false) {
     if (mode === "none") return;
@@ -342,7 +345,9 @@ export default function QuizView(props: NodeViewProps) {
       )}
       {readOnly && !noGroup && (
         <Text size="sm" c="dimmed" mt="sm">
-          {t("Only people who can edit this page fill in these shared answers.")}
+          {autoSolution
+            ? t("This is the solution: correct answers are green, wrong ones red.")
+            : t("Only people who can edit this page fill in these shared answers.")}
         </Text>
       )}
 
@@ -358,7 +363,7 @@ export default function QuizView(props: NodeViewProps) {
           questions={questions}
           selection={selection}
           checked={checked}
-          showSolution={showSolution}
+          showSolution={solutionVisible}
           shuffle={!!attrs.shuffle}
           readOnly={readOnly}
           onToggle={toggle}
@@ -373,7 +378,7 @@ export default function QuizView(props: NodeViewProps) {
                 {t("Check")}
               </Button>
             )}
-            {attrs.allowSolution && (
+            {attrs.allowSolution && !autoSolution && (
               <Button
                 size="xs"
                 variant="default"

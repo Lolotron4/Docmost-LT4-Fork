@@ -3590,5 +3590,7 @@
   "correct": "richtig",
   "{{answered}} answered, {{correct}} correct": "{{answered}} beantwortet, {{correct}} richtig",
   "{{count}} questions": "{{count}} Fragen",
-  "{{count}} questions_one": "1 Frage"
+  "{{count}} questions_one": "1 Frage",
+  "wrong": "falsch",
+  "This is the solution: correct answers are green, wrong ones red.": "Das ist die Lösung: richtige Antworten sind grün, falsche rot."
 }
