@@ -30,7 +30,7 @@ Es gelten die normalen Seitenrechte: wer die Seite bearbeiten darf, darf auch im
 
 ## Client-App
 
-Der Block funktioniert auch in der LT4-Docs Client-App (ab Version 0.6.0), dort ohne Live-Zeichnen: man zeichnet allein, **Speichern & schließen** legt das Bild im Tresor ab. Über .lt4docs lässt sich ein Board zwischen App und Server austauschen; auf dem Server wird es beim ersten Öffnen aus dem Bild wieder zu einem Live-Board.
+Der Block funktioniert auch in der LT4-Docs Client-App (ab Version 0.7.0), dort ohne Live-Zeichnen: man zeichnet allein, **Speichern & schließen** legt das Bild im Tresor ab. Über .lt4docs lässt sich ein Board zwischen App und Server austauschen; auf dem Server wird es beim ersten Öffnen aus dem Bild wieder zu einem Live-Board.
 
 ## Hinweise
 

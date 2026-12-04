@@ -13,6 +13,8 @@ import {
   IconChalkboard,
   IconCircleDot,
   IconSquareCheck,
+  IconHourglassHigh,
+  IconCalendarTime,
   IconLayoutKanban,
   IconLayoutNavbar,
   IconList,
@@ -261,6 +263,23 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconSquareCheck,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertQuiz({ multiple: true }).run(),
+    },
+    {
+      // LT4: Timer für Arbeitsphasen und Countdown bis Termin
+      title: "Timer",
+      description: "Countdown for work phases that everyone sees live.",
+      searchTerms: ["timer", "countdown", "stoppuhr", "uhr", "zeit", "arbeitsphase", "wecker", "clock"],
+      icon: IconHourglassHigh,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertTimer({ mode: "duration" }).run(),
+    },
+    {
+      title: "Countdown to date",
+      description: "Counts down to a date, e.g. a deadline.",
+      searchTerms: ["countdown", "termin", "datum", "frist", "abgabe", "deadline", "timer", "bis"],
+      icon: IconCalendarTime,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertTimer({ mode: "until" }).run(),
     },
     {
       title: "Page break",

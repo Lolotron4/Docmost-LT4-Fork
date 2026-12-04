@@ -18,6 +18,7 @@ import {
   Cloze,
   Quiz,
   Whiteboard,
+  Timer,
   Column,
   Columns,
   DateNode,
@@ -54,6 +55,7 @@ import BaseEmbedView from "./base-embed-view";
 import ClozeView from "./cloze-view";
 import QuizView from "./quiz-view";
 import WhiteboardView from "./whiteboard-view";
+import TimerView from "./timer-view";
 
 // Zellen erlauben im Server weitere Knoten (Video, Mathe ...), die der Client
 // noch nicht kennt. Hier nur die vorhandenen, sonst baut ProseMirror kein Schema.
@@ -104,6 +106,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Cloze.configure({ view: ClozeView }),
     Quiz.configure({ view: QuizView }),
     Whiteboard.configure({ view: WhiteboardView }),
+    Timer.configure({ view: TimerView }),
     BaseEmbed.extend({
       addNodeView() {
         return ReactNodeViewRenderer(BaseEmbedView, {

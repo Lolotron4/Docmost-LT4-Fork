@@ -1,0 +1,54 @@
+/* LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code. */
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.table {
+  min-width: 100%;
+  width: max-content;
+}
+
+.table th,
+.table td {
+  white-space: nowrap;
+}
+
+.sticky {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--mantine-color-body);
+  min-width: 200px;
+  box-shadow: 1px 0 0 var(--mantine-color-default-border);
+}
+
+.pageHead {
+  max-width: 260px;
+  background: var(--mantine-color-default-hover);
+}
+
+.pageLink {
+  color: inherit;
+  text-decoration: none;
+  display: block;
+}
+
+.pageLink:hover {
+  text-decoration: underline;
+}
+
+.blockHead {
+  font-weight: 500;
+}
+
+.cell {
+  text-align: center;
+  min-width: 56px;
+}
+
+.num {
+  text-align: right;
+  min-width: 64px;
+}
