@@ -12,6 +12,7 @@ import {
   IconForms,
   IconCircleDot,
   IconSquareCheck,
+  IconWriting,
   IconLayoutKanban,
   IconLayoutNavbar,
   IconList,
@@ -260,6 +261,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconSquareCheck,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertQuiz({ multiple: true }).run(),
+    },
+    {
+      // LT4: Freitext-Antwort mit Feedback und Punkten
+      title: "Free text answer",
+      description: "Open question, graded with feedback and points.",
+      searchTerms: ["freitext", "free text", "antwort", "aufsatz", "essay", "offene frage", "aufgabe", "abgabe", "feedback", "bewertung", "punkte", "test"],
+      icon: IconWriting,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertFreetext().run(),
     },
     {
       title: "Page break",

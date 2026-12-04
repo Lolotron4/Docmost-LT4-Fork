@@ -884,6 +884,26 @@ export interface Lt4ClozeAnswers {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Lt4FreetextAnswers {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  freetextId: string;
+  scopeKey: string;
+  userId: string | null;
+  groupId: string | null;
+  answer: Generated<string>;
+  status: Generated<string>;
+  submittedAt: Timestamp | null;
+  points: number | null;
+  maxPoints: number | null;
+  feedback: string | null;
+  gradedById: string | null;
+  gradedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4ReadConfirmations {
   id: Generated<string>;
   requestId: string;
@@ -1011,6 +1031,7 @@ export interface DB {
   lt4PageViews: Lt4PageViews;
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
+  lt4FreetextAnswers: Lt4FreetextAnswers;
   aiChats: AiChats;
   aiChatMessages: AiChatMessages;
   announcements: Announcements;
