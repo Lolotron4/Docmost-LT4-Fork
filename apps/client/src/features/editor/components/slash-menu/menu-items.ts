@@ -12,6 +12,8 @@ import {
   IconForms,
   IconCircleDot,
   IconSquareCheck,
+  IconChartBar,
+  IconCalendarStats,
   IconLayoutKanban,
   IconLayoutNavbar,
   IconList,
@@ -260,6 +262,23 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconSquareCheck,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertQuiz({ multiple: true }).run(),
+    },
+    {
+      // LT4: Umfragen und Abstimmungen
+      title: "Poll",
+      description: "Let people vote, live results, optionally anonymous.",
+      searchTerms: ["poll", "umfrage", "abstimmung", "abstimmen", "vote", "voting", "wahl", "meinung", "survey"],
+      icon: IconChartBar,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertPoll({ kind: "single" }).run(),
+    },
+    {
+      title: "Date poll",
+      description: "Find a date: yes, maybe or no for each date.",
+      searchTerms: ["termin", "terminumfrage", "terminfindung", "datum", "doodle", "date poll", "schedule", "umfrage", "treffen"],
+      icon: IconCalendarStats,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertPoll({ kind: "schedule" }).run(),
     },
     {
       title: "Page break",

@@ -146,6 +146,9 @@ export const AuditEvent = {
   READ_CONFIRMATION_REQUESTED: 'page.read_confirmation_requested',
   READ_CONFIRMATION_COMPLETED: 'page.read_confirmation_completed',
 
+  // LT4: Umfragen
+  POLL_CLOSED: 'page.poll_closed',
+
   // LT4: Webhooks
   WEBHOOK_CREATED: 'webhook.created',
   WEBHOOK_UPDATED: 'webhook.updated',
