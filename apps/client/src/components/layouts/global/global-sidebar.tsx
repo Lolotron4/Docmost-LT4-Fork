@@ -13,6 +13,7 @@ import {
   IconClockExclamation,
   IconInbox,
   IconCloudDown,
+  IconSchool,
 } from "@tabler/icons-react";
 import { Link, useLocation } from "react-router-dom";
 import classes from "./global-sidebar.module.css";
@@ -38,6 +39,7 @@ import { useHasFeature } from "@/lt4/hooks/use-feature";
 import { Feature } from "@/lt4/features";
 import { useUpgradeLabel } from "@/lt4/hooks/use-upgrade-label";
 import { useTaskCounts } from "@/lt4/tasks/task-service";
+import { useGradeSpaces } from "@/lt4/grades/grades-service";
 
 export default function GlobalSidebar() {
   const { t } = useTranslation();
@@ -50,6 +52,9 @@ export default function GlobalSidebar() {
   const upgradeLabel = useUpgradeLabel();
   // LT4: Aufgaben-Zähler (fällig/überfällig rot, sonst offene grau)
   const { data: taskCounts } = useTaskCounts();
+  // LT4: Notenübersicht nur, wenn man in mindestens einem Bereich Noten sehen darf
+  const { data: gradeSpaces } = useGradeSpaces();
+  const hasGrades = (gradeSpaces?.items?.length ?? 0) > 0;
   const mainNavItems: {
     label: string;
     icon: typeof IconHome;
@@ -93,6 +98,7 @@ export default function GlobalSidebar() {
       : []),
     { label: "Outdated pages", icon: IconClockExclamation, path: "/outdated-pages" },
     { label: "Assignments", icon: IconInbox, path: "/assignments" },
+    ...(hasGrades ? [{ label: "Grade overview", icon: IconSchool, path: "/grades" }] : []),
     { label: "Offline pages", icon: IconCloudDown, path: "/offline" },
   ];
   const { data: favoriteSpacesData, isPending: isFavoritesPending } = useFavoritesQuery("space");
