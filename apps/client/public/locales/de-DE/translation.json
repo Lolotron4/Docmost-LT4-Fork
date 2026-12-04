@@ -3678,5 +3678,8 @@
   "{{count}} votes": "{{count}} Stimmen",
   "{{count}} votes_one": "1 Stimme",
   "{{yes}} yes, {{maybe}} maybe, {{no}} no": "{{yes}} Ja, {{maybe}} Vielleicht, {{no}} Nein",
-  "Your vote": "Deine Stimme"
+  "Your vote": "Deine Stimme",
+  "wrong": "falsch",
+  "This is the solution: correct answers are green, wrong ones red.": "Das ist die Lösung: richtige Antworten sind grün, falsche rot.",
+  "This is the solution: the gaps already show the correct answers.": "Das ist die Lösung: In den Lücken stehen bereits die richtigen Antworten."
 }

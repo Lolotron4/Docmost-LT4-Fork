@@ -178,6 +178,8 @@ export default function ClozeView(props: NodeViewProps) {
   const noGroup = mode === "group" && useServer && !!mine.data && eligibleGroups.length === 0;
   // "Für alle": nur wer die Seite bearbeiten darf, trägt ein; alle anderen lesen mit
   const readOnly = (mode === "all" && useServer && !!mine.data && !mine.data.canEdit) || noGroup;
+  // "Für alle: Lösungen": wer nur liest, sieht die Lösung gleich in den Lücken
+  const autoSolution = mode === "all" && readOnly && !noGroup;
 
   async function pushToServer(values: string[], isCheck = false) {
     if (mode === "none") return;
@@ -380,7 +382,9 @@ export default function ClozeView(props: NodeViewProps) {
       )}
       {readOnly && !noGroup && (
         <Text size="sm" c="dimmed" mt="sm">
-          {t("Only people who can edit this page fill in these shared answers.")}
+          {autoSolution
+            ? t("This is the solution: the gaps already show the correct answers.")
+            : t("Only people who can edit this page fill in these shared answers.")}
         </Text>
       )}
 
@@ -393,18 +397,25 @@ export default function ClozeView(props: NodeViewProps) {
       ) : (
         <>
           <Text fw={600} size="sm" mt="md">
-            {t("Answer")}
+            {autoSolution ? t("Solution") : t("Answer")}
           </Text>
-          <Text size="xs" c="dimmed" mb={6}>
-            {t("This text has {{count}} gaps. Read the surrounding text first, then fill in the answers.", {
-              count: gaps.length,
-            })}
-          </Text>
+          {!autoSolution && (
+            <Text size="xs" c="dimmed" mb={6}>
+              {t("This text has {{count}} gaps. Read the surrounding text first, then fill in the answers.", {
+                count: gaps.length,
+              })}
+            </Text>
+          )}
           <div className={classes.text}>
             {segments.map((s, idx) => {
               if (s.type === "text") return <Fragment key={idx}>{renderText(s.value, `t${idx}`)}</Fragment>;
-              const value = answers[s.index] ?? "";
-              const state = checked?.[s.index];
+              const given = answers[s.index] ?? "";
+              // Lösungsmodus: eigene richtige Variante behalten, sonst die Lösung zeigen
+              const value =
+                autoSolution && !isClozeAnswerCorrect(given, s.answers, attrs.caseSensitive)
+                  ? s.answers[0]
+                  : given;
+              const state = autoSolution ? true : checked?.[s.index];
               const cls = clsx(
                 classes.gap,
                 state === true && classes.gapCorrect,
@@ -452,7 +463,7 @@ export default function ClozeView(props: NodeViewProps) {
                   )}
                   {state === true && <IconCheck size={16} className={classes.markOk} />}
                   {state === false && <IconX size={16} className={classes.markBad} />}
-                  {showSolution && !isClozeAnswerCorrect(value, s.answers, attrs.caseSensitive) && (
+                  {showSolution && !autoSolution && !isClozeAnswerCorrect(value, s.answers, attrs.caseSensitive) && (
                     <span className={classes.solution}>{s.answers.join(" / ")}</span>
                   )}
                 </span>
@@ -465,12 +476,12 @@ export default function ClozeView(props: NodeViewProps) {
       {gaps.length > 0 && (
         <Group justify="space-between" mt="md" pt="sm" className={classes.footer} data-cloze-interactive>
           <Group gap="xs">
-            {attrs.allowCheck && (
+            {attrs.allowCheck && !autoSolution && (
               <Button size="xs" leftSection={<IconCheck size={14} />} onClick={check}>
                 {t("Check")}
               </Button>
             )}
-            {attrs.allowSolution && (
+            {attrs.allowSolution && !autoSolution && (
               <Button
                 size="xs"
                 variant="default"
