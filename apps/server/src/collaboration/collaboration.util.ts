@@ -66,6 +66,7 @@ import {
   Cloze,
   Quiz,
   Freetext,
+  Matching,
   Timer,
 } from '@docmost/editor-ext';
 import {
@@ -164,6 +165,7 @@ export const tiptapExtensions = [
   Cloze,
   Quiz,
   Freetext,
+  Matching,
   Timer,
 ] as any;
 

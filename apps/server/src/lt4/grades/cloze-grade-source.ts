@@ -1,6 +1,7 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
 // Notenquelle für Lückentexte ("cloze", 1 Punkt je Lücke) und Auswahlfragen
-// ("quiz", 1 Punkt je Frage). Beide speichern in lt4_cloze_answers und werden
+// ("quiz", 1 Punkt je Frage) sowie Zuordnen/Reihenfolge ("matching", 1 Punkt
+// je Karte). Alle speichern in lt4_cloze_answers und werden
 // gegen den aktuellen Seiteninhalt ausgewertet, damit spätere Korrekturen an
 // den Lösungen zählen.
 import { Injectable, OnModuleInit } from '@nestjs/common';
@@ -8,9 +9,11 @@ import { InjectKysely } from 'nestjs-kysely';
 import { KyselyDB } from '@docmost/db/types/kysely.types';
 import {
   clozeGaps,
+  matchingTask,
   normalizeQuizQuestions,
   quizAnswerableQuestions,
   scoreCloze,
+  scoreMatching,
   scoreQuiz,
 } from '@docmost/editor-ext';
 import {
@@ -28,7 +31,7 @@ function answersOf(value: unknown): string[] {
 @Injectable()
 export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
   readonly id = 'cloze';
-  readonly nodeTypes = ['cloze', 'quiz'];
+  readonly nodeTypes = ['cloze', 'quiz', 'matching'];
 
   constructor(
     @InjectKysely() private readonly db: KyselyDB,
@@ -70,6 +73,21 @@ export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
         attrs: { ...attrs, questions },
       };
     }
+    if (node.type === 'matching') {
+      if (!attrs.matchingId) return null;
+      const task = matchingTask(attrs);
+      return {
+        source: this.id,
+        type: 'matching',
+        blockId: String(attrs.matchingId),
+        pageId,
+        title: String(attrs.title || ''),
+        mode: gradeModeOf(attrs.saveMode),
+        groupIds: Array.isArray(attrs.groupIds) ? attrs.groupIds : [],
+        maxPoints: scoreMatching(task, []).total,
+        attrs: { ...attrs, task },
+      };
+    }
     return null;
   }
 
@@ -92,7 +110,9 @@ export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
       const score =
         block.type === 'quiz'
           ? scoreQuiz(block.attrs.questions, answers)
-          : scoreCloze(block.attrs.text, answers, { caseSensitive: !!block.attrs.caseSensitive });
+          : block.type === 'matching'
+            ? scoreMatching(block.attrs.task, answers)
+            : scoreCloze(block.attrs.text, answers, { caseSensitive: !!block.attrs.caseSensitive });
       // Leere Antworten (nichts ausgefüllt) zählen wie "nicht bearbeitet"
       if (!score.filled) continue;
       out.push({

@@ -55,4 +55,5 @@ export * from "./lib/base-embed";
 export * from "./lib/cloze";
 export * from "./lib/quiz";
 export * from "./lib/freetext";
+export * from "./lib/matching";
 export * from "./lib/timer";
