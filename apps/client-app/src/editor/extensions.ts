@@ -18,6 +18,7 @@ import {
   Cloze,
   Quiz,
   Freetext,
+  Flashcards,
   Matching,
   Timer,
   Column,
@@ -56,6 +57,7 @@ import BaseEmbedView from "./base-embed-view";
 import ClozeView from "./cloze-view";
 import QuizView from "./quiz-view";
 import FreetextView from "./freetext-view";
+import FlashcardsView from "./flashcards-view";
 import MatchingView from "./matching-view";
 import TimerView from "./timer-view";
 
@@ -108,6 +110,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Cloze.configure({ view: ClozeView }),
     Quiz.configure({ view: QuizView }),
     Freetext.configure({ view: FreetextView }),
+    Flashcards.configure({ view: FlashcardsView }),
     Matching.configure({ view: MatchingView }),
     Timer.configure({ view: TimerView }),
     BaseEmbed.extend({

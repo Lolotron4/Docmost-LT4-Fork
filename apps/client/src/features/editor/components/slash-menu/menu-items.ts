@@ -13,6 +13,7 @@ import {
   IconCircleDot,
   IconSquareCheck,
   IconWriting,
+  IconCards,
   IconPuzzle,
   IconLayoutColumns,
   IconArrowsSort,
@@ -275,6 +276,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconWriting,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertFreetext().run(),
+    },
+    {
+      // LT4: Lernkarten (Karteikarten mit Wiederholung)
+      title: "Flashcards",
+      description: "Cards to learn with repetition by progress.",
+      searchTerms: ["flashcards", "lernkarten", "karteikarten", "vokabeln", "karteikasten", "leitner", "lernen", "cards", "wiederholung"],
+      icon: IconCards,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertFlashcards().run(),
     },
     {
       // LT4: Zuordnungs- und Reihenfolge-Aufgaben
