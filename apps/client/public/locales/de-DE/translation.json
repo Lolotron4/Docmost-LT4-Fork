@@ -3613,5 +3613,8 @@
   "People who can edit the page start, pause and reset the timer. Everyone who has the page open sees the same time.": "Wer die Seite bearbeiten darf, startet, pausiert und setzt den Timer zurück. Alle, die die Seite offen haben, sehen dieselbe Zeit.",
   "Please enter a date and time": "Bitte Datum und Uhrzeit eingeben",
   "Counts down automatically until this time, e.g. for a submission deadline or an event.": "Zählt automatisch bis zu diesem Zeitpunkt herunter, z. B. für eine Abgabefrist oder einen Termin.",
-  "Play a gong when the time is up": "Gong abspielen, wenn die Zeit um ist"
+  "Play a gong when the time is up": "Gong abspielen, wenn die Zeit um ist",
+  "wrong": "falsch",
+  "This is the solution: correct answers are green, wrong ones red.": "Das ist die Lösung: richtige Antworten sind grün, falsche rot.",
+  "This is the solution: the gaps already show the correct answers.": "Das ist die Lösung: In den Lücken stehen bereits die richtigen Antworten."
 }
