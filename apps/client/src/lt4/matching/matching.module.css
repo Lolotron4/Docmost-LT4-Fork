@@ -1,0 +1,284 @@
+/* LT4-Fork: Zuordnungs- und Reihenfolge-Aufgaben */
+.board {
+  margin-top: 12px;
+}
+
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: border-color 120ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+.card:hover {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+.cardReadOnly {
+  cursor: default;
+  touch-action: auto;
+}
+
+.cardReadOnly:hover {
+  border-color: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+}
+
+.cardCompact {
+  padding: 4px 8px;
+}
+
+.cardSelected {
+  border-color: var(--mantine-primary-color-filled);
+  background: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.15));
+  box-shadow: 0 0 0 2px light-dark(var(--mantine-color-blue-2), rgba(34, 139, 230, 0.35));
+}
+
+.cardGhost {
+  opacity: 0.35;
+}
+
+.cardFloating {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  cursor: grabbing;
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transform: rotate(-1.5deg);
+}
+
+.cardOk {
+  border-color: var(--mantine-color-green-6);
+  background: light-dark(var(--mantine-color-green-0), rgba(64, 192, 87, 0.14));
+}
+
+.cardBad {
+  border-color: var(--mantine-color-red-6);
+  background: light-dark(var(--mantine-color-red-0), rgba(250, 82, 82, 0.14));
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.grip {
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+.position {
+  flex-shrink: 0;
+  min-width: 1.6em;
+  font-weight: 700;
+  color: var(--mantine-primary-color-filled);
+}
+
+.markOk {
+  flex-shrink: 0;
+  color: var(--mantine-color-green-6);
+}
+
+.markBad {
+  flex-shrink: 0;
+  color: var(--mantine-color-red-6);
+}
+
+/* Ablage für noch nicht zugeordnete Karten */
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
+}
+
+.dropReady {
+  border-color: light-dark(var(--mantine-color-blue-3), var(--mantine-color-blue-8));
+  cursor: pointer;
+}
+
+.dropOver {
+  border-color: var(--mantine-primary-color-filled) !important;
+  border-style: solid !important;
+  background: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.12)) !important;
+}
+
+/* Paare */
+.pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pairRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.term {
+  padding: 7px 12px;
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+  font-weight: 600;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pairArrow {
+  color: var(--mantine-color-dimmed);
+}
+
+.slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 1px dashed light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+  border-radius: var(--mantine-radius-sm);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.slotEmpty {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  padding: 0 4px;
+}
+
+.solutionHint {
+  flex-basis: 100%;
+  padding-left: 4px;
+}
+
+.solutionHint::before {
+  content: "✓ ";
+}
+
+/* Gruppen */
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.category {
+  padding: 8px 10px 10px;
+  border: 1px dashed light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+  border-radius: var(--mantine-radius-md);
+  min-height: 90px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.categoryTitle {
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.categoryCards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Reihenfolge */
+.orderList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.orderSlot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.orderSlot .card {
+  display: flex;
+  width: 100%;
+}
+
+.insertLine {
+  height: 3px;
+  margin: -4px 0 1px;
+  border-radius: 2px;
+  background: var(--mantine-primary-color-filled);
+}
+
+.orderList > .insertLine {
+  margin: 0;
+}
+
+.moveButtons {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.solutionPos {
+  flex-shrink: 0;
+}
+
+/* Bearbeiten-Dialog */
+.editBox {
+  padding: 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.editRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Ergebnisse */
+.statRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 64px;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+@media (max-width: 600px) {
+  .pairRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .pairArrow {
+    display: none;
+  }
+  .statRow {
+    grid-template-columns: minmax(0, 1fr) 80px 56px;
+  }
+}

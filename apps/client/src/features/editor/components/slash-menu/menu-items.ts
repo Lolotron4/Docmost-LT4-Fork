@@ -12,6 +12,9 @@ import {
   IconForms,
   IconCircleDot,
   IconSquareCheck,
+  IconPuzzle,
+  IconLayoutColumns,
+  IconArrowsSort,
   IconLayoutKanban,
   IconLayoutNavbar,
   IconList,
@@ -260,6 +263,31 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconSquareCheck,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertQuiz({ multiple: true }).run(),
+    },
+    {
+      // LT4: Zuordnungs- und Reihenfolge-Aufgaben
+      title: "Match pairs",
+      description: "Drag cards to the matching terms.",
+      searchTerms: ["zuordnen", "zuordnung", "paare", "matching", "drag", "drop", "ziehen", "übung", "quiz", "test"],
+      icon: IconPuzzle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMatching({ kind: "pairs" }).run(),
+    },
+    {
+      title: "Sort into groups",
+      description: "Drag cards into the right groups.",
+      searchTerms: ["gruppen", "kategorien", "sortieren", "zuordnen", "einordnen", "categories", "drag", "drop", "übung", "quiz"],
+      icon: IconLayoutColumns,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMatching({ kind: "categories" }).run(),
+    },
+    {
+      title: "Put in order",
+      description: "Drag cards into the correct order.",
+      searchTerms: ["reihenfolge", "sortieren", "ordnen", "order", "sequence", "drag", "drop", "übung", "quiz", "zeitstrahl"],
+      icon: IconArrowsSort,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMatching({ kind: "order" }).run(),
     },
     {
       title: "Page break",

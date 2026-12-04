@@ -28,6 +28,7 @@ import {
   quizLetter,
   quizVisibleOptions,
 } from '../quiz/quiz-utils';
+import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -324,6 +325,16 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
         state.text(`☐ ${quizLetter(j)}) ${o.text}`);
         state.closeBlock(node);
       });
+    });
+  },
+  // LT4: Zuordnen/Reihenfolge als Arbeitsblatt (ohne Lösungen)
+  matching(state, node) {
+    const a = node.attrs as any;
+    const lines = matchingToPlainLines(a.title, a.instruction, matchingTask(a));
+    lines.forEach((line, i) => {
+      if (i === 0) state.text(line, { bold: true });
+      else state.text(line);
+      state.closeBlock(node);
     });
   },
   pageBreak(state, node) {

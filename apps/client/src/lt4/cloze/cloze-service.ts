@@ -39,10 +39,26 @@ export interface IQuizQuestionStats {
   options: { id: string; text: string; correct: boolean; count: number }[];
 }
 
+export interface IMatchingStats {
+  kind: "pairs" | "categories" | "order";
+  targets: { id: string; text: string }[];
+  items: {
+    id: string;
+    text: string;
+    targetId: string | null;
+    position: number;
+    answered: number;
+    correct: number;
+    /** Zuordnen: falsches Ziel; Reihenfolge: falsche Position (ab 1) */
+    wrong: { targetId: string; count: number }[];
+  }[];
+}
+
 export interface IClozeResults {
   found: boolean;
-  /** "cloze" (Lückentext) oder "quiz" (Auswahlfragen); null = Block nicht gefunden */
-  blockType: "cloze" | "quiz" | null;
+  /** "cloze" (Lückentext), "quiz" (Auswahlfragen) oder "matching"; null = Block nicht gefunden */
+  blockType: "cloze" | "quiz" | "matching" | null;
+  matching?: IMatchingStats | null;
   mode: string;
   title: string;
   gaps: string[][];
