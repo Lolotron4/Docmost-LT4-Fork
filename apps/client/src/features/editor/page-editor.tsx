@@ -467,6 +467,9 @@ function CollabPageEditor({
         if (editor) {
           // @ts-ignore
           editor.storage.pageId = pageId;
+          // LT4: Schreibrecht unabhängig vom Lesemodus (z. B. Timer steuern)
+          // @ts-ignore
+          editor.storage.lt4CanWrite = editable;
           editorRef.current = editor;
         }
       },
@@ -496,14 +499,14 @@ function CollabPageEditor({
     if (editor.isEditable !== canType) editor.setEditable(canType, false);
     if (showStatic) return;
 
-    Object.assign(editor.storage, { pageId });
+    Object.assign(editor.storage, { pageId, lt4CanWrite: editable });
     editorRef.current = editor;
     const binding = { pageId, editor, editable: canType };
     setPageEditor(binding);
     return () => {
       setPageEditor((current) => (current === binding ? null : current));
     };
-  }, [editor, pageId, setPageEditor, showStatic, canType]);
+  }, [editor, pageId, setPageEditor, showStatic, canType, editable]);
 
   const editorIsEditable = useEditorState({
     editor,

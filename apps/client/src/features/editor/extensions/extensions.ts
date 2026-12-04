@@ -74,6 +74,7 @@ import {
   Cloze,
   Quiz,
   Freetext,
+  Timer,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -108,6 +109,7 @@ import StatusView from "@/features/editor/components/status/status-view.tsx";
 import ClozeView from "@/lt4/cloze/cloze-view";
 import QuizView from "@/lt4/quiz/quiz-view";
 import FreetextView from "@/lt4/freetext/freetext-view";
+import TimerView from "@/lt4/timer/timer-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -463,6 +465,10 @@ export const mainExtensions = [
   // LT4: Freitext-Antworten mit Feedback und Punkten
   Freetext.configure({
     view: FreetextView,
+  }),
+  // LT4: Timer/Countdown für Arbeitsphasen
+  Timer.configure({
+    view: TimerView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,
