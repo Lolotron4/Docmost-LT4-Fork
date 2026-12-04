@@ -19,23 +19,32 @@ import {
   CLOZE_MAX_ANSWER_LENGTH,
   CLOZE_MAX_GAPS,
   clozeGaps,
+  decodeMatchingAnswer,
   decodeQuizSelection,
+  matchingScoredItems,
+  matchingTask,
   normalizeQuizQuestions,
   quizAnswerableQuestions,
   quizVisibleOptions,
   scoreCloze,
+  scoreMatching,
   scoreQuiz,
 } from '@docmost/editor-ext';
 
 export type ClozeScope = 'person' | 'group' | 'all';
 
-// Lückentexte ("cloze") und Auswahlfragen ("quiz") teilen sich Tabelle und
-// Speicherlogik; nur die Auswertung unterscheidet sich.
+// Lückentexte ("cloze"), Auswahlfragen ("quiz") und Zuordnungs-/Reihenfolge-
+// Aufgaben ("matching") teilen sich Tabelle und Speicherlogik; nur die
+// Auswertung unterscheidet sich.
 type ClozeNodeAttrs = {
-  blockType: 'cloze' | 'quiz';
+  blockType: 'cloze' | 'quiz' | 'matching';
   clozeId?: string;
   quizId?: string;
+  matchingId?: string;
   questions?: unknown;
+  kind?: unknown;
+  targets?: unknown;
+  items?: unknown;
   title?: string;
   text?: string;
   caseSensitive?: boolean;
@@ -83,6 +92,10 @@ export class ClozeService {
       }
       if (node.type === 'quiz' && node.attrs?.quizId === clozeId) {
         found = { ...node.attrs, blockType: 'quiz' };
+        return;
+      }
+      if (node.type === 'matching' && node.attrs?.matchingId === clozeId) {
+        found = { ...node.attrs, blockType: 'matching' };
         return;
       }
       if (Array.isArray(node.content)) node.content.forEach(walk);
@@ -268,7 +281,9 @@ export class ClozeService {
 
     const block = this.findBlock(page.content, clozeId);
     const isQuiz = block?.blockType === 'quiz';
-    const gaps = block && !isQuiz ? clozeGaps(block.text) : [];
+    const isMatching = block?.blockType === 'matching';
+    const task = isMatching ? matchingTask(block) : null;
+    const gaps = block && block.blockType === 'cloze' ? clozeGaps(block.text) : [];
     const questions = isQuiz ? quizAnswerableQuestions(normalizeQuizQuestions(block.questions)) : [];
     const mode = (block?.saveMode as string) || 'person';
 
@@ -303,7 +318,9 @@ export class ClozeService {
           ? { correct: 0, total: 0, filled: 0, results: [] as boolean[] }
           : isQuiz
             ? scoreQuiz(questions, answers)
-            : scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive });
+            : task
+              ? scoreMatching(task, answers)
+              : scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive });
         const kind = kindOf(r.scopeKey);
         return {
           scopeKey: r.scopeKey,
@@ -375,9 +392,71 @@ export class ClozeService {
       };
     });
 
+    // Zuordnen/Reihenfolge: pro Karte, wie oft sie richtig lag und wohin sie
+    // sonst gelegt wurde (nur aktueller Modus)
+    let matching: {
+      kind: string;
+      targets: { id: string; text: string }[];
+      items: {
+        id: string;
+        text: string;
+        targetId: string | null;
+        position: number;
+        answered: number;
+        correct: number;
+        wrong: { targetId: string; count: number }[];
+      }[];
+    } | null = null;
+    if (task) {
+      const scored = matchingScoredItems(task);
+      const modeRows = result.filter(
+        (r) => r.kind === mode || (mode === 'allEdit' && r.kind === 'all'),
+      );
+      const decoded = modeRows.map((r) => decodeMatchingAnswer(task, r.answers));
+      matching = {
+        kind: task.kind,
+        targets: task.targets,
+        items: scored.map((it, idx) => {
+          let answered = 0;
+          let correct = 0;
+          const wrong = new Map<string, number>();
+          for (const a of decoded) {
+            if (task.kind === 'order') {
+              if (!a.order.length) continue;
+              answered += 1;
+              if (a.order[idx] === it.id) correct += 1;
+              else {
+                // wohin die Karte stattdessen sortiert wurde (Position ab 1)
+                const pos = String(a.order.indexOf(it.id) + 1);
+                wrong.set(pos, (wrong.get(pos) ?? 0) + 1);
+              }
+            } else {
+              const tid = a.placed[it.id];
+              if (!tid) continue;
+              answered += 1;
+              if (tid === it.targetId) correct += 1;
+              else wrong.set(tid, (wrong.get(tid) ?? 0) + 1);
+            }
+          }
+          return {
+            id: it.id,
+            text: it.text,
+            targetId: it.targetId,
+            position: idx,
+            answered,
+            correct,
+            wrong: [...wrong.entries()]
+              .map(([targetId, count]) => ({ targetId, count }))
+              .sort((a, b) => b.count - a.count),
+          };
+        }),
+      };
+    }
+
     return {
       found: !!block,
       blockType: block?.blockType ?? null,
+      matching,
       mode,
       title: block?.title ?? '',
       gaps: gaps.map((g) => g.answers),

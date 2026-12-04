@@ -65,6 +65,7 @@ import {
   MicrosoftFolder,
   Cloze,
   Quiz,
+  Matching,
   Timer,
 } from '@docmost/editor-ext';
 import {
@@ -162,6 +163,7 @@ export const tiptapExtensions = [
   MicrosoftFolder,
   Cloze,
   Quiz,
+  Matching,
   Timer,
 ] as any;
 
