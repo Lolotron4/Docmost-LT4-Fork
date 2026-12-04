@@ -81,6 +81,18 @@
   border-color: var(--mantine-color-green-6);
 }
 
+.optionSolutionWrong {
+  border-style: dashed;
+  border-color: light-dark(var(--mantine-color-red-3), var(--mantine-color-red-9));
+}
+
+.solutionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
 .letter {
   flex-shrink: 0;
   font-size: 0.8em;

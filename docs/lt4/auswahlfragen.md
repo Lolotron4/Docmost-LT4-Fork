@@ -22,7 +22,7 @@ Einstellungen im Dialog:
 | Antworten speichern | wie beim Lückentext, siehe unten |
 | Antworten mischen | Antworten in fester, aber nicht eingegebener Reihenfolge (für alle gleich) |
 | Lesende dürfen ihre Antworten prüfen | Knopf **Prüfen**: grün/rot je Antwort und Frage, „x von y richtig“ |
-| Lesende dürfen die Lösung anzeigen | Knopf **Lösung zeigen** markiert die richtigen Antworten und zeigt die Erklärungen (standardmäßig aus) |
+| Lesende dürfen die Lösung anzeigen | Knopf **Lösung zeigen** markiert jede Antwort als *richtig* (grün) oder *falsch* (rot), auch ohne vorher anzukreuzen, und zeigt die Erklärungen (standardmäßig aus) |
 
 ## Speicherarten
 
@@ -32,7 +32,7 @@ Gleich wie beim [Lückentext](lueckentext.md):
 |---|---|---|
 | **Pro Person** | Übungen, Tests | Jede Person kreuzt für sich an (auch mit nur Leserecht). |
 | **Für alle: Bearbeitung** | gemeinsame Abstimmung/Besprechung | Eine gemeinsame Fassung, die alle mit Zugriff zusammen ankreuzen. Änderungen anderer erscheinen nach spätestens ~10 Sekunden. |
-| **Für alle: Lösungen** | Musterlösung | Ankreuzen darf nur, wer die Seite bearbeiten darf; alle anderen sehen es nur. |
+| **Für alle: Lösungen** | Musterlösung | Ankreuzen darf nur, wer die Seite bearbeiten darf. Alle anderen sehen die Lösung sofort: jede Antwort ist als richtig oder falsch markiert, ohne dass sie etwas tun müssen. |
 | **Pro Gruppe** | Gruppenarbeit | Mitglieder einer Gruppe teilen die Kreuze. Gruppen lassen sich im Dialog einschränken; wer in mehreren passenden Gruppen ist, wählt oben im Block. |
 | **Nicht speichern** | wiederholtes Üben | Nach dem Neuladen ist alles leer. |
 
