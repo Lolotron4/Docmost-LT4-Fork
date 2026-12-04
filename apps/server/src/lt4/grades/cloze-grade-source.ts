@@ -1,0 +1,108 @@
+// LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
+// Notenquelle für Lückentexte ("cloze", 1 Punkt je Lücke) und Auswahlfragen
+// ("quiz", 1 Punkt je Frage). Beide speichern in lt4_cloze_answers und werden
+// gegen den aktuellen Seiteninhalt ausgewertet, damit spätere Korrekturen an
+// den Lösungen zählen.
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { InjectKysely } from 'nestjs-kysely';
+import { KyselyDB } from '@docmost/db/types/kysely.types';
+import {
+  clozeGaps,
+  normalizeQuizQuestions,
+  quizAnswerableQuestions,
+  scoreCloze,
+  scoreQuiz,
+} from '@docmost/editor-ext';
+import {
+  GradeBlock,
+  GradeResult,
+  GradeSourceRegistry,
+  Lt4GradeSource,
+  gradeModeOf,
+} from './grade-source';
+
+function answersOf(value: unknown): string[] {
+  return Array.isArray(value) ? value.map((a) => (typeof a === 'string' ? a : '')) : [];
+}
+
+@Injectable()
+export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
+  readonly id = 'cloze';
+  readonly nodeTypes = ['cloze', 'quiz'];
+
+  constructor(
+    @InjectKysely() private readonly db: KyselyDB,
+    private readonly registry: GradeSourceRegistry,
+  ) {}
+
+  onModuleInit() {
+    this.registry.register(this);
+  }
+
+  blockFromNode(node: { type: string; attrs?: Record<string, any> }, pageId: string): GradeBlock | null {
+    const attrs = node.attrs ?? {};
+    if (node.type === 'cloze') {
+      if (!attrs.clozeId) return null;
+      return {
+        source: this.id,
+        type: 'cloze',
+        blockId: String(attrs.clozeId),
+        pageId,
+        title: String(attrs.title || ''),
+        mode: gradeModeOf(attrs.saveMode),
+        groupIds: Array.isArray(attrs.groupIds) ? attrs.groupIds : [],
+        maxPoints: clozeGaps(attrs.text).length,
+        attrs,
+      };
+    }
+    if (node.type === 'quiz') {
+      if (!attrs.quizId) return null;
+      const questions = quizAnswerableQuestions(normalizeQuizQuestions(attrs.questions));
+      return {
+        source: this.id,
+        type: 'quiz',
+        blockId: String(attrs.quizId),
+        pageId,
+        title: String(attrs.title || ''),
+        mode: gradeModeOf(attrs.saveMode),
+        groupIds: Array.isArray(attrs.groupIds) ? attrs.groupIds : [],
+        maxPoints: questions.length,
+        attrs: { ...attrs, questions },
+      };
+    }
+    return null;
+  }
+
+  async results(ctx: { workspaceId: string; blocks: GradeBlock[] }): Promise<GradeResult[]> {
+    if (!ctx.blocks.length) return [];
+    const byKey = new Map(ctx.blocks.map((b) => [`${b.pageId}:${b.blockId}`, b]));
+    const pageIds = [...new Set(ctx.blocks.map((b) => b.pageId))];
+    const rows = await this.db
+      .selectFrom('lt4ClozeAnswers')
+      .select(['pageId', 'clozeId', 'scopeKey', 'answers', 'updatedAt'])
+      .where('workspaceId', '=', ctx.workspaceId)
+      .where('pageId', 'in', pageIds)
+      .execute();
+
+    const out: GradeResult[] = [];
+    for (const r of rows) {
+      const block = byKey.get(`${r.pageId}:${r.clozeId}`);
+      if (!block) continue;
+      const answers = answersOf(r.answers);
+      const score =
+        block.type === 'quiz'
+          ? scoreQuiz(block.attrs.questions, answers)
+          : scoreCloze(block.attrs.text, answers, { caseSensitive: !!block.attrs.caseSensitive });
+      // Leere Antworten (nichts ausgefüllt) zählen wie "nicht bearbeitet"
+      if (!score.filled) continue;
+      out.push({
+        blockId: block.blockId,
+        pageId: block.pageId,
+        scopeKey: r.scopeKey,
+        points: score.correct,
+        updatedAt: r.updatedAt,
+      });
+    }
+    return out;
+  }
+}
