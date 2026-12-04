@@ -1,0 +1,158 @@
+/* LT4-Fork: Auswahlfragen (Single/Multiple Choice) */
+.question {
+  margin-top: 14px;
+}
+
+.question + .question {
+  padding-top: 14px;
+  border-top: 1px dashed var(--mantine-color-default-border);
+}
+
+.questionHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.questionNumber {
+  flex-shrink: 0;
+  min-width: 1.6em;
+  font-weight: 700;
+  color: var(--mantine-primary-color-filled);
+}
+
+.questionText {
+  flex: 1;
+  font-weight: 600;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: calc(1.6em + 8px);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+  user-select: none;
+}
+
+.option:hover {
+  border-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3));
+}
+
+.optionDisabled {
+  cursor: default;
+}
+
+.optionDisabled:hover {
+  border-color: var(--mantine-color-default-border);
+}
+
+.optionChosen {
+  border-color: var(--mantine-primary-color-filled);
+  background: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.12));
+}
+
+.optionCorrect {
+  border-color: var(--mantine-color-green-6);
+  background: light-dark(var(--mantine-color-green-0), rgba(64, 192, 87, 0.12));
+}
+
+.optionWrong {
+  border-color: var(--mantine-color-red-6);
+  background: light-dark(var(--mantine-color-red-0), rgba(250, 82, 82, 0.12));
+}
+
+.optionSolution {
+  border-style: dashed;
+  border-color: var(--mantine-color-green-6);
+}
+
+.letter {
+  flex-shrink: 0;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--mantine-color-dimmed);
+  min-width: 1.2em;
+}
+
+.optionText {
+  flex: 1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.native {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--mantine-primary-color-filled);
+  cursor: inherit;
+}
+
+.markOk {
+  flex-shrink: 0;
+  color: var(--mantine-color-green-6);
+}
+
+.markBad {
+  flex-shrink: 0;
+  color: var(--mantine-color-red-6);
+}
+
+.explanation {
+  margin: 8px 0 0 calc(1.6em + 8px);
+  padding: 6px 12px;
+  border-left: 3px solid var(--mantine-color-green-6);
+  background: light-dark(var(--mantine-color-green-0), rgba(64, 192, 87, 0.08));
+  border-radius: 0 var(--mantine-radius-sm) var(--mantine-radius-sm) 0;
+  white-space: pre-wrap;
+}
+
+/* Bearbeiten-Dialog */
+.editQuestion {
+  padding: 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.editOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Ergebnisse: Verteilung der Antworten */
+.statRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 64px;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+@media (max-width: 600px) {
+  .options,
+  .explanation {
+    padding-left: 0;
+    margin-left: 0;
+  }
+  .statRow {
+    grid-template-columns: minmax(0, 1fr) 80px 56px;
+  }
+}

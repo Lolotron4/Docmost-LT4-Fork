@@ -53,3 +53,4 @@ export {
 } from "./lib/prosemirror-docx";
 export * from "./lib/base-embed";
 export * from "./lib/cloze";
+export * from "./lib/quiz";

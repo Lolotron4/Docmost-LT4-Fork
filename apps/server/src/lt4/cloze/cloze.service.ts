@@ -19,13 +19,23 @@ import {
   CLOZE_MAX_ANSWER_LENGTH,
   CLOZE_MAX_GAPS,
   clozeGaps,
+  decodeQuizSelection,
+  normalizeQuizQuestions,
+  quizAnswerableQuestions,
+  quizVisibleOptions,
   scoreCloze,
+  scoreQuiz,
 } from '@docmost/editor-ext';
 
 export type ClozeScope = 'person' | 'group' | 'all';
 
+// Lückentexte ("cloze") und Auswahlfragen ("quiz") teilen sich Tabelle und
+// Speicherlogik; nur die Auswertung unterscheidet sich.
 type ClozeNodeAttrs = {
-  clozeId: string;
+  blockType: 'cloze' | 'quiz';
+  clozeId?: string;
+  quizId?: string;
+  questions?: unknown;
   title?: string;
   text?: string;
   caseSensitive?: boolean;
@@ -62,13 +72,17 @@ export class ClozeService {
     }
   }
 
-  /** Alle Lückentext-Blöcke im (gespeicherten) Seiteninhalt. */
+  /** Lückentext- bzw. Auswahlfragen-Block im (gespeicherten) Seiteninhalt. */
   private findBlock(content: any, clozeId: string): ClozeNodeAttrs | null {
     let found: ClozeNodeAttrs | null = null;
     const walk = (node: any) => {
       if (found || !node || typeof node !== 'object') return;
       if (node.type === 'cloze' && node.attrs?.clozeId === clozeId) {
-        found = node.attrs;
+        found = { ...node.attrs, blockType: 'cloze' };
+        return;
+      }
+      if (node.type === 'quiz' && node.attrs?.quizId === clozeId) {
+        found = { ...node.attrs, blockType: 'quiz' };
         return;
       }
       if (Array.isArray(node.content)) node.content.forEach(walk);
@@ -253,7 +267,9 @@ export class ClozeService {
     if (!(await this.canEdit(page, user))) throw new ForbiddenException();
 
     const block = this.findBlock(page.content, clozeId);
-    const gaps = block ? clozeGaps(block.text) : [];
+    const isQuiz = block?.blockType === 'quiz';
+    const gaps = block && !isQuiz ? clozeGaps(block.text) : [];
+    const questions = isQuiz ? quizAnswerableQuestions(normalizeQuizQuestions(block.questions)) : [];
     const mode = (block?.saveMode as string) || 'person';
 
     const rows = await this.db
@@ -283,9 +299,11 @@ export class ClozeService {
       .filter((r) => kindOf(r.scopeKey) !== 'person' || r.userId)
       .map((r) => {
         const answers = this.cleanAnswers(r.answers);
-        const score = block
-          ? scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive })
-          : { correct: 0, total: 0, filled: 0, results: [] as boolean[] };
+        const score = !block
+          ? { correct: 0, total: 0, filled: 0, results: [] as boolean[] }
+          : isQuiz
+            ? scoreQuiz(questions, answers)
+            : scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive });
         const kind = kindOf(r.scopeKey);
         return {
           scopeKey: r.scopeKey,
@@ -332,11 +350,38 @@ export class ClozeService {
       missing = [];
     }
 
+    // Auswahlfragen: wie oft wurde welche Antwort gewählt (nur aktueller Modus)
+    const quizQuestions = questions.map((q) => {
+      const counts = new Map<string, number>();
+      let answered = 0;
+      for (const r of result) {
+        if (r.kind !== mode && !(mode === 'allEdit' && r.kind === 'all')) continue;
+        const picked = decodeQuizSelection(r.answers)[q.id] ?? [];
+        if (picked.length) answered += 1;
+        for (const id of picked) counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+      return {
+        id: q.id,
+        text: q.text,
+        multiple: q.multiple,
+        explanation: q.explanation ?? '',
+        answered,
+        options: quizVisibleOptions(q).map((o) => ({
+          id: o.id,
+          text: o.text,
+          correct: o.correct,
+          count: counts.get(o.id) ?? 0,
+        })),
+      };
+    });
+
     return {
       found: !!block,
+      blockType: block?.blockType ?? null,
       mode,
       title: block?.title ?? '',
       gaps: gaps.map((g) => g.answers),
+      questions: quizQuestions,
       rows: result,
       missing,
     };
