@@ -103,9 +103,10 @@ export function gradeModeOf(saveMode: unknown): GradeBlockMode {
   switch (saveMode) {
     case 'group':
       return 'group';
-    case 'all':
     case 'allEdit':
       return 'shared';
+    // 'all' = "Nicht speichern – nur Lösungen": es gibt nichts zu bewerten
+    case 'all':
     case 'none':
       return 'none';
     default:

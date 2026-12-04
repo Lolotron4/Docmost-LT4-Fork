@@ -59,7 +59,7 @@ import classes from "./cloze.module.css";
 
 const MODE_INFO: Record<ClozeSaveMode, { label: string; hint: string; color: string }> = {
   person: { label: "Saved per person", hint: "Everyone has their own answers.", color: "blue" },
-  all: { label: "For everyone: solutions", hint: "One set of answers that everyone sees. Only people who can edit the page fill it in.", color: "grape" },
+  all: { label: "Solutions only", hint: "Nothing is saved. Everyone sees the solution right away.", color: "grape" },
   allEdit: { label: "For everyone: editing", hint: "One set of answers that everyone fills in and sees together.", color: "violet" },
   group: { label: "Saved per group", hint: "Each group shares one set of answers.", color: "teal" },
   none: { label: "Not saved", hint: "Answers are cleared when the page is reloaded.", color: "gray" },
@@ -90,19 +90,22 @@ export default function ClozeView(props: NodeViewProps) {
   }, [words, gaps]);
 
   const mode: ClozeSaveMode = attrs.saveMode || "person";
+  // "Nicht speichern – nur Lösungen" (Wert "all"): nichts speichern, alle sehen die Lösung
+  const solutionOnly = mode === "all";
+  const noSave = mode === "none" || solutionOnly;
   const isAll = mode === "all" || mode === "allEdit";
   const shared = isAll || mode === "group";
 
   const mine = useQuery({
     queryKey: clozeMineKey(pageId || ""),
     queryFn: () => getMyClozeAnswers(pageId!),
-    enabled: serverMode && mode !== "none",
+    enabled: serverMode && !noSave,
     staleTime: shared ? 5_000 : 60_000,
     // gemeinsame Antworten (Gruppe/alle) regelmäßig nachladen
     refetchInterval: shared ? 10_000 : false,
     retry: 1,
   });
-  const useServer = serverMode && mode !== "none" && !mine.isError;
+  const useServer = serverMode && !noSave && !mine.isError;
 
   // Gruppen, die für diesen Block in Frage kommen
   const eligibleGroups = useMemo(() => {
@@ -122,7 +125,7 @@ export default function ClozeView(props: NodeViewProps) {
   const localScope = `${clozeId}:${scopeKey}`;
 
   const [answers, setAnswers] = useState<string[]>(() =>
-    mode === "none" ? [] : readLocalAnswers(pageId, localScope) ?? [],
+    noSave ? [] : readLocalAnswers(pageId, localScope) ?? [],
   );
   const [checked, setChecked] = useState<boolean[] | null>(null);
   const [showSolution, setShowSolution] = useState(false);
@@ -161,7 +164,7 @@ export default function ClozeView(props: NodeViewProps) {
   useEffect(() => {
     setChecked(null);
     setShowSolution(false);
-    if (mode === "none") setAnswers([]);
+    if (noSave) setAnswers([]);
   }, [mode]);
 
   // Nach dem Einfügen per /-Befehl direkt den Bearbeiten-Dialog öffnen
@@ -177,12 +180,12 @@ export default function ClozeView(props: NodeViewProps) {
   const canViewResults = useServer && canEdit && !!mine.data?.canEdit;
   const noGroup = mode === "group" && useServer && !!mine.data && eligibleGroups.length === 0;
   // "Für alle": nur wer die Seite bearbeiten darf, trägt ein; alle anderen lesen mit
-  const readOnly = (mode === "all" && useServer && !!mine.data && !mine.data.canEdit) || noGroup;
+  const readOnly = solutionOnly || noGroup;
   // "Für alle: Lösungen": wer nur liest, sieht die Lösung gleich in den Lücken
-  const autoSolution = mode === "all" && readOnly && !noGroup;
+  const autoSolution = solutionOnly;
 
   async function pushToServer(values: string[], isCheck = false) {
-    if (mode === "none") return;
+    if (noSave) return;
     if (!useServer || !pageId || !clozeId) {
       setSaveState("local");
       return;
@@ -215,7 +218,7 @@ export default function ClozeView(props: NodeViewProps) {
     while (next.length <= index) next.push("");
     next[index] = value;
     setAnswers(next);
-    if (mode !== "none") writeLocalAnswers(pageId, localScope, next);
+    if (!noSave) writeLocalAnswers(pageId, localScope, next);
     if (checked) {
       const c = [...checked];
       c[index] = undefined as any;
@@ -229,7 +232,7 @@ export default function ClozeView(props: NodeViewProps) {
       isClozeAnswerCorrect(answers[g.index], g.answers, attrs.caseSensitive),
     );
     setChecked(results);
-    if (readOnly || mode === "none") return;
+    if (readOnly || noSave) return;
     debouncedPush.cancel?.();
     pushToServer(answers, true);
   }

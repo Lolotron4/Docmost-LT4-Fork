@@ -3987,5 +3987,10 @@
   "This whiteboard is still empty.": "Dieses Whiteboard ist noch leer.",
   "Live: everyone on this page draws together": "Live: alle auf dieser Seite zeichnen gemeinsam",
   "Live view (read only)": "Live-Ansicht (nur lesen)",
-  "View whiteboard": "Ansehen"
+  "View whiteboard": "Ansehen",
+  "Do not save – solutions only": "Nicht speichern – nur Lösungen",
+  "Nothing is saved. Everyone sees the solution right away, nobody fills anything in.": "Es wird nichts gespeichert. Alle sehen sofort die Lösung, niemand füllt etwas aus.",
+  "Solutions only": "Nur Lösungen",
+  "Nothing is saved. Everyone sees the solution right away.": "Es wird nichts gespeichert. Alle sehen sofort die Lösung.",
+  "This is the solution: every card is already in the right place.": "Das ist die Lösung: Jede Karte liegt schon an der richtigen Stelle."
 }

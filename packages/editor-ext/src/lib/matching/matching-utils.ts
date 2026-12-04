@@ -311,3 +311,11 @@ export function matchingToPlainLines(title: string, instruction: string, task: M
 export function matchingToPlainText(title: string, instruction: string, task: MatchingTask) {
   return matchingToPlainLines(title, instruction, task).join('\n');
 }
+
+/** Die richtige Lösung als Antwort (z. B. für "Nicht speichern – nur Lösungen"). */
+export function matchingSolutionAnswer(task: MatchingTask): MatchingAnswer {
+  if (task.kind === 'order') return { placed: {}, order: task.items.map((i) => i.id) };
+  const placed: Record<string, string> = {};
+  for (const i of task.items) if (i.targetId) placed[i.id] = i.targetId;
+  return { placed, order: [] };
+}

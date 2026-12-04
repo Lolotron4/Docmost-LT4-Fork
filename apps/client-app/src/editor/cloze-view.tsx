@@ -55,7 +55,9 @@ function writeAnswers(id: string, v: string[] | null) {
 export default function ClozeView({ node, editor, updateAttributes, selected }: NodeViewProps) {
   const attrs = node.attrs as ClozeAttributes;
   const id = attrs.clozeId || "";
-  const persist = attrs.saveMode !== "none";
+  // "Nicht speichern – nur Lösungen" (Wert "all"): Lösung zeigen, nichts speichern
+  const solutionOnly = attrs.saveMode === "all";
+  const persist = attrs.saveMode !== "none" && !solutionOnly;
   const segments = useMemo(() => parseCloze(attrs.text), [attrs.text]);
   const gaps = useMemo(() => clozeGaps(attrs.text), [attrs.text]);
   const words = useMemo(() => clozeWordBank(attrs.text, attrs.extraWords, id), [attrs.text, attrs.extraWords, id]);
@@ -137,18 +139,18 @@ export default function ClozeView({ node, editor, updateAttributes, selected }: 
                   ))}
                 </Fragment>
               );
-            const v = answers[s.index] ?? "";
-            const st = checked?.[s.index];
+            const v = solutionOnly ? s.answers[0] : answers[s.index] ?? "";
+            const st = solutionOnly ? true : checked?.[s.index];
             const cls = clsx(classes.gap, st === true && classes.gapCorrect, st === false && classes.gapWrong);
             return (
               <span key={idx} className={classes.gapWrap}>
                 {attrs.inputMode === "select" ? (
-                  <select className={cls} style={{ width: `${width + 2}ch` }} value={v} onChange={(e) => set(s.index, e.currentTarget.value)}>
+                  <select className={cls} disabled={solutionOnly} style={{ width: `${width + 2}ch` }} value={v} onChange={(e) => set(s.index, e.currentTarget.value)}>
                     <option value="" />
                     {words.map((w) => <option key={w} value={w}>{w}</option>)}
                   </select>
                 ) : (
-                  <input className={cls} style={{ width: `${width}ch` }} value={v} spellCheck={false} autoComplete="off"
+                  <input className={cls} readOnly={solutionOnly} style={{ width: `${width}ch` }} value={v} spellCheck={false} autoComplete="off"
                     onChange={(e) => set(s.index, e.currentTarget.value)} />
                 )}
                 {st === true && <IconCheck size={16} className={classes.markOk} />}
@@ -162,7 +164,7 @@ export default function ClozeView({ node, editor, updateAttributes, selected }: 
         </div>
       )}
 
-      {gaps.length > 0 && (
+      {gaps.length > 0 && !solutionOnly && (
         <Group justify="space-between" mt="md" pt="sm" className={classes.footer} data-cloze-interactive>
           <Group gap="xs">
             {attrs.allowCheck && (
@@ -213,12 +215,10 @@ function EditModal({ attrs, onClose, onSave }: { attrs: ClozeAttributes; onClose
           onChange={(v) => v && up({ saveMode: v as ClozeSaveMode })}
           data={[
             { value: "person", label: "Pro Person (z. B. Übungen, Tests)" },
-            { group: "Für alle", items: [
-              { value: "allEdit", label: "Für alle: Bearbeitung (alle füllen gemeinsam aus)" },
-              { value: "all", label: "Für alle: Lösungen (nur mit Schreibrecht)" },
-            ] },
+            { value: "allEdit", label: "Für alle: Bearbeitung (alle füllen gemeinsam aus)" },
             { value: "group", label: "Pro Gruppe (z. B. Gruppenarbeit)" },
             { value: "none", label: "Nicht speichern (z. B. wiederholtes Üben)" },
+            { value: "all", label: "Nicht speichern – nur Lösungen" },
           ]} />
         <SegmentedControl w="fit-content" value={a.inputMode} onChange={(v) => up({ inputMode: v as any })}
           data={[{ value: "text", label: "Eintippen" }, { value: "select", label: "Aus Liste wählen" }]} />

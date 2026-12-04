@@ -39,6 +39,7 @@ import {
   type MatchingAttributes,
   type MatchingSaveMode,
   decodeMatchingAnswer,
+  matchingSolutionAnswer,
   encodeMatchingAnswer,
   matchingTask,
   scoreMatching,
@@ -62,7 +63,7 @@ import MatchingResultsModal from "./matching-results-modal";
 
 const MODE_INFO: Record<MatchingSaveMode, { label: string; hint: string; color: string }> = {
   person: { label: "Saved per person", hint: "Everyone has their own answers.", color: "blue" },
-  all: { label: "For everyone: solutions", hint: "One set of answers that everyone sees. Only people who can edit the page fill it in.", color: "grape" },
+  all: { label: "Solutions only", hint: "Nothing is saved. Everyone sees the solution right away.", color: "grape" },
   allEdit: { label: "For everyone: editing", hint: "One set of answers that everyone fills in and sees together.", color: "violet" },
   group: { label: "Saved per group", hint: "Each group shares one set of answers.", color: "teal" },
   none: { label: "Not saved", hint: "Answers are cleared when the page is reloaded.", color: "gray" },
@@ -96,18 +97,21 @@ export default function MatchingView(props: NodeViewProps) {
   const kindInfo = MATCHING_KIND_INFO[task.kind];
 
   const mode: MatchingSaveMode = attrs.saveMode || "person";
+  // "Nicht speichern – nur Lösungen" (Wert "all"): nichts speichern, alle sehen die Lösung
+  const solutionOnly = mode === "all";
+  const noSave = mode === "none" || solutionOnly;
   const isAll = mode === "all" || mode === "allEdit";
   const shared = isAll || mode === "group";
 
   const mine = useQuery({
     queryKey: clozeMineKey(pageId || ""),
     queryFn: () => getMyClozeAnswers(pageId!),
-    enabled: serverMode && mode !== "none",
+    enabled: serverMode && !noSave,
     staleTime: shared ? 5_000 : 60_000,
     refetchInterval: shared ? 10_000 : false,
     retry: 1,
   });
-  const useServer = serverMode && mode !== "none" && !mine.isError;
+  const useServer = serverMode && !noSave && !mine.isError;
 
   const eligibleGroups = useMemo(() => {
     const all = mine.data?.groups ?? [];
@@ -126,7 +130,7 @@ export default function MatchingView(props: NodeViewProps) {
   const localScope = `${blockId}:${scopeKey}`;
 
   const [raw, setRaw] = useState<string[]>(() =>
-    mode === "none" ? [] : readLocalAnswers(pageId, localScope) ?? [],
+    noSave ? [] : readLocalAnswers(pageId, localScope) ?? [],
   );
   const answer = useMemo(() => decodeMatchingAnswer(task, raw), [task, raw]);
   const [checked, setChecked] = useState(false);
@@ -163,7 +167,7 @@ export default function MatchingView(props: NodeViewProps) {
   useEffect(() => {
     setChecked(false);
     setShowSolution(false);
-    if (mode === "none") setRaw([]);
+    if (noSave) setRaw([]);
   }, [mode]);
 
   useEffect(() => {
@@ -177,10 +181,10 @@ export default function MatchingView(props: NodeViewProps) {
   const canEdit = editor.isEditable;
   const canViewResults = useServer && canEdit && !!mine.data?.canEdit;
   const noGroup = mode === "group" && useServer && !!mine.data && eligibleGroups.length === 0;
-  const readOnly = (mode === "all" && useServer && !!mine.data && !mine.data.canEdit) || noGroup;
+  const readOnly = solutionOnly || noGroup;
 
   async function pushToServer(values: string[], isCheck = false) {
-    if (mode === "none") return;
+    if (noSave) return;
     if (!useServer || !pageId || !blockId) {
       setSaveState("local");
       return;
@@ -212,7 +216,7 @@ export default function MatchingView(props: NodeViewProps) {
     const encoded = encodeMatchingAnswer(task, next);
     setRaw(encoded);
     setChecked(false);
-    if (mode !== "none") writeLocalAnswers(pageId, localScope, encoded);
+    if (!noSave) writeLocalAnswers(pageId, localScope, encoded);
     debouncedPush(encoded);
   }
 
@@ -220,7 +224,7 @@ export default function MatchingView(props: NodeViewProps) {
 
   function check() {
     setChecked(true);
-    if (readOnly || mode === "none") return;
+    if (readOnly || noSave) return;
     debouncedPush.cancel?.();
     pushToServer(encodeMatchingAnswer(task, answer), true);
   }
@@ -333,7 +337,9 @@ export default function MatchingView(props: NodeViewProps) {
       )}
       {readOnly && !noGroup && (
         <Text size="sm" c="dimmed" mt="sm">
-          {t("Only people who can edit this page fill in these shared answers.")}
+          {solutionOnly
+            ? t("This is the solution: every card is already in the right place.")
+            : t("Only people who can edit this page fill in these shared answers.")}
         </Text>
       )}
 
@@ -347,9 +353,9 @@ export default function MatchingView(props: NodeViewProps) {
         <MatchingBoard
           blockId={blockId}
           task={task}
-          answer={answer}
+          answer={solutionOnly ? matchingSolutionAnswer(task) : answer}
           onChange={change}
-          checked={checked}
+          checked={checked || solutionOnly}
           showSolution={showSolution}
           readOnly={readOnly}
         />
@@ -358,12 +364,12 @@ export default function MatchingView(props: NodeViewProps) {
       {!empty && (
         <Group justify="space-between" mt="md" pt="sm" className={clozeClasses.footer} data-matching-interactive>
           <Group gap="xs">
-            {attrs.allowCheck && (
+            {attrs.allowCheck && !solutionOnly && (
               <Button size="xs" leftSection={<IconCheck size={14} />} onClick={check}>
                 {t("Check")}
               </Button>
             )}
-            {attrs.allowSolution && (
+            {attrs.allowSolution && !solutionOnly && (
               <Button
                 size="xs"
                 variant="default"

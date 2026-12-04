@@ -32,7 +32,7 @@ Gleich wie beim [Lückentext](lueckentext.md):
 |---|---|---|
 | **Pro Person** | Übungen, Tests | Jede Person kreuzt für sich an (auch mit nur Leserecht). |
 | **Für alle: Bearbeitung** | gemeinsame Abstimmung/Besprechung | Eine gemeinsame Fassung, die alle mit Zugriff zusammen ankreuzen. Änderungen anderer erscheinen nach spätestens ~10 Sekunden. |
-| **Für alle: Lösungen** | Musterlösung | Ankreuzen darf nur, wer die Seite bearbeiten darf. Alle anderen sehen die Lösung sofort: jede Antwort ist als richtig oder falsch markiert, ohne dass sie etwas tun müssen. |
+| **Nicht speichern – nur Lösungen** | Musterlösung, Besprechung | Es wird nichts gespeichert und niemand kreuzt an. Alle sehen sofort die Lösung: jede Antwort ist als richtig oder falsch markiert. |
 | **Pro Gruppe** | Gruppenarbeit | Mitglieder einer Gruppe teilen die Kreuze. Gruppen lassen sich im Dialog einschränken; wer in mehreren passenden Gruppen ist, wählt oben im Block. |
 | **Nicht speichern** | wiederholtes Üben | Nach dem Neuladen ist alles leer. |
 

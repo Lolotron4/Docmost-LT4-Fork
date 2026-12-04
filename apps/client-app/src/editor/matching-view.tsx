@@ -20,6 +20,7 @@ import {
   type MatchingAnswer,
   type MatchingAttributes,
   decodeMatchingAnswer,
+  matchingSolutionAnswer,
   encodeMatchingAnswer,
   matchingTask,
   scoreMatching,
@@ -57,7 +58,8 @@ function writeRaw(id: string, v: string[] | null) {
 export default function MatchingView({ node, editor, updateAttributes, selected }: NodeViewProps) {
   const attrs = node.attrs as MatchingAttributes;
   const id = attrs.matchingId || "";
-  const persist = attrs.saveMode !== "none";
+  const solutionOnly = attrs.saveMode === "all";
+  const persist = attrs.saveMode !== "none" && !solutionOnly;
   const task = useMemo(() => matchingTask(attrs), [attrs.kind, attrs.targets, attrs.items]);
   const info = KIND[task.kind];
   const KindIcon = info.icon;
@@ -109,11 +111,11 @@ export default function MatchingView({ node, editor, updateAttributes, selected 
       {empty ? (
         <Text size="sm" c="dimmed" mt="sm">Noch keine Karten. Klicke auf den Stift, um Begriffe und Karten anzulegen.</Text>
       ) : (
-        <MatchingBoard blockId={id} task={task} answer={answer} onChange={change}
-          checked={checked} showSolution={solution} readOnly={false} />
+        <MatchingBoard blockId={id} task={task} answer={solutionOnly ? matchingSolutionAnswer(task) : answer} onChange={change}
+          checked={checked || solutionOnly} showSolution={solution} readOnly={solutionOnly} />
       )}
 
-      {!empty && (
+      {!empty && !solutionOnly && (
         <Group justify="space-between" mt="md" pt="sm" className={clozeClasses.footer} data-matching-interactive>
           <Group gap="xs">
             {attrs.allowCheck && (
