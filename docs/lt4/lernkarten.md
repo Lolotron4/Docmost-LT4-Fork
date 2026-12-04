@@ -1,6 +1,6 @@
 # Lernkarten (Karteikarten mit Wiederholung)
 
-Ab LT4-Docs v1.17.0 (Client-App 0.6.0) gibt es den Block **Lernkarten**. Er funktioniert wie ein
+Ab LT4-Docs v1.18.0 (Client-App 0.7.0) gibt es den Block **Lernkarten**. Er funktioniert wie ein
 Karteikasten: Karten, die man kann, kommen seltener, schwierige Karten öfter.
 
 ## Einfügen und bearbeiten

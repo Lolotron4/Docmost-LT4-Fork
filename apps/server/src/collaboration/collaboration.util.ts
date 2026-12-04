@@ -66,6 +66,7 @@ import {
   Cloze,
   Quiz,
   Flashcards,
+  Timer,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -163,6 +164,7 @@ export const tiptapExtensions = [
   Cloze,
   Quiz,
   Flashcards,
+  Timer,
 ] as any;
 
 export const templateExtensions: Extensions = [
