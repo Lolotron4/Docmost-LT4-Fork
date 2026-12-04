@@ -30,7 +30,7 @@ Weitere Einstellungen: **Lesende dürfen ihre Antworten prüfen** (Karten grün/
 
 ## Speicherarten
 
-Gleich wie beim [Lückentext](lueckentext.md) und den [Auswahlfragen](auswahlfragen.md): pro Person, für alle (Bearbeitung oder Lösungen), pro Gruppe oder nicht speichern. Ohne Anmeldung (Gastlinks), offline oder in der Desktop-/Android-App bleiben die Antworten nur in diesem Browser bzw. auf diesem Gerät.
+Gleich wie beim [Lückentext](lueckentext.md) und den [Auswahlfragen](auswahlfragen.md): pro Person, für alle (Bearbeitung), pro Gruppe, nicht speichern oder **nicht speichern – nur Lösungen** (es wird nichts gespeichert, alle sehen sofort jede Karte an der richtigen Stelle). Ohne Anmeldung (Gastlinks), offline oder in der Desktop-/Android-App bleiben die Antworten nur in diesem Browser bzw. auf diesem Gerät.
 
 ## Bewertung
 

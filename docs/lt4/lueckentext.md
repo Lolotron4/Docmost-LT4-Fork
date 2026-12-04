@@ -29,7 +29,7 @@ Einstellungen im Dialog:
 |---|---|---|
 | **Pro Person** | Übungen, Tests | Jede Person hat eigene Antworten (auch mit nur Leserecht). |
 | **Für alle: Bearbeitung** | gemeinsames Ausfüllen (ganze Klasse) | Eine gemeinsame Fassung, die alle mit Zugriff (auch nur Leserecht) zusammen ausfüllen. Änderungen anderer erscheinen nach spätestens ~10 Sekunden. |
-| **Für alle: Lösungen** | Lösungen | Ausfüllen darf nur, wer die Seite bearbeiten darf. Alle anderen sehen sofort die Lösung: In den Lücken stehen die richtigen Antworten (grün), auch wenn noch nichts eingetragen wurde. |
+| **Nicht speichern – nur Lösungen** | Musterlösung, Besprechung | Es wird nichts gespeichert und niemand füllt aus. Alle sehen sofort die Lösung: In den Lücken stehen die richtigen Antworten (grün). |
 | **Pro Gruppe** | Gruppenarbeit | Mitglieder einer Gruppe (Einstellungen > Gruppen, ohne „Jeder“) teilen die Antworten. Im Dialog lassen sich die Gruppen einschränken. Wer in mehreren passenden Gruppen ist, wählt oben im Block die Gruppe. Änderungen anderer erscheinen nach spätestens ~10 Sekunden. |
 | **Nicht speichern** | wiederholtes Üben | Nichts wird gespeichert; nach dem Neuladen ist alles leer. |
 

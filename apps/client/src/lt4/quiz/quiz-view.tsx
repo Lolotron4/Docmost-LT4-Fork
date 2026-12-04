@@ -62,7 +62,7 @@ import QuizResultsModal from "./quiz-results-modal";
 
 const MODE_INFO: Record<QuizSaveMode, { label: string; hint: string; color: string }> = {
   person: { label: "Saved per person", hint: "Everyone has their own answers.", color: "blue" },
-  all: { label: "For everyone: solutions", hint: "One set of answers that everyone sees. Only people who can edit the page fill it in.", color: "grape" },
+  all: { label: "Solutions only", hint: "Nothing is saved. Everyone sees the solution right away.", color: "grape" },
   allEdit: { label: "For everyone: editing", hint: "One set of answers that everyone fills in and sees together.", color: "violet" },
   group: { label: "Saved per group", hint: "Each group shares one set of answers.", color: "teal" },
   none: { label: "Not saved", hint: "Answers are cleared when the page is reloaded.", color: "gray" },
@@ -87,18 +87,21 @@ export default function QuizView(props: NodeViewProps) {
   );
 
   const mode: QuizSaveMode = attrs.saveMode || "person";
+  // "Nicht speichern – nur Lösungen" (Wert "all"): nichts speichern, alle sehen die Lösung
+  const solutionOnly = mode === "all";
+  const noSave = mode === "none" || solutionOnly;
   const isAll = mode === "all" || mode === "allEdit";
   const shared = isAll || mode === "group";
 
   const mine = useQuery({
     queryKey: clozeMineKey(pageId || ""),
     queryFn: () => getMyClozeAnswers(pageId!),
-    enabled: serverMode && mode !== "none",
+    enabled: serverMode && !noSave,
     staleTime: shared ? 5_000 : 60_000,
     refetchInterval: shared ? 10_000 : false,
     retry: 1,
   });
-  const useServer = serverMode && mode !== "none" && !mine.isError;
+  const useServer = serverMode && !noSave && !mine.isError;
 
   const eligibleGroups = useMemo(() => {
     const all = mine.data?.groups ?? [];
@@ -117,7 +120,7 @@ export default function QuizView(props: NodeViewProps) {
   const localScope = `${quizId}:${scopeKey}`;
 
   const [selection, setSelection] = useState<QuizSelection>(() =>
-    mode === "none" ? {} : decodeQuizSelection(readLocalAnswers(pageId, localScope)),
+    noSave ? {} : decodeQuizSelection(readLocalAnswers(pageId, localScope)),
   );
   const [checked, setChecked] = useState<Record<string, boolean> | null>(null);
   const [showSolution, setShowSolution] = useState(false);
@@ -155,7 +158,7 @@ export default function QuizView(props: NodeViewProps) {
   useEffect(() => {
     setChecked(null);
     setShowSolution(false);
-    if (mode === "none") setSelection({});
+    if (noSave) setSelection({});
   }, [mode]);
 
   useEffect(() => {
@@ -169,13 +172,13 @@ export default function QuizView(props: NodeViewProps) {
   const canEdit = editor.isEditable;
   const canViewResults = useServer && canEdit && !!mine.data?.canEdit;
   const noGroup = mode === "group" && useServer && !!mine.data && eligibleGroups.length === 0;
-  const readOnly = (mode === "all" && useServer && !!mine.data && !mine.data.canEdit) || noGroup;
+  const readOnly = solutionOnly || noGroup;
   // "Für alle: Lösungen": wer nur liest, sieht die Lösung gleich (ohne anzukreuzen)
-  const autoSolution = mode === "all" && readOnly && !noGroup;
+  const autoSolution = solutionOnly;
   const solutionVisible = showSolution || autoSolution;
 
   async function pushToServer(values: string[], isCheck = false) {
-    if (mode === "none") return;
+    if (noSave) return;
     if (!useServer || !pageId || !quizId) {
       setSaveState("local");
       return;
@@ -214,7 +217,7 @@ export default function QuizView(props: NodeViewProps) {
     if (!nextIds.length) delete next[q.id];
     setSelection(next);
     const encoded = encodeQuizSelection(next);
-    if (mode !== "none") writeLocalAnswers(pageId, localScope, encoded);
+    if (!noSave) writeLocalAnswers(pageId, localScope, encoded);
     if (checked && q.id in checked) {
       const c = { ...checked };
       delete c[q.id];
@@ -227,7 +230,7 @@ export default function QuizView(props: NodeViewProps) {
     const results: Record<string, boolean> = {};
     for (const q of questions) results[q.id] = isQuizQuestionCorrect(q, selection[q.id]);
     setChecked(results);
-    if (readOnly || mode === "none") return;
+    if (readOnly || noSave) return;
     debouncedPush.cancel?.();
     pushToServer(encodeQuizSelection(selection), true);
   }
@@ -373,7 +376,7 @@ export default function QuizView(props: NodeViewProps) {
       {questions.length > 0 && (
         <Group justify="space-between" mt="md" pt="sm" className={clozeClasses.footer} data-quiz-interactive>
           <Group gap="xs">
-            {attrs.allowCheck && (
+            {attrs.allowCheck && !autoSolution && (
               <Button size="xs" leftSection={<IconCheck size={14} />} onClick={check}>
                 {t("Check")}
               </Button>

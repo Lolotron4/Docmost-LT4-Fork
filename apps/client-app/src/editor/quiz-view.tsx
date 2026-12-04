@@ -43,7 +43,8 @@ function writeAnswers(id: string, v: QuizSelection | null) {
 export default function QuizView({ node, editor, updateAttributes, selected }: NodeViewProps) {
   const attrs = node.attrs as QuizAttributes;
   const id = attrs.quizId || "";
-  const persist = attrs.saveMode !== "none";
+  const solutionOnly = attrs.saveMode === "all";
+  const persist = attrs.saveMode !== "none" && !solutionOnly;
   const questions = useMemo(() => quizAnswerableQuestions(normalizeQuizQuestions(attrs.questions)), [attrs.questions]);
 
   const [selection, setSelection] = useState<QuizSelection>(() => (persist ? readAnswers(id) : {}));
@@ -105,10 +106,10 @@ export default function QuizView({ node, editor, updateAttributes, selected }: N
         <Text size="sm" c="dimmed" mt="sm">Noch keine Fragen. Klicke auf den Stift, um Fragen und Antworten anzulegen.</Text>
       ) : (
         <QuizQuestions quizId={id} questions={questions} selection={selection} checked={checked}
-          showSolution={solution} shuffle={!!attrs.shuffle} readOnly={false} onToggle={toggle} />
+          showSolution={solution || solutionOnly} shuffle={!!attrs.shuffle} readOnly={solutionOnly} onToggle={toggle} />
       )}
 
-      {questions.length > 0 && (
+      {questions.length > 0 && !solutionOnly && (
         <Group justify="space-between" mt="md" pt="sm" className={clozeClasses.footer} data-quiz-interactive>
           <Group gap="xs">
             {attrs.allowCheck && (

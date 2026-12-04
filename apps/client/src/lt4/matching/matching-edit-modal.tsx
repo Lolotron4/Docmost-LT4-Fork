@@ -429,20 +429,15 @@ export default function MatchingEditModal({ opened, attrs, onClose, onSave, load
           comboboxProps={{ withinPortal: true }}
           data={[
             { value: "person", label: t("Per person (e.g. exercises, tests)") },
-            {
-              group: t("For everyone"),
-              items: [
-                { value: "allEdit", label: t("For everyone: editing (everyone fills in together)") },
-                { value: "all", label: t("For everyone: solutions (only editors fill in)") },
-              ],
-            },
+            { value: "allEdit", label: t("For everyone: editing (everyone fills in together)") },
             { value: "group", label: t("Per group (e.g. group work)") },
             { value: "none", label: t("Do not save (e.g. repeated practice)") },
+            { value: "all", label: t("Do not save – solutions only") },
           ]}
           description={
             saveModeHint ??
             (saveMode === "all"
-              ? t("Everyone sees the same answers. Only people who can edit the page can fill them in.")
+              ? t("Nothing is saved. Everyone sees the solution right away, nobody fills anything in.")
               : saveMode === "allEdit"
                 ? t("Everyone sees and fills in the same answers together, also with read access.")
                 : saveMode === "group"
