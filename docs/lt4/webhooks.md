@@ -23,6 +23,7 @@ Die URL ist geheim (wer sie kennt, kann in den Kanal schreiben). Nach dem Speich
 | Seite zur Prüfung eingereicht / genehmigt / zurückgegeben | Seitenprüfung, beim Zurückgeben mit Kommentar |
 | Lesebestätigung angefordert | beim Anfordern und bei „erneut anfordern“, mit Nachricht und Frist |
 | Alle haben das Lesen bestätigt | sobald die letzte Person bestätigt |
+| Abstimmung beendet | wenn jemand eine [Umfrage](umfragen.md) über das Schloss beendet, mit Ergebnis (bei anonymen Umfragen nur Zahlen) |
 | Neues Mitglied beigetreten | nur bei Webhooks für **alle Bereiche** |
 
 **Seiten mit eingeschränktem Zugriff** (Seitenrechte, auch geerbt) werden nie gemeldet. Nachrichten können in Discord niemanden anpingen (@everyone und Rollen-Erwähnungen sind abgeschaltet).
@@ -51,4 +52,4 @@ Typ **Anderer Dienst (JSON)** schickt eine POST-Anfrage mit JSON an eine beliebi
 
 Header: `X-LT4-Event` (Ereignis), `X-LT4-Webhook-Id` und `X-LT4-Signature: sha256=<HMAC-SHA256 des Inhalts>`. Das Geheimnis wird beim Anlegen einmal angezeigt und kann im Menü neu erzeugt werden.
 
-Ereignisnamen: `page.created`, `page.trashed`, `comment.created`, `comment.resolved`, `review.requested`, `review.approved`, `review.rejected`, `read.requested`, `read.completed`, `member.joined`, `test`.
+Ereignisnamen: `page.created`, `page.trashed`, `comment.created`, `comment.resolved`, `review.requested`, `review.approved`, `review.rejected`, `read.requested`, `read.completed`, `poll.closed`, `member.joined`, `test`.

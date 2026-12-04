@@ -178,6 +178,27 @@ export class WebhookDispatcherService implements OnModuleDestroy {
       if (due) {
         fields = (lang) => [{ name: TEXTS[lang].due, value: formatDate(due) }];
       }
+    } else if (event === 'poll.closed') {
+      const question = typeof meta.question === 'string' ? meta.question : '';
+      const voters = Number(meta.voters ?? 0);
+      const results = (Array.isArray(meta.results) ? meta.results : []) as {
+        label: string;
+        yes: number;
+        maybe: number;
+        leader: boolean;
+      }[];
+      extra = { pollId: meta.pollId ?? null, question, kind: meta.kind ?? null, voters, results };
+      description = (lang) => {
+        const lines = [question ? `**${escapeMd(cut(question, 250))}**` : ''];
+        if (!voters) lines.push(TEXTS[lang].noVotes);
+        for (const r of results.slice(0, 20)) {
+          const n = r.yes === 1 ? TEXTS[lang].voteOne : fill(TEXTS[lang].votes, { n: r.yes });
+          const maybe = r.maybe ? `, ${fill(TEXTS[lang].maybe, { n: r.maybe })}` : '';
+          lines.push(`${r.leader ? '🏆' : '•'} ${escapeMd(cut(r.label, 120))}: ${n}${maybe}`);
+        }
+        if (results.length > 20) lines.push(fill(TEXTS[lang].andMore, { n: results.length - 20 }));
+        return lines.filter(Boolean).join('\n');
+      };
     } else if (event === 'read.completed') {
       const n = Number(meta.count ?? 0);
       extra = { count: n };

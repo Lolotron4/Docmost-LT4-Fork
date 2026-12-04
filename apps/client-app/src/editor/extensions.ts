@@ -17,6 +17,7 @@ import {
   Callout,
   Cloze,
   Quiz,
+  Poll,
   Freetext,
   Flashcards,
   Matching,
@@ -56,6 +57,7 @@ import TabsView from "./tabs-view";
 import BaseEmbedView from "./base-embed-view";
 import ClozeView from "./cloze-view";
 import QuizView from "./quiz-view";
+import PollView from "./poll-view";
 import FreetextView from "./freetext-view";
 import FlashcardsView from "./flashcards-view";
 import MatchingView from "./matching-view";
@@ -109,6 +111,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Status.configure({ view: StatusView }),
     Cloze.configure({ view: ClozeView }),
     Quiz.configure({ view: QuizView }),
+    Poll.configure({ view: PollView }),
     Freetext.configure({ view: FreetextView }),
     Flashcards.configure({ view: FlashcardsView }),
     Matching.configure({ view: MatchingView }),

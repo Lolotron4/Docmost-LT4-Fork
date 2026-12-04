@@ -11,6 +11,7 @@ export const WEBHOOK_EVENTS = [
   'review.rejected',
   'read.requested',
   'read.completed',
+  'poll.closed',
   'member.joined',
 ] as const;
 
@@ -36,6 +37,7 @@ export const AUDIT_TO_WEBHOOK: Record<string, WebhookEvent> = {
   'page.approval_rejected': 'review.rejected',
   'page.read_confirmation_requested': 'read.requested',
   'page.read_confirmation_completed': 'read.completed',
+  'page.poll_closed': 'poll.closed',
   'user.created': 'member.joined',
 };
 
@@ -50,6 +52,7 @@ export const EVENT_COLORS: Record<WebhookEvent, number> = {
   'review.rejected': 0xfa5252,
   'read.requested': 0x15aabf,
   'read.completed': 0x40c057,
+  'poll.closed': 0xe64980,
   'member.joined': 0x12b886,
 };
 
@@ -61,6 +64,10 @@ type Texts = {
   reply: string;
   due: string;
   allRead: string;
+  votes: string;
+  voteOne: string;
+  maybe: string;
+  noVotes: string;
   test: string;
   testText: string;
   space: string;
@@ -79,6 +86,7 @@ export const TEXTS: Record<WebhookLanguage, Texts> = {
       'review.rejected': 'Seite zur Überarbeitung zurückgegeben',
       'read.requested': 'Bitte lesen und bestätigen',
       'read.completed': 'Alle haben gelesen',
+      'poll.closed': 'Abstimmung beendet',
       'member.joined': 'Neues Mitglied',
     },
     manyPages: '{n} neue Seiten',
@@ -87,6 +95,10 @@ export const TEXTS: Record<WebhookLanguage, Texts> = {
     reply: 'Antwort',
     due: 'Bis',
     allRead: 'Alle {n} Personen haben das Lesen bestätigt.',
+    votes: '{n} Stimmen',
+    voteOne: '1 Stimme',
+    maybe: '{n} vielleicht',
+    noVotes: 'Keine Stimmen abgegeben.',
     test: 'Test von LT4-Docs',
     testText: 'Wenn du das liest, funktioniert der Webhook „{name}“.',
     space: 'Bereich',
@@ -103,6 +115,7 @@ export const TEXTS: Record<WebhookLanguage, Texts> = {
       'review.rejected': 'Page returned for revision',
       'read.requested': 'Please read and confirm',
       'read.completed': 'Everyone has read it',
+      'poll.closed': 'Poll closed',
       'member.joined': 'New member',
     },
     manyPages: '{n} new pages',
@@ -111,6 +124,10 @@ export const TEXTS: Record<WebhookLanguage, Texts> = {
     reply: 'Reply',
     due: 'Due',
     allRead: 'All {n} people confirmed reading.',
+    votes: '{n} votes',
+    voteOne: '1 vote',
+    maybe: '{n} maybe',
+    noVotes: 'No votes were cast.',
     test: 'Test from LT4-Docs',
     testText: 'If you can read this, the webhook "{name}" works.',
     space: 'Space',

@@ -92,6 +92,7 @@ export const AUDIT_EVENT_LABELS: Record<string, string> = {
   "webhook.deleted": "Webhook deleted",
   "page.read_confirmation_requested": "Read confirmation requested",
   "page.read_confirmation_completed": "Everyone confirmed reading",
+  "page.poll_closed": "Poll closed",
   "backup.created": "Backup created",
   "backup.deleted": "Backup deleted",
   "backup.downloaded": "Backup downloaded",

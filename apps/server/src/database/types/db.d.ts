@@ -884,6 +884,19 @@ export interface Lt4ClozeAnswers {
   updatedAt: Generated<Timestamp>;
 }
 
+// LT4-Fork: Umfragen
+export interface Lt4PollVotes {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  pollId: string;
+  userId: string;
+  choices: Generated<Json>;
+  anonymous: Generated<boolean>;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4FreetextAnswers {
   id: Generated<string>;
   workspaceId: string;
@@ -1044,6 +1057,7 @@ export interface DB {
   lt4PageViews: Lt4PageViews;
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
+  lt4PollVotes: Lt4PollVotes;
   lt4FreetextAnswers: Lt4FreetextAnswers;
   lt4FlashcardProgress: Lt4FlashcardProgress;
   aiChats: AiChats;

@@ -11,6 +11,7 @@ export const WEBHOOK_EVENTS = [
   "review.rejected",
   "read.requested",
   "read.completed",
+  "poll.closed",
   "member.joined",
 ] as const;
 
@@ -22,6 +23,7 @@ export const EVENT_GROUPS: { label: string; items: WebhookEvent[] }[] = [
   { label: "Comments", items: ["comment.created", "comment.resolved"] },
   { label: "Page review", items: ["review.requested", "review.approved", "review.rejected"] },
   { label: "Read confirmation", items: ["read.requested", "read.completed"] },
+  { label: "Polls", items: ["poll.closed"] },
   { label: "Workspace", items: ["member.joined"] },
 ];
 
@@ -35,6 +37,7 @@ export const EVENT_LABELS: Record<WebhookEvent, string> = {
   "review.rejected": "Page returned for revision",
   "read.requested": "Read confirmation requested",
   "read.completed": "Everyone has confirmed reading",
+  "poll.closed": "Poll closed (with results)",
   "member.joined": "New member joined",
 };
 

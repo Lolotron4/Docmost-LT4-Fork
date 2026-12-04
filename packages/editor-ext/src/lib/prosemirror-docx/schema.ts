@@ -28,6 +28,11 @@ import {
   quizLetter,
   quizVisibleOptions,
 } from '../quiz/quiz-utils';
+import {
+  normalizePollAttrs,
+  pollOptionLabel,
+  pollVisibleOptions,
+} from '../poll/poll-utils';
 import { formatFreetextPoints, freetextMaxPoints } from '../freetext/freetext-utils';
 import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
@@ -328,6 +333,24 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
         state.text(`☐ ${quizLetter(j)}) ${o.text}`);
         state.closeBlock(node);
       });
+    });
+  },
+  // LT4: Umfrage als Liste der Optionen (ohne Stimmen)
+  poll(state, node) {
+    const a = normalizePollAttrs(node.attrs);
+    state.text(a.question || 'Umfrage', { bold: true });
+    state.closeBlock(node);
+    if (a.description) {
+      state.text(a.description);
+      state.closeBlock(node);
+    }
+    pollVisibleOptions(a.kind, a.options).forEach((o) => {
+      state.text(
+        a.kind === 'schedule'
+          ? `${pollOptionLabel(o)}: ☐ Ja ☐ Nein`
+          : `${a.kind === 'multiple' ? '☐' : '○'} ${pollOptionLabel(o)}`,
+      );
+      state.closeBlock(node);
     });
   },
   // LT4: Freitext-Aufgabe als Arbeitsblatt (Frage + Schreiblinien, ohne Musterlösung)
