@@ -54,5 +54,5 @@ Nur mit Schreibrecht:
 - Werden Optionen gelöscht, zählen Stimmen dafür nicht mehr. Eine kopierte Umfrage bekommt eine neue ID und startet ohne Stimmen.
 - Anonym heißt: Die Oberfläche und die Schnittstelle geben keine Namen heraus. Wer direkten Zugriff auf die Datenbank hat, kann die Zuordnung technisch trotzdem sehen (sie ist nötig, damit niemand doppelt abstimmt).
 - Word-, HTML- und Markdown-Export sowie die Suche enthalten Frage und Optionen, keine Stimmen.
-- In der Desktop-/Android-App (LT4-Docs Client ab 0.6.0) lassen sich Umfragen anlegen und bearbeiten; abgestimmt wird dort nur lokal auf dem Gerät. Nach dem Import auf den Server stimmen alle ab.
+- In der Desktop-/Android-App (LT4-Docs Client ab 0.7.0) lassen sich Umfragen anlegen und bearbeiten; abgestimmt wird dort nur lokal auf dem Gerät. Nach dem Import auf den Server stimmen alle ab.
 - Schnittstelle: `POST /api/polls/state` (alle Umfragen einer Seite), `/polls/vote`, `/polls/retract`, `/polls/reset`, `/polls/closed`.
