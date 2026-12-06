@@ -1,62 +1,107 @@
 <div align="center">
-    <h1><b>Docmost</b></h1>
+    <h1><b>LT4-Docs</b></h1>
     <p>
-        Open-source collaborative wiki and documentation software.
+        Eigener Fork von <a href="https://github.com/docmost/docmost">Docmost</a>: kollaboratives Wiki ohne Paywall,
+        mit vielen Zusatzfunktionen für Schule, Gruppenarbeit und kleine Teams.
         <br />
-        <a href="https://docmost.com"><strong>Website</strong></a> | 
-        <a href="https://docmost.com/docs"><strong>Documentation</strong></a> |
-        <a href="https://twitter.com/DocmostHQ"><strong>Twitter / X</strong></a>
+        <a href="docs/lt4"><strong>Anleitungen</strong></a> |
+        <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
+    <p><b>LT4-Docs v1.23.1</b> · basiert auf Docmost v0.98.0 · Client-App v0.11.1</p>
 </div>
 <br />
 
-## Getting started
+## Was ist LT4-Docs?
 
-To get started with Docmost, please refer to our [documentation](https://docmost.com/docs) or try our [cloud version](https://docmost.com/pricing) .
+LT4-Docs ist ein Wiki- und Dokumentationssystem auf Basis des freien Docmost-Kerns (AGPL-3.0).
+Alle Funktionen, die bei Docmost nur in der kostenpflichtigen Enterprise-Edition stecken, sind hier
+**eigenständig neu gebaut** und frei nutzbar. Es wurde **kein Enterprise-Code** von Docmost übernommen;
+die `ee`-Ordner sind im Fork entfernt.
 
-## Features
+Dazu kommen eigene Funktionen, vor allem für den Einsatz in der Schule (Übungen, Abgaben, Noten),
+für private Notizen und für kleine Teams wie ein Minecraft-Serverteam.
 
-- Real-time collaboration
-- Diagrams (Draw.io, Excalidraw and Mermaid)
-- Spaces
-- Permissions management
-- Groups
-- Comments
-- Page history
-- Search
-- File attachments
-- Embeds (Airtable, Loom, Miro and more)
-- Translations (10+ languages)
+Die Versionsnummer von LT4-Docs steht in den Einstellungen unter der Docmost-Version.
 
-### Screenshots
+## Funktionen
 
-<p align="center">
-<img alt="home" src="https://docmost.com/screenshots/home.png" width="70%">
-<img alt="editor" src="https://docmost.com/screenshots/editor.png" width="70%">
-</p>
+### Aus dem Docmost-Kern
+Echtzeit-Zusammenarbeit, Bereiche, Gruppen, Kommentare, Seitenverlauf, Suche, Dateianhänge,
+Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 
-### License
-Docmost core is licensed under the open-source AGPL 3.0 license.  
-Enterprise features are available under an enterprise license (Enterprise Edition).  
+### Früher Enterprise, in LT4 frei
+- **Berechtigungen pro Seite** (Seiten nur für bestimmte Personen/Gruppen)
+- **Zwei-Faktor-Anmeldung** (TOTP, Backup-Codes, Geräte verwalten, 2FA-Pflicht)
+- **SSO** per OIDC (Discord, Google, Microsoft, eigene Anbieter), **LDAP-Login** und **SCIM 2.0** ([Anleitung](docs/lt4/scim.md))
+- **Bases**: Datenbanken mit Tabelle, **Kanban** und **Kalender** (mit Uhrzeiten), Formel-Spalte, auch eingebettet in Seiten
+- **KI-Schreibassistent** (Claude, ChatGPT, Gemini) mit Freigabe für Gruppen/Personen
+- **MCP-Schnittstelle** für KI-Werkzeuge ([Anleitung](docs/lt4/mcp.md)) und **API-Schlüssel**
+- **Vorlagen** mit Variablen, **persönliche Bereiche**, **Bereich sperren** (Teilen/Export)
+- **Ankündigungen** als Banner
+- **Export** als Word (.docx), PDF über den Browser-Druck, **Import** aus Word, PDF und Confluence ([Anleitung](docs/lt4/confluence-import.md))
+- **Seitenprüfung** (Seiten verifizieren), **Lesebestätigung**, **Audit-Log**, **Sicherheitseinstellungen**
+- **Anhangsuche** (Inhalte von Anhängen durchsuchen)
+- **Integrationen**: Vorschaukarten für GitHub und GitLab, auch ohne OAuth-App für öffentliche Repos ([Anleitung](docs/lt4/integrationen.md))
 
-All files in the following directories are licensed under the Docmost Enterprise license defined in `packages/ee/License`.
-  - apps/server/src/ee
-  - apps/client/src/ee
-  - packages/ee
+### Eigene LT4-Funktionen
+- **Konten ohne E-Mail**: Beitrittslinks mit Registrierungscode, Anmeldung mit Benutzername, automatische Gruppenzuordnung
+- **Eigene Rollen** mit Rangfolge und Einzelrechten, auch als Gruppen-Rollen ([Anleitung](docs/lt4/rollen.md))
+- **Sicherungen aus der Oberfläche** mit Zeitplan und Wiederherstellung ([Anleitung](docs/lt4/sicherungen.md))
+- **Webhooks** für Discord und eigene Dienste mit HMAC-Signatur ([Anleitung](docs/lt4/webhooks.md))
+- **Gastlinks**: öffentliche Links mit Ablaufdatum und Passwort ([Anleitung](docs/lt4/gastlinks.md))
+- **Aufgaben** mit Zuweisung und Fälligkeit ([Anleitung](docs/lt4/aufgaben.md)) und **Abgaben** für Gruppenarbeit mit Frist und Sperre ([Anleitung](docs/lt4/abgaben.md))
+- **Seitenstatistik** und Liste veralteter Seiten ([Anleitung](docs/lt4/seitenstatistik.md))
+- **Themes** und freier Farbwähler im Editor
+- **Offline-Lesen und App-Installation (PWA)** ([Anleitung](docs/lt4/offline-pwa.md))
 
-### Contributing
+### Lern- und Übungsblöcke für den Unterricht
+Alle Blöcke lassen sich über das `/`-Menü einfügen. Antworten können pro Person, pro Gruppe, gemeinsam
+oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersicht.
 
-See the [development documentation](https://docmost.com/docs/self-hosting/development)
+| Block | Wofür | Anleitung |
+| --- | --- | --- |
+| Lückentext | Texte mit Lücken und Wortliste | [lueckentext.md](docs/lt4/lueckentext.md) |
+| Auswahlfragen | Single und Multiple Choice | [auswahlfragen.md](docs/lt4/auswahlfragen.md) |
+| Zuordnen | Paare und Reihenfolgen per Drag & Drop | [zuordnen.md](docs/lt4/zuordnen.md) |
+| Freitext | Offene Antworten mit Feedback und Punkten | [freitext.md](docs/lt4/freitext.md) |
+| Lernkarten | Karteikarten mit Wiederholung nach Lernstand | [lernkarten.md](docs/lt4/lernkarten.md) |
+| Umfragen | Abstimmungen und Terminumfragen, auf Wunsch anonym | [umfragen.md](docs/lt4/umfragen.md) |
+| Timer | Gemeinsamer Countdown für Arbeitsphasen | [timer.md](docs/lt4/timer.md) |
+| Whiteboard | Gemeinsames Live-Zeichnen | [whiteboard.md](docs/lt4/whiteboard.md) |
 
-## Thanks
-Special thanks to;
+Die **Notenübersicht** sammelt die Punkte aller Aufgabenblöcke eines Bereichs pro Person oder Gruppe,
+mit Notenschlüssel und CSV-Export ([Anleitung](docs/lt4/notenuebersicht.md)).
 
-<img width="100" alt="Crowdin" src="https://github.com/user-attachments/assets/a6c3d352-e41b-448d-b6cd-3fbca3109f07" />
+## Client-App (Windows, Linux, macOS, Android)
 
-[Crowdin](https://crowdin.com/) for providing access to their localization platform.
+Die LT4-Docs Client-App (Tauri 2) funktioniert **komplett ohne Internet und ohne Konto** als lokales
+Notizbuch, mit App-Sperre per Muster, PIN oder Passwort. Seiten lassen sich als `.lt4docs`
+(verlustfrei), Markdown, Word, PDF und Excel exportieren und auf einen LT4-Server hochladen.
 
+- Download ohne Login: [Releases › client-latest](https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest)
+- Anleitung: [docs/lt4/client-app.md](docs/lt4/client-app.md), Dateiformat: [docs/lt4/lt4docs-format.md](docs/lt4/lt4docs-format.md)
 
-<img width="48" alt="Algolia-mark-square-white" src="https://github.com/user-attachments/assets/6ccad04a-9589-4965-b6a1-d5cb1f4f9e94" />
+## Installation (Docker)
 
-[Algolia](https://www.algolia.com/) for providing full-text search to the docs.
+Am einfachsten mit dem fertigen Image aus der GitHub Container Registry und
+[`docker-compose.lt4.yml`](docker-compose.lt4.yml), z. B. als Git-Stack in Portainer:
 
+1. Stack aus diesem Repository anlegen, Compose-Pfad `docker-compose.lt4.yml`.
+2. Mindestens diese Variablen setzen: `APP_SECRET` (min. 32 Zeichen), `DB_PASSWORD` (nur Buchstaben und Ziffern),
+   `APP_URL` und `DATA_DIR`. Alle weiteren Variablen sind oben in der Compose-Datei erklärt.
+3. Starten. Das Image `ghcr.io/lolotron4/docmost-lt4-fork:main` wird geladen, nicht auf dem Server gebaut.
+
+LT4-Docs erwartet einen Reverse-Proxy (z. B. Nginx Proxy Manager) im externen Netz `PROXY_NETWORK`.
+Details, Test-Images für Branches und Bauen auf dem eigenen Server: [docs/lt4/schnelles-deployment.md](docs/lt4/schnelles-deployment.md).
+
+Für die Entwicklung gilt die [Docmost-Entwicklungsdokumentation](https://docmost.com/docs/self-hosting/development).
+Eigener LT4-Code liegt in `apps/server/src/lt4`, `apps/client/src/lt4`, `apps/client-app` und `packages/editor-ext`.
+
+## Lizenz
+
+LT4-Docs steht wie der Docmost-Kern unter der [AGPL-3.0](LICENSE). Alle LT4-Erweiterungen sind
+eigenständige Implementierungen und enthalten keinen Code aus der Docmost Enterprise Edition.
+
+## Danke
+
+An das [Docmost-Team](https://github.com/docmost/docmost) für den freien Kern, auf dem dieses Projekt aufbaut.
