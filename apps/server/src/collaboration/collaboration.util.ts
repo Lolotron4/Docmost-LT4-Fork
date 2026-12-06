@@ -71,6 +71,7 @@ import {
   Flashcards,
   Matching,
   Timer,
+  Plot,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -173,6 +174,7 @@ export const tiptapExtensions = [
   Flashcards,
   Matching,
   Timer,
+  Plot,
 ] as any;
 
 export const templateExtensions: Extensions = [

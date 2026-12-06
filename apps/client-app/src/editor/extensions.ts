@@ -23,6 +23,7 @@ import {
   Flashcards,
   Matching,
   Timer,
+  Plot,
   Column,
   Columns,
   DateNode,
@@ -64,6 +65,7 @@ import FreetextView from "./freetext-view";
 import FlashcardsView from "./flashcards-view";
 import MatchingView from "./matching-view";
 import TimerView from "./timer-view";
+import PlotView from "./plot-view";
 
 // Zellen erlauben im Server weitere Knoten (Video, Mathe ...), die der Client
 // noch nicht kennt. Hier nur die vorhandenen, sonst baut ProseMirror kein Schema.
@@ -119,6 +121,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Flashcards.configure({ view: FlashcardsView }),
     Matching.configure({ view: MatchingView }),
     Timer.configure({ view: TimerView }),
+    Plot.configure({ view: PlotView }),
     BaseEmbed.extend({
       addNodeView() {
         return ReactNodeViewRenderer(BaseEmbedView, {

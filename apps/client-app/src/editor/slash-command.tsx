@@ -28,6 +28,8 @@ import {
   IconLayoutColumns,
   IconArrowsSort,
   IconHourglassHigh,
+  IconChartLine,
+  IconTarget,
   IconCalendarTime,
   IconLayoutKanban,
   IconCalendar,
@@ -48,6 +50,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import { markMathAutoOpen } from "./math-view";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK } from "@docmost/editor-ext";
 
 /** Ereignis, mit dem das "/"-Menü den Bild-Dialog des Editors öffnet. */
 export const INSERT_IMAGE_EVENT = "lt4-insert-image";
@@ -151,6 +154,14 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMatching({ kind: "categories" }).run() },
   { title: "Reihenfolge", description: "Karten in die richtige Reihenfolge bringen", keywords: ["reihenfolge", "sortieren", "ordnen", "order", "zeitstrahl", "übung", "quiz"], icon: IconArrowsSort,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMatching({ kind: "order" }).run() },
+  { title: "Funktionen zeichnen", description: "Funktionsplotter mit Reglern und Wertetabelle", keywords: ["funktion", "funktionen", "graph", "plotter", "plot", "mathe", "koordinatensystem", "parabel", "gerade", "geogebra"], icon: IconMathFunction,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot().run() },
+  { title: "Lineare Funktion mit Reglern", description: "f(x) = mx + b", keywords: ["linear", "gerade", "steigung", "funktion", "schieberegler"], icon: IconChartLine,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot({ title: "Lineare Funktion", functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = m x + b", color: "#1c7ed6" }], params: [{ name: "m", value: 0.5, min: -5, max: 5, step: 0.1 }, { name: "b", value: 1, min: -5, max: 5, step: 0.5 }], settings: { ...DEFAULT_PLOT_SETTINGS, extrema: false, yIntercept: true } }).run() },
+  { title: "Parabel (Scheitelpunktform)", description: "f(x) = a(x − d)² + c", keywords: ["parabel", "quadratisch", "scheitelpunkt", "funktion", "schieberegler"], icon: IconMathFunction,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot({ title: "Parabel in Scheitelpunktform", functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = a(x - d)^2 + c", color: "#e03131" }], params: [{ name: "a", value: 1, min: -3, max: 3, step: 0.1 }, { name: "d", value: 1, min: -5, max: 5, step: 0.5 }, { name: "c", value: -2, min: -5, max: 5, step: 0.5 }] }).run() },
+  { title: "Funktionsterm bestimmen", description: "Aufgabe: Term zum Graphen finden", keywords: ["aufgabe", "funktionsterm", "term", "ablesen", "graph", "funktion", "übung"], icon: IconTarget,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot({ title: "Funktionsterm bestimmen", functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = 0,5x - 1", color: "#1c7ed6", task: true }], settings: { ...DEFAULT_PLOT_SETTINGS, roots: false, extrema: false, intersections: false }, task: { ...DEFAULT_PLOT_TASK, prompt: "Lies den Graphen ab und gib den Funktionsterm ein." } }).run() },
   { title: "Timer", description: "Countdown für Arbeitsphasen", keywords: ["timer", "countdown", "stoppuhr", "uhr", "zeit", "arbeitsphase"], icon: IconHourglassHigh,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertTimer({ mode: "duration" }).run() },
   { title: "Countdown bis Termin", description: "Zählt bis zu einem Datum herunter", keywords: ["countdown", "termin", "datum", "frist", "abgabe", "deadline", "timer"], icon: IconCalendarTime,

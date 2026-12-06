@@ -57,7 +57,7 @@ export interface IMatchingStats {
 export interface IClozeResults {
   found: boolean;
   /** "cloze" (Lückentext), "quiz" (Auswahlfragen) oder "matching"; null = Block nicht gefunden */
-  blockType: "cloze" | "quiz" | "matching" | null;
+  blockType: "cloze" | "quiz" | "matching" | "plot" | null;
   matching?: IMatchingStats | null;
   mode: string;
   title: string;

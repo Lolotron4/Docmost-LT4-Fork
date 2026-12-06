@@ -37,6 +37,7 @@ import { formatFreetextPoints, freetextMaxPoints } from '../freetext/freetext-ut
 import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 import { timerToPlainText } from '../timer/timer-utils';
+import { plotToPlainText } from '../plot/plot-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -395,6 +396,11 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
       else state.text(line);
       state.closeBlock(node);
     });
+  },
+  // LT4: Funktionen-Block als Zeile mit den Termen (gesuchte als "?")
+  plot(state, node) {
+    state.text(plotToPlainText(node.attrs as any), { bold: true });
+    state.closeBlock(node);
   },
   // LT4: Timer als einfache Zeile (Dauer bzw. Zieltermin)
   timer(state, node) {
