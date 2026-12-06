@@ -4,7 +4,7 @@
  * Parameter, Punkte, Ansicht/Anzeige und Aufgabenmodus. Wird auch von der
  * LT4-Docs-App genutzt (nur relative Importe; Gruppen nur im Web).
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActionIcon,
   Button,
@@ -53,6 +53,9 @@ type Props = {
   onClose: () => void;
   onSave: (next: Partial<PlotAttributes>) => void;
   loadGroups?: () => Promise<{ id: string; name: string }[]>;
+  /** Ungespeicherter Entwurf (falls die Block-Ansicht neu aufgebaut wurde) */
+  draft?: Partial<PlotAttributes>;
+  onDraft?: (draft: Partial<PlotAttributes>) => void;
 };
 
 /** Vorlagen für typische Schulfunktionen */
@@ -69,8 +72,9 @@ const PRESETS: Array<{ label: string; expr: string }> = [
   { label: "Absolute value: |x|", expr: "f(x) = |x|" },
 ];
 
-export default function PlotEditModal({ opened, attrs, onClose, onSave, loadGroups }: Props) {
+export default function PlotEditModal({ opened, attrs: saved, onClose, onSave, loadGroups, draft, onDraft }: Props) {
   const { t } = useTranslation();
+  const [attrs] = useState<PlotAttributes>(() => ({ ...saved, ...(draft || {}) }));
   const [title, setTitle] = useState(attrs.title || "");
   const [functions, setFunctions] = useState<PlotFunction[]>(() =>
     (Array.isArray(attrs.functions) ? attrs.functions : []).map((f) => ({ ...f })),
@@ -110,6 +114,10 @@ export default function PlotEditModal({ opened, attrs, onClose, onSave, loadGrou
     setPoints((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   const set = <K extends keyof PlotSettings>(k: K, v: PlotSettings[K]) => setSettings((s) => ({ ...s, [k]: v }));
   const setT = <K extends keyof PlotTask>(k: K, v: PlotTask[K]) => setTask((s) => ({ ...s, [k]: v }));
+
+  useEffect(() => {
+    onDraft?.({ title, functions, params, points, view, settings, task });
+  }, [title, functions, params, points, view, settings, task]);
 
   const taskCount = functions.filter((f) => f.task).length;
   const viewOk = view.xMax > view.xMin && view.yMax > view.yMin;

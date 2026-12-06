@@ -57,6 +57,13 @@ import classes from "./plot.module.css";
 
 const clsx = (...c: unknown[]) => c.filter(Boolean).join(" ");
 
+/**
+ * Offene Einstellungsdialoge samt Entwurf, außerhalb der Ansicht gemerkt: Die
+ * gemeinsame Bearbeitung baut Block-Ansichten beim Abgleich mit dem Server
+ * (z. B. kurz nach dem Einfügen) neu auf; der Dialog bleibt so offen.
+ */
+const openDialogs = new Map<string, Partial<PlotAttributes>>();
+
 /** Schnittstelle zum Speichern der Aufgaben-Antworten (Web: Server, App: Gerät). */
 export type PlotTaskApi = {
   answers: Record<string, string>;
@@ -102,7 +109,13 @@ export default function PlotBlock(props: Props) {
   const [hiddenToggle, setHiddenToggle] = useState<Record<string, boolean>>({});
   const [showTable, setShowTable] = useState<boolean | null>(null);
   const [showSolution, setShowSolution] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
+  const [editOpen, setEditOpenState] = useState(() => !!plotId && openDialogs.has(plotId));
+  const setEditOpen = (open: boolean) => {
+    if (open) {
+      if (!openDialogs.has(plotId)) openDialogs.set(plotId, {});
+    } else openDialogs.delete(plotId);
+    setEditOpenState(open);
+  };
   const [playing, setPlaying] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [width, setWidth] = useState(640);
@@ -613,6 +626,10 @@ export default function PlotBlock(props: Props) {
         <PlotEditModal
           opened={editOpen}
           attrs={attrs}
+          draft={openDialogs.get(plotId)}
+          onDraft={(d) => {
+            if (openDialogs.has(plotId)) openDialogs.set(plotId, d);
+          }}
           loadGroups={props.loadGroups}
           onClose={() => setEditOpen(false)}
           onSave={(next) => {
