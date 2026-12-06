@@ -8,7 +8,9 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ActionIcon,
   Button,
+  Checkbox,
   ColorSwatch,
+  Fieldset,
   Group,
   Menu,
   Modal,
@@ -368,83 +370,119 @@ export default function PlotEditModal({ opened, attrs: saved, onClose, onSave, l
           </Tabs.Panel>
 
           <Tabs.Panel value="task" pt="md">
-            <Stack gap="sm">
-              <Text size="sm">
-                {t(
-                  "Mark functions as sought with the target icon on the Functions tab. Readers then only see the graph and type in the matching term. Equivalent terms count as correct, e.g. 2(x + 1) and 2x + 2.",
-                )}
+            <Stack gap="md">
+              <Text size="sm" c="dimmed">
+                {t("Readers only see the graph of a sought function and type in its term. Equivalent terms count as correct.")}
               </Text>
-              {taskCount === 0 && (
-                <Text size="sm" c="orange">
-                  {t("No function is marked as sought yet.")}
-                </Text>
-              )}
-              <Textarea
-                label={t("Instructions")}
-                placeholder={t("e.g. Read off the slope and y-intercept and enter the function term.")}
-                autosize
-                minRows={2}
-                value={task.prompt}
-                onChange={(e) => setT("prompt", e.currentTarget.value)}
-              />
-              <Select
-                label={t("Save answers")}
-                value={task.saveMode}
-                onChange={(v) => v && setT("saveMode", v as PlotSaveMode)}
-                allowDeselect={false}
-                comboboxProps={{ withinPortal: true }}
-                data={[
-                  { value: "person", label: t("Per person (e.g. exercises, tests)") },
-                  { value: "allEdit", label: t("For everyone: editing (everyone fills in together)") },
-                  { value: "group", label: t("Per group (e.g. group work)") },
-                  { value: "none", label: t("Do not save (e.g. repeated practice)") },
-                  { value: "all", label: t("Do not save – solutions only") },
-                ]}
-                description={
-                  !loadGroups && task.saveMode !== "none" && task.saveMode !== "all"
-                    ? t("In the app, answers stay on this device. On the server this setting applies.")
-                    : task.saveMode === "all"
-                      ? t("Nothing is saved. Everyone sees the solution right away, nobody fills anything in.")
-                      : task.saveMode === "allEdit"
-                        ? t("Everyone sees and fills in the same answers together, also with read access.")
-                        : task.saveMode === "group"
-                          ? t("Members of a group share their answers. People in several groups choose one.")
-                          : task.saveMode === "none"
-                            ? t("Nothing is stored, the answers are empty again after reloading.")
-                            : t("Everyone fills in their own answers. You see all results via the chart icon.")
-                }
-              />
-              {task.saveMode === "group" && loadGroups && (
-                <MultiSelect
-                  label={t("Groups")}
-                  placeholder={task.groupIds.length ? undefined : t("All groups")}
-                  description={t("Leave empty to allow all groups.")}
-                  data={(groups.data ?? []).map((g) => ({ value: g.id, label: g.name }))}
-                  value={task.groupIds}
-                  onChange={(v) => setT("groupIds", v)}
-                  searchable
-                  clearable
-                  comboboxProps={{ withinPortal: true }}
+
+              <Fieldset legend={t("1. Which terms are sought?")}>
+                <Stack gap={6}>
+                  {plot.entries.filter((e) => e.fn.expr.trim()).length === 0 && (
+                    <Text size="sm" c="dimmed">
+                      {t("Add a function on the Functions tab first.")}
+                    </Text>
+                  )}
+                  {plot.entries
+                    .filter((e) => e.fn.expr.trim())
+                    .map((e) => (
+                      <Checkbox
+                        key={e.fn.id}
+                        color="grape"
+                        checked={!!e.fn.task}
+                        onChange={(ev) => setFn(e.fn.id, { task: ev.currentTarget.checked })}
+                        label={
+                          <Group gap={8} wrap="nowrap">
+                            <ColorSwatch color={e.fn.color} size={12} />
+                            <Text size="sm" style={{ fontFamily: "Cambria Math, Cambria, Georgia, serif" }}>
+                              {e.pretty}
+                            </Text>
+                          </Group>
+                        }
+                      />
+                    ))}
+                  {taskCount === 0 && plot.entries.length > 0 && (
+                    <Text size="xs" c="orange">
+                      {t("Tick at least one function, otherwise the block is not a task.")}
+                    </Text>
+                  )}
+                </Stack>
+              </Fieldset>
+
+              <Fieldset legend={t("2. Instructions")}>
+                <Textarea
+                  placeholder={t("e.g. Read off the slope and y-intercept and enter the function term.")}
+                  autosize
+                  minRows={2}
+                  value={task.prompt}
+                  onChange={(e) => setT("prompt", e.currentTarget.value)}
                 />
-              )}
-              <Switch label={t("Readers may check their answers")} checked={task.allowCheck} onChange={(e) => setT("allowCheck", e.currentTarget.checked)} />
-              <Switch label={t("Readers may show the solution")} checked={task.allowSolution} onChange={(e) => setT("allowSolution", e.currentTarget.checked)} />
-              <Switch
-                label={t("Draw the entered term as a dashed graph right away")}
-                checked={task.showGraph}
-                onChange={(e) => setT("showGraph", e.currentTarget.checked)}
-              />
-              <NumberInput
-                w={260}
-                size="xs"
-                label={t("Allowed deviation")}
-                description={t("0 = exact. E.g. 0,1 if values only have to be read off roughly.")}
-                decimalSeparator=","
-                min={0}
-                step={0.05}
-                value={task.tolerance}
-                onChange={(v) => setT("tolerance", Math.max(0, Number(v) || 0))}
-              />
+              </Fieldset>
+
+              <Fieldset legend={t("3. Saving answers")}>
+                <Stack gap="sm">
+              <Select
+                  value={task.saveMode}
+                  onChange={(v) => v && setT("saveMode", v as PlotSaveMode)}
+                  allowDeselect={false}
+                  comboboxProps={{ withinPortal: true }}
+                  data={[
+                    { value: "person", label: t("Per person (e.g. exercises, tests)") },
+                    { value: "allEdit", label: t("For everyone: editing (everyone fills in together)") },
+                    { value: "group", label: t("Per group (e.g. group work)") },
+                    { value: "none", label: t("Do not save (e.g. repeated practice)") },
+                    { value: "all", label: t("Do not save – solutions only") },
+                  ]}
+                  description={
+                    !loadGroups && task.saveMode !== "none" && task.saveMode !== "all"
+                      ? t("In the app, answers stay on this device. On the server this setting applies.")
+                      : task.saveMode === "all"
+                        ? t("Nothing is saved. Everyone sees the solution right away, nobody fills anything in.")
+                        : task.saveMode === "allEdit"
+                          ? t("Everyone sees and fills in the same answers together, also with read access.")
+                          : task.saveMode === "group"
+                            ? t("Members of a group share their answers. People in several groups choose one.")
+                            : task.saveMode === "none"
+                              ? t("Nothing is stored, the answers are empty again after reloading.")
+                              : t("Everyone fills in their own answers. You see all results via the chart icon.")
+                  }
+                />
+                {task.saveMode === "group" && loadGroups && (
+                  <MultiSelect
+                    label={t("Groups")}
+                    placeholder={task.groupIds.length ? undefined : t("All groups")}
+                    description={t("Leave empty to allow all groups.")}
+                    data={(groups.data ?? []).map((g) => ({ value: g.id, label: g.name }))}
+                    value={task.groupIds}
+                    onChange={(v) => setT("groupIds", v)}
+                    searchable
+                    clearable
+                    comboboxProps={{ withinPortal: true }}
+                  />
+                )}
+                </Stack>
+              </Fieldset>
+
+              <Fieldset legend={t("4. Help for readers")}>
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+                  <Switch label={t("May check their answers")} checked={task.allowCheck} onChange={(e) => setT("allowCheck", e.currentTarget.checked)} />
+                  <Switch label={t("May show the solution")} checked={task.allowSolution} onChange={(e) => setT("allowSolution", e.currentTarget.checked)} />
+                  <Switch
+                    label={t("Draw entered term as dashed graph")}
+                    checked={task.showGraph}
+                    onChange={(e) => setT("showGraph", e.currentTarget.checked)}
+                  />
+                  <NumberInput
+                    size="xs"
+                    label={t("Allowed deviation")}
+                    description={t("0 = exact. E.g. 0,1 if values only have to be read off roughly.")}
+                    decimalSeparator=","
+                    min={0}
+                    step={0.05}
+                    value={task.tolerance}
+                    onChange={(v) => setT("tolerance", Math.max(0, Number(v) || 0))}
+                  />
+                </SimpleGrid>
+              </Fieldset>
             </Stack>
           </Tabs.Panel>
         </Tabs>

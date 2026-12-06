@@ -231,3 +231,38 @@
 .wrapper p {
   margin: 0;
 }
+
+.taskBox {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-grape-light-color);
+  border-left-width: 4px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-grape-light);
+}
+
+.taskHead {
+  margin-bottom: 6px;
+}
+
+.taskIcon {
+  color: var(--mantine-color-grape-filled);
+  flex-shrink: 0;
+}
+
+.taskBox .prompt {
+  margin-bottom: 8px;
+  background: var(--mantine-color-body);
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checkSlot {
+  width: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+}

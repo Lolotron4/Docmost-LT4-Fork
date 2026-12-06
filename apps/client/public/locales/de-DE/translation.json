@@ -4073,5 +4073,16 @@
   "y from": "y von",
   "y to": "y bis",
   "y-axis label": "Beschriftung y-Achse",
-  "y-intercept": "y-Achsenabschnitt"
+  "y-intercept": "y-Achsenabschnitt",
+  "Readers see the graphs and enter the sought terms here.": "Lesende sehen die Graphen und geben hier die gesuchten Terme ein.",
+  "Readers only see the graph of a sought function and type in its term. Equivalent terms count as correct.": "Lesende sehen von einer gesuchten Funktion nur den Graphen und tippen den Term ein. Gleichwertige Terme zählen als richtig.",
+  "1. Which terms are sought?": "1. Welche Terme sind gesucht?",
+  "Add a function on the Functions tab first.": "Lege zuerst im Reiter „Funktionen“ eine Funktion an.",
+  "Tick at least one function, otherwise the block is not a task.": "Mindestens eine Funktion ankreuzen, sonst ist der Block keine Aufgabe.",
+  "2. Instructions": "2. Arbeitsauftrag",
+  "3. Saving answers": "3. Antworten speichern",
+  "4. Help for readers": "4. Hilfen für Lesende",
+  "May check their answers": "Dürfen ihre Antworten prüfen",
+  "May show the solution": "Dürfen die Lösung anzeigen",
+  "Draw entered term as dashed graph": "Eingegebenen Term gestrichelt zeichnen"
 }

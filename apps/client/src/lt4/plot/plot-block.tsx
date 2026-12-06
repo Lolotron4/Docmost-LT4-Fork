@@ -21,6 +21,7 @@ import {
   IconPlayerPause,
   IconPlayerPlay,
   IconPlus,
+  IconTarget,
   IconTable,
   IconTrash,
   IconX,
@@ -369,19 +370,109 @@ export default function PlotBlock(props: Props) {
         </Group>
       </Group>
 
-      {taskMode && task.prompt.trim() && (
-        <Text size="sm" className={classes.prompt}>
-          {task.prompt}
-        </Text>
+      {taskMode && (
+        <div className={classes.taskBox} data-plot-interactive>
+          <Group gap={6} wrap="nowrap" className={classes.taskHead}>
+            <IconTarget size={16} className={classes.taskIcon} />
+            <Text fw={600} size="sm">
+              {t("Task")}
+            </Text>
+            {editing && (
+              <Text size="xs" c="dimmed">
+                {t("Readers see the graphs and enter the sought terms here.")}
+              </Text>
+            )}
+          </Group>
+          {task.prompt.trim() && (
+            <Text size="sm" className={classes.prompt}>
+              {task.prompt}
+            </Text>
+          )}
+          {taskApi?.notice}
+          {!editing && !seeSolutions && (
+            <div className={classes.answers}>
+              {plot.entries
+                .filter((e) => e.fn.task)
+                .map((e) => {
+                  const check = answerChecks[e.fn.id];
+                  const given = (taskApi?.answers[e.fn.id] ?? "").trim() !== "";
+                  return (
+                    <div key={e.fn.id} className={classes.fnRow}>
+                      <span className={classes.swatch} style={{ background: e.fn.color, borderColor: e.fn.color }} />
+                      <Text className={classes.term} style={{ whiteSpace: "nowrap" }}>
+                        {e.name}({e.variable}) =
+                      </Text>
+                      <FunctionInput
+                        value={taskApi?.answers[e.fn.id] ?? ""}
+                        error={check?.error ?? null}
+                        placeholder={t("Enter the term")}
+                        disabled={!taskApi || taskApi.readOnly}
+                        live
+                        onCommit={(expr) => taskApi?.setAnswer(e.fn.id, expr)}
+                      />
+                      <span className={classes.checkSlot}>
+                        {taskApi?.checked && given &&
+                          (check?.ok ? (
+                            <IconCheck size={20} color="var(--mantine-color-green-filled)" aria-label={t("Correct")} />
+                          ) : (
+                            <IconX size={20} color="var(--mantine-color-red-filled)" aria-label={t("Wrong")} />
+                          ))}
+                      </span>
+                    </div>
+                  );
+                })}
+            </div>
+          )}
+          {taskApi && !editing && (
+            <Group justify="space-between" mt="sm">
+          <Group gap="xs">
+            {task.allowCheck && !taskApi.solutionOnly && !taskApi.readOnly && (
+              <Button size="xs" leftSection={<IconCheck size={14} />} onClick={taskApi.check}>
+                {t("Check")}
+              </Button>
+            )}
+            {(task.allowSolution || canControl) && !taskApi.solutionOnly && !editing && (
+              <Button
+                size="xs"
+                variant="default"
+                leftSection={showSolution ? <IconEyeOff size={14} /> : <IconEye size={14} />}
+                onClick={() => setShowSolution((v) => !v)}
+              >
+                {showSolution ? t("Hide solution") : t("Show solution")}
+              </Button>
+            )}
+            {!taskApi.readOnly && !taskApi.solutionOnly && Object.values(taskApi.answers).some((a) => a.trim()) && (
+              <Button size="xs" variant="subtle" color="gray" leftSection={<IconTrash size={14} />} onClick={taskApi.clear}>
+                {t("Start over")}
+              </Button>
+            )}
+          </Group>
+          <Group gap="xs">
+            {taskApi.checked && (
+              <Badge
+                variant="light"
+                color={score === taskFns.length ? "green" : score === 0 ? "red" : "yellow"}
+                tt="none"
+              >
+                {t("{{correct}} of {{total}} correct", { correct: score, total: taskFns.length })}
+              </Badge>
+            )}
+            <Text size="xs" c="dimmed">
+              {taskApi.status}
+            </Text>
+          </Group>
+        </Group>
+          )}
+        </div>
       )}
-      {taskApi?.notice}
 
       {/* Funktionsliste */}
       <div className={classes.fnList} data-plot-interactive>
         {plot.entries.map((e) => {
           const hidden = isHidden(e.fn);
           const isTask = !!e.fn.task;
-          const check = answerChecks[e.fn.id];
+          // Gesuchte Funktionen stehen im Aufgabenkasten
+          if (isTask && !seeSolutions && !editing) return null;
           return (
             <div key={e.fn.id} className={classes.fnRow}>
               <Tooltip label={hidden ? t("Show graph") : t("Hide graph")} withArrow>
@@ -401,26 +492,6 @@ export default function PlotBlock(props: Props) {
                   onCommit={(expr) => saveFunctions(functions.map((f) => (f.id === e.fn.id ? { ...f, expr } : f)))}
                   rightLabel={isTask ? t("Sought") : undefined}
                 />
-              ) : isTask && !seeSolutions ? (
-                <Group gap={6} wrap="nowrap" className={classes.fnInput}>
-                  <Text className={clsx(classes.term, hidden && classes.fnHidden)} style={{ whiteSpace: "nowrap" }}>
-                    {e.name}({e.variable}) =
-                  </Text>
-                  <FunctionInput
-                    value={taskApi?.answers[e.fn.id] ?? ""}
-                    error={check?.error ?? null}
-                    placeholder={t("Enter the term")}
-                    disabled={!taskApi || taskApi.readOnly}
-                    live
-                    onCommit={(expr) => taskApi?.setAnswer(e.fn.id, expr)}
-                  />
-                  {taskApi?.checked && (taskApi.answers[e.fn.id] ?? "").trim() !== "" &&
-                    (check?.ok ? (
-                      <IconCheck size={20} color="var(--mantine-color-green-filled)" aria-label={t("Correct")} />
-                    ) : (
-                      <IconX size={20} color="var(--mantine-color-red-filled)" aria-label={t("Wrong")} />
-                    ))}
-                </Group>
               ) : (
                 <Text className={clsx(classes.term, hidden && classes.fnHidden)}>
                   {e.error ? (
@@ -578,48 +649,6 @@ export default function PlotBlock(props: Props) {
             </tbody>
           </table>
         </div>
-      )}
-
-      {/* Aufgabe */}
-      {taskMode && taskApi && (
-        <Group justify="space-between" className={classes.footer} data-plot-interactive>
-          <Group gap="xs">
-            {task.allowCheck && !taskApi.solutionOnly && !taskApi.readOnly && (
-              <Button size="xs" leftSection={<IconCheck size={14} />} onClick={taskApi.check}>
-                {t("Check")}
-              </Button>
-            )}
-            {(task.allowSolution || canControl) && !taskApi.solutionOnly && !editing && (
-              <Button
-                size="xs"
-                variant="default"
-                leftSection={showSolution ? <IconEyeOff size={14} /> : <IconEye size={14} />}
-                onClick={() => setShowSolution((v) => !v)}
-              >
-                {showSolution ? t("Hide solution") : t("Show solution")}
-              </Button>
-            )}
-            {!taskApi.readOnly && !taskApi.solutionOnly && Object.values(taskApi.answers).some((a) => a.trim()) && (
-              <Button size="xs" variant="subtle" color="gray" leftSection={<IconTrash size={14} />} onClick={taskApi.clear}>
-                {t("Start over")}
-              </Button>
-            )}
-          </Group>
-          <Group gap="xs">
-            {taskApi.checked && (
-              <Badge
-                variant="light"
-                color={score === taskFns.length ? "green" : score === 0 ? "red" : "yellow"}
-                tt="none"
-              >
-                {t("{{correct}} of {{total}} correct", { correct: score, total: taskFns.length })}
-              </Badge>
-            )}
-            <Text size="xs" c="dimmed">
-              {taskApi.status}
-            </Text>
-          </Group>
-        </Group>
       )}
 
       {editOpen && (
