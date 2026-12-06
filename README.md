@@ -4,7 +4,6 @@
         Eigener Fork von <a href="https://github.com/docmost/docmost">Docmost</a>: kollaboratives Wiki ohne Paywall,
         mit vielen Zusatzfunktionen für Schule, Gruppenarbeit und kleine Teams.
         <br />
-        <a href="https://newdocmost.lolotron4.de"><strong>Test-Instanz</strong></a> |
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
