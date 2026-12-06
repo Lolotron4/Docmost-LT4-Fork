@@ -1,7 +1,7 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
 // Notenquelle für Lückentexte ("cloze", 1 Punkt je Lücke) und Auswahlfragen
 // ("quiz", 1 Punkt je Frage) sowie Zuordnen/Reihenfolge ("matching", 1 Punkt
-// je Karte). Alle speichern in lt4_cloze_answers und werden
+// je Karte) und Funktionen-Aufgaben ("plot", 1 Punkt je gesuchtem Term). Alle speichern in lt4_cloze_answers und werden
 // gegen den aktuellen Seiteninhalt ausgewertet, damit spätere Korrekturen an
 // den Lösungen zählen.
 import { Injectable, OnModuleInit } from '@nestjs/common';
@@ -13,7 +13,9 @@ import {
   normalizeQuizQuestions,
   quizAnswerableQuestions,
   scoreCloze,
+  plotTaskItems,
   scoreMatching,
+  scorePlotTask,
   scoreQuiz,
 } from '@docmost/editor-ext';
 import {
@@ -31,7 +33,7 @@ function answersOf(value: unknown): string[] {
 @Injectable()
 export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
   readonly id = 'cloze';
-  readonly nodeTypes = ['cloze', 'quiz', 'matching'];
+  readonly nodeTypes = ['cloze', 'quiz', 'matching', 'plot'];
 
   constructor(
     @InjectKysely() private readonly db: KyselyDB,
@@ -88,6 +90,23 @@ export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
         attrs: { ...attrs, task },
       };
     }
+    // Funktionen-Block: 1 Punkt je gesuchtem Funktionsterm
+    if (node.type === 'plot') {
+      if (!attrs.plotId) return null;
+      const items = plotTaskItems(attrs);
+      if (!items.length) return null;
+      return {
+        source: this.id,
+        type: 'plot',
+        blockId: String(attrs.plotId),
+        pageId,
+        title: String(attrs.title || ''),
+        mode: gradeModeOf(attrs.task?.saveMode),
+        groupIds: Array.isArray(attrs.task?.groupIds) ? attrs.task.groupIds : [],
+        maxPoints: items.length,
+        attrs,
+      };
+    }
     return null;
   }
 
@@ -112,6 +131,8 @@ export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
           ? scoreQuiz(block.attrs.questions, answers)
           : block.type === 'matching'
             ? scoreMatching(block.attrs.task, answers)
+            : block.type === 'plot'
+              ? scorePlotTask(block.attrs, answers)
             : scoreCloze(block.attrs.text, answers, { caseSensitive: !!block.attrs.caseSensitive });
       // Leere Antworten (nichts ausgefüllt) zählen wie "nicht bearbeitet"
       if (!score.filled) continue;

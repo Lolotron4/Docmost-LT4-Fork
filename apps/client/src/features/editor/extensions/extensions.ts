@@ -79,6 +79,7 @@ import {
   Flashcards,
   Matching,
   Timer,
+  Plot,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -118,6 +119,7 @@ import FreetextView from "@/lt4/freetext/freetext-view";
 import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
 import TimerView from "@/lt4/timer/timer-view";
+import PlotView from "@/lt4/plot/plot-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -493,6 +495,10 @@ export const mainExtensions = [
   // LT4: Timer/Countdown für Arbeitsphasen
   Timer.configure({
     view: TimerView,
+  }),
+  // LT4: Funktionen zeichnen (Mathe) inkl. Aufgabenmodus
+  Plot.configure({
+    view: PlotView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,

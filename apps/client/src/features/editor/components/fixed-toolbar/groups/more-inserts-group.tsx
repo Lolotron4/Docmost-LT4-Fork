@@ -240,6 +240,12 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
         >
           {t("Shared whiteboard")}
         </Menu.Item>
+        <Menu.Item
+          leftSection={<IconMathFunction size={16} />}
+          onClick={() => editor.chain().focus().insertPlot().run()}
+        >
+          {t("Function graph")}
+        </Menu.Item>
 
         <Menu.Divider />
         <Menu.Label>{t("Embeds")}</Menu.Label>

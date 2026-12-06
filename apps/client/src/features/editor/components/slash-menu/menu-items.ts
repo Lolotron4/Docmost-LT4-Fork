@@ -21,6 +21,8 @@ import {
   IconLayoutColumns,
   IconArrowsSort,
   IconHourglassHigh,
+  IconChartLine,
+  IconTarget,
   IconCalendarTime,
   IconLayoutKanban,
   IconLayoutNavbar,
@@ -58,6 +60,7 @@ import {
   CommandProps,
   SlashMenuGroupedItemsType,
 } from "@/features/editor/components/slash-menu/types";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK } from "@docmost/editor-ext";
 import type { Editor } from "@tiptap/core";
 import { uploadImageAction } from "@/features/editor/components/image/upload-image-action.tsx";
 import { uploadVideoAction } from "@/features/editor/components/video/upload-video-action.tsx";
@@ -339,6 +342,75 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconHourglassHigh,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertTimer({ mode: "duration" }).run(),
+    },
+    {
+      // LT4: Funktionen zeichnen (wie ein Funktionsplotter)
+      title: "Function graph",
+      description: "Plot functions with sliders, special points and a value table.",
+      searchTerms: ["funktion", "funktionen", "graph", "plotter", "plot", "zeichnen", "mathe", "koordinatensystem", "parabel", "gerade", "linear", "quadratisch", "function", "geogebra"],
+      icon: IconMathFunction,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertPlot().run(),
+    },
+    {
+      title: "Linear function with sliders",
+      description: "f(x) = mx + b with sliders for slope and y-intercept.",
+      searchTerms: ["linear", "gerade", "steigung", "achsenabschnitt", "mx+b", "funktion", "schieberegler", "slope"],
+      icon: IconChartLine,
+      command: ({ editor, range }: CommandProps) =>
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertPlot({
+            title: "Lineare Funktion",
+            functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = m x + b", color: "#1c7ed6" }],
+            params: [
+              { name: "m", value: 0.5, min: -5, max: 5, step: 0.1 },
+              { name: "b", value: 1, min: -5, max: 5, step: 0.5 },
+            ],
+            settings: { ...DEFAULT_PLOT_SETTINGS, extrema: false, yIntercept: true },
+          })
+          .run(),
+    },
+    {
+      title: "Parabola (vertex form)",
+      description: "f(x) = a(x − d)² + c with sliders.",
+      searchTerms: ["parabel", "quadratisch", "scheitelpunkt", "scheitelpunktform", "quadratic", "parabola", "funktion", "schieberegler"],
+      icon: IconMathFunction,
+      command: ({ editor, range }: CommandProps) =>
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertPlot({
+            title: "Parabel in Scheitelpunktform",
+            functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = a(x - d)^2 + c", color: "#e03131" }],
+            params: [
+              { name: "a", value: 1, min: -3, max: 3, step: 0.1 },
+              { name: "d", value: 1, min: -5, max: 5, step: 0.5 },
+              { name: "c", value: -2, min: -5, max: 5, step: 0.5 },
+            ],
+          })
+          .run(),
+    },
+    {
+      title: "Find the function term",
+      description: "Task: readers see a graph and enter the matching term.",
+      searchTerms: ["aufgabe", "funktionsterm", "term", "ablesen", "graph", "funktion", "bestimmen", "test", "übung", "task"],
+      icon: IconTarget,
+      command: ({ editor, range }: CommandProps) =>
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertPlot({
+            title: "Funktionsterm bestimmen",
+            functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = 0,5x - 1", color: "#1c7ed6", task: true }],
+            settings: { ...DEFAULT_PLOT_SETTINGS, roots: false, extrema: false, intersections: false },
+            task: { ...DEFAULT_PLOT_TASK, prompt: "Lies den Graphen ab und gib den Funktionsterm ein." },
+          })
+          .run(),
     },
     {
       title: "Countdown to date",

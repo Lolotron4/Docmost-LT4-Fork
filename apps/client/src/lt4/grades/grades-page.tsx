@@ -29,6 +29,7 @@ import {
   IconForms,
   IconInfoCircle,
   IconListCheck,
+  IconMathFunction,
   IconSchool,
   IconUser,
   IconUsersGroup,
@@ -88,6 +89,8 @@ export function useBlockLabel() {
         return t("Matching");
       case "freetext":
         return t("Free text answer");
+      case "plot":
+        return t("Functions");
       default:
         return b.type;
     }
@@ -97,6 +100,7 @@ export function useBlockLabel() {
 function BlockIcon({ type }: { type: string }) {
   if (type === "quiz") return <IconCheckbox size={14} stroke={1.6} />;
   if (type === "cloze") return <IconForms size={14} stroke={1.6} />;
+  if (type === "plot") return <IconMathFunction size={14} stroke={1.6} />;
   return <IconListCheck size={14} stroke={1.6} />;
 }
 

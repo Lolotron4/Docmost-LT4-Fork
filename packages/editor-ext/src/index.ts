@@ -60,3 +60,4 @@ export * from "./lib/freetext";
 export * from "./lib/flashcards";
 export * from "./lib/matching";
 export * from "./lib/timer";
+export * from "./lib/plot";

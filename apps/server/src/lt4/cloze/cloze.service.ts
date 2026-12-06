@@ -28,6 +28,7 @@ import {
   quizVisibleOptions,
   scoreCloze,
   scoreMatching,
+  scorePlotTask,
   scoreQuiz,
 } from '@docmost/editor-ext';
 
@@ -37,7 +38,7 @@ export type ClozeScope = 'person' | 'group' | 'all';
 // Aufgaben ("matching") teilen sich Tabelle und Speicherlogik; nur die
 // Auswertung unterscheidet sich.
 type ClozeNodeAttrs = {
-  blockType: 'cloze' | 'quiz' | 'matching';
+  blockType: 'cloze' | 'quiz' | 'matching' | 'plot';
   clozeId?: string;
   quizId?: string;
   matchingId?: string;
@@ -96,6 +97,17 @@ export class ClozeService {
       }
       if (node.type === 'matching' && node.attrs?.matchingId === clozeId) {
         found = { ...node.attrs, blockType: 'matching' };
+        return;
+      }
+      // Funktionen-Block im Aufgabenmodus: Speicherart steht in attrs.task
+      if (node.type === 'plot' && node.attrs?.plotId === clozeId) {
+        const task = node.attrs.task ?? {};
+        found = {
+          ...node.attrs,
+          blockType: 'plot',
+          saveMode: task.saveMode,
+          groupIds: task.groupIds,
+        };
         return;
       }
       if (Array.isArray(node.content)) node.content.forEach(walk);
@@ -320,6 +332,8 @@ export class ClozeService {
             ? scoreQuiz(questions, answers)
             : task
               ? scoreMatching(task, answers)
+              : block.blockType === 'plot'
+                ? scorePlotTask(block as any, answers)
               : scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive });
         const kind = kindOf(r.scopeKey);
         return {
