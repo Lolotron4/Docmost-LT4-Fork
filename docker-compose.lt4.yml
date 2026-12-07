@@ -27,6 +27,7 @@
 #   CONTAINER_APP_NAME / CONTAINER_DB_NAME / CONTAINER_REDIS_NAME  Containernamen
 #   DOCMOST_INTERNAL_NETWORK  Name des internen Netzes (Standard: lt4-dm-test)
 #   FILE_UPLOAD_SIZE_LIMIT / FILE_IMPORT_SIZE_LIMIT  z. B. 500mb / 800mb
+#   DISABLE_LINK_PREVIEWS  true schaltet Link-Vorschauen (Karte/Erwähnung) ab (Standard: false)
 #   LT4_STORAGE_DIR  Eigener Host-Ordner nur für Dateien/Bilder/Sicherungen (Standard:
 #                  DATA_DIR/docmost). Im Container ist es immer /app/data/storage.
 #   Dateirechte: Der Dienst "storage-permissions" gibt diesen Dateiordner vor jedem Start
@@ -77,6 +78,7 @@ services:
       INTEGRATION_GITLAB_CLIENT_SECRET: ${INTEGRATION_GITLAB_CLIENT_SECRET:-}
       INTEGRATION_GITLAB_URL: ${INTEGRATION_GITLAB_URL:-}
       LT4_BACKUP_UPLOAD_LIMIT: ${LT4_BACKUP_UPLOAD_LIMIT:-20gb}
+      DISABLE_LINK_PREVIEWS: ${DISABLE_LINK_PREVIEWS:-false}
       LT4_MINECRAFT_ALLOW_PRIVATE: ${LT4_MINECRAFT_ALLOW_PRIVATE:-false}
     expose:
       - "3000"
