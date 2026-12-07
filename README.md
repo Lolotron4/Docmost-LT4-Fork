@@ -43,6 +43,7 @@ Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 - **Seitenprüfung** (Seiten verifizieren), **Lesebestätigung**, **Audit-Log**, **Sicherheitseinstellungen**
 - **Anhangsuche** (Inhalte von Anhängen durchsuchen)
 - **Integrationen**: Vorschaukarten für GitHub und GitLab, auch ohne OAuth-App für öffentliche Repos ([Anleitung](docs/lt4/integrationen.md))
+- **Link-Vorschauen**: eingefügte Links als Karte (Titel, Beschreibung, Bild) oder Erwähnung im Text ([Anleitung](docs/lt4/link-vorschau.md))
 
 ### Eigene LT4-Funktionen
 - **Konten ohne E-Mail**: Beitrittslinks mit Registrierungscode, Anmeldung mit Benutzername, automatische Gruppenzuordnung

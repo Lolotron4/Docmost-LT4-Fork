@@ -27,6 +27,8 @@ import {
   Geometry,
   CodeRun,
   MathTask,
+  LinkCard,
+  LinkMention,
   Column,
   Columns,
   DateNode,
@@ -72,6 +74,7 @@ import PlotView from "./plot-view";
 import GeometryView from "./geometry-view";
 import CodeRunView from "./code-run-view";
 import MathTaskView from "./mathtask-view";
+import { LinkCardView, LinkMentionView } from "./link-preview-view";
 
 // Zellen erlauben im Server weitere Knoten (Video, Mathe ...), die der Client
 // noch nicht kennt. Hier nur die vorhandenen, sonst baut ProseMirror kein Schema.
@@ -131,6 +134,8 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Geometry.configure({ view: GeometryView }),
     CodeRun.configure({ view: CodeRunView }),
     MathTask.configure({ view: MathTaskView }),
+    LinkCard.configure({ view: LinkCardView }),
+    LinkMention.configure({ view: LinkMentionView }),
     BaseEmbed.extend({
       addNodeView() {
         return ReactNodeViewRenderer(BaseEmbedView, {

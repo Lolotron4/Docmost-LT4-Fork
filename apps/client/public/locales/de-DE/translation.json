@@ -4577,5 +4577,8 @@
   "Fixed tasks. Everyone sees the same tasks.": "Feste Aufgaben. Alle sehen dieselben Aufgaben.",
   "Your numbers. Readers each get their own numbers.": "Deine Zahlen. Lesende bekommen jeweils eigene Zahlen.",
   "Readers do not see the solutions.": "Lesende sehen die Lösungen nicht.",
-  "Show the solutions with the eye.": "Lösungen über das Auge einblenden."
+  "Show the solutions with the eye.": "Lösungen über das Auge einblenden.",
+  "Refresh preview": "Vorschau aktualisieren",
+  "Couldn't refresh the preview": "Vorschau konnte nicht aktualisiert werden",
+  "Link actions": "Link-Aktionen"
 }
