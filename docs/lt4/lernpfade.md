@@ -52,7 +52,7 @@ Grenzen: Wer die Startseite bearbeiten darf, kann die Schritte umsortieren oder 
 
 ## Technik
 
-- Tabellen `lt4_learning_paths` (ein Pfad pro Startseite, Bedingungen in `settings`) und `lt4_learning_path_progress` („done“ und „unlock“ pro Person), Migration `20261207T031500-lt4-learning-paths`.
+- Tabellen `lt4_learning_paths` (ein Pfad pro Startseite, Bedingungen in `settings`) und `lt4_learning_path_progress` („done“ und „unlock“ pro Person), Migration `20261207T050000-lt4-learning-paths`.
 - Server `apps/server/src/lt4/learning-path` (Regeln in `learning-path-rules.ts`, Tests in `learning-path-rules.spec.ts`), Sperrprüfung `learning-path-gate.ts` – eingebunden in `PageAccessService`, Collaboration-Anmeldung, Suche und Export.
 - Punkte kommen aus den Notenquellen (`apps/server/src/lt4/grades/grade-source.ts`); neue Aufgabenblöcke mit Notenquelle zählen automatisch mit.
 - API: `POST /api/learning-paths/{page-state,space-state,config,save,delete,done,progress,unlock,reset}`.
