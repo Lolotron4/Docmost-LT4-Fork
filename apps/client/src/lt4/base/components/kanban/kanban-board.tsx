@@ -211,7 +211,7 @@ export function KanbanBoard({ base, view, properties, rows, editable, actions, o
   );
 }
 
-function CardValue({ prop, row }: { prop: IBaseProperty; row: IBaseRow }) {
+export function CardValue({ prop, row }: { prop: IBaseProperty; row: IBaseRow }) {
   const value = row.cells[prop.id];
   if (value === undefined || value === null || value === "" || isFormulaError(value)) return null;
   if (prop.type === "select" || prop.type === "multiSelect") {

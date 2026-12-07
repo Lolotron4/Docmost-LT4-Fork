@@ -42,6 +42,8 @@ import {
   IconPageBreak,
   IconCalendar,
   IconCalendarMonth,
+  IconCalendarWeek,
+  IconCalendarUser,
   IconClock,
   IconClockHour3,
   IconAppWindow,
@@ -645,6 +647,26 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       requiresBases: true,
       command: ({ editor, range }: CommandProps) => {
         insertBaseEmbedBlock(editor, { range, template: "calendar" });
+      },
+    },
+    {
+      title: "Timetable",
+      description: "Weekly grid of days and lessons, same every week",
+      searchTerms: ["timetable", "stundenplan", "school", "schule", "week", "woche", "lessons", "database"],
+      icon: IconCalendarWeek,
+      requiresBases: true,
+      command: ({ editor, range }: CommandProps) => {
+        insertBaseEmbedBlock(editor, { range, template: "timetable" });
+      },
+    },
+    {
+      title: "Duty roster",
+      description: "Shifts per day, browse by week",
+      searchTerms: ["roster", "dienstplan", "schichtplan", "shift", "schicht", "team", "week", "database"],
+      icon: IconCalendarUser,
+      requiresBases: true,
+      command: ({ editor, range }: CommandProps) => {
+        insertBaseEmbedBlock(editor, { range, template: "roster" });
       },
     },
     {
