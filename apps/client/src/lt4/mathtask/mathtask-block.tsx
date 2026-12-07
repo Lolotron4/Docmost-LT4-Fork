@@ -172,7 +172,7 @@ export default function MathTaskBlock(props: Props) {
           {editing ? t("No tasks yet. Click the pencil to add some.") : t("No tasks yet.")}
         </Text>
       ) : (
-        <div className={clsx(classes.list, (wide || multiRound) && classes.listWide)} data-mathtask-interactive>
+        <div className={clsx(classes.list, wide && classes.listWide)} data-mathtask-interactive>
           {items.map((it, i) => {
             const value = task.answers.values[it.key] ?? "";
             const check = checks[it.key];

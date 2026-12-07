@@ -145,7 +145,8 @@ export default function MathTaskResultsModal({ opened, pageId, blockId, attrs, o
                         </Table.Td>
                         {items.map((it, i) => {
                           const a = (decoded.values[it.key] ?? "").trim();
-                          const tip = `${fillMathTextPlain(it.question.text, it.values) || "…"} → ${formatMathSolution(it.question, it.values)}`;
+                          const task = fillMathTextPlain(it.question.text, it.values).trim() || "…";
+                          const tip = `${task}${/=$/.test(task) ? " " : " → "}${formatMathSolution(it.question, it.values)}`;
                           return (
                             <Table.Td key={it.key}>
                               {a ? (
