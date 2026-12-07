@@ -29,6 +29,7 @@ import type { RenderRowProps } from "./doc-tree";
 import { NodeMenu } from "./space-tree-node-menu";
 import classes from "@/features/page/tree/styles/tree.module.css";
 import { updateTreeNodeIcon } from "@/features/page/tree/utils/utils.ts";
+import { LearningPathTreeIcon } from "@/lt4/learning-path/learning-path-modals";
 
 type SpaceTreeRowProps = RenderRowProps<SpaceTreeNode> & {
   readOnly: boolean;
@@ -170,6 +171,7 @@ export function SpaceTreeRow({
       </div>
 
       <span className={classes.text}>{getPageTitle(node.name, node.isBase, t)}</span>
+      <LearningPathTreeIcon pageId={node.id} spaceId={node.spaceId} />
 
       <div data-page-action className={classes.actions}>
         <NodeMenu node={node} canEdit={canEdit} />

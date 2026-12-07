@@ -1,3 +1,4 @@
+import { filterLearningPathLocked } from '../../lt4/learning-path/learning-path-gate';
 import { Injectable } from '@nestjs/common';
 import { SearchDTO, SearchSuggestionDTO } from './dto/search.dto';
 import { SearchResponseDto } from './dto/search-response.dto';
@@ -185,6 +186,8 @@ export class SearchService {
         });
       const accessibleSet = new Set(accessibleIds);
       results = results.filter((r: any) => accessibleSet.has(r.id));
+      // LT4: Lernpfade – Inhalte gesperrter Schritte nicht über die Suche verraten
+      results = await filterLearningPathLocked(results, opts.userId);
     }
 
     if (!browseByFilters && !titleOnly && results.length > 0) {

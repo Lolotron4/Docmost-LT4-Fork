@@ -8,6 +8,7 @@ import {
 } from '../../casl/interfaces/space-ability.type';
 import { SpaceRepo } from '@docmost/db/repos/space/space.repo';
 import { CacheOptions } from '../../../common/helpers/with-cache';
+import { assertLearningPathOpen } from '../../../lt4/learning-path/learning-path-gate';
 
 @Injectable()
 export class PageAccessService {
@@ -47,6 +48,9 @@ export class PageAccessService {
     if (!canAccess) {
       throw new ForbiddenException();
     }
+
+    // LT4: Lernpfade – spätere Schritte bleiben gesperrt, bis die Bedingung erfüllt ist
+    await assertLearningPathOpen(page, user);
   }
 
   /**
@@ -69,6 +73,9 @@ export class PageAccessService {
     if (hasAnyRestriction && !canAccess) {
       throw new ForbiddenException();
     }
+
+    // LT4: Lernpfade
+    await assertLearningPathOpen(page, user);
 
     return {
       canEdit: hasAnyRestriction

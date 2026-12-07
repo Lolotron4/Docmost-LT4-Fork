@@ -1,3 +1,4 @@
+import { isLearningPathLocked } from '../../lt4/learning-path/learning-path-gate';
 import { sql } from 'kysely';
 import {
   BadRequestException,
@@ -705,6 +706,12 @@ export class ExportService {
       },
     );
     const accessibleSet = new Set(accessibleIds);
+    // LT4: Lernpfade – gesperrte Schritte (und damit ihre Unterseiten) nicht mit exportieren
+    for (const p of pages) {
+      if (accessibleSet.has(p.id) && (await isLearningPathLocked(p, userId))) {
+        accessibleSet.delete(p.id);
+      }
+    }
 
     const includedIds = new Set<string>();
 
