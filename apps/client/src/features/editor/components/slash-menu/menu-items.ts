@@ -21,6 +21,9 @@ import {
   IconLayoutColumns,
   IconArrowsSort,
   IconHourglassHigh,
+  IconTriangle,
+  IconCircle,
+  IconFlipVertical,
   IconChartLine,
   IconTarget,
   IconCalendarTime,
@@ -60,7 +63,7 @@ import {
   CommandProps,
   SlashMenuGroupedItemsType,
 } from "@/features/editor/components/slash-menu/types";
-import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK } from "@docmost/editor-ext";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, geometryPreset } from "@docmost/editor-ext";
 import type { Editor } from "@tiptap/core";
 import { uploadImageAction } from "@/features/editor/components/image/upload-image-action.tsx";
 import { uploadVideoAction } from "@/features/editor/components/video/upload-video-action.tsx";
@@ -411,6 +414,39 @@ const CommandGroups: SlashMenuGroupedItemsType = {
             task: { ...DEFAULT_PLOT_TASK, prompt: "Lies den Graphen ab und gib den Funktionsterm ein." },
           })
           .run(),
+    },
+    {
+      // LT4: Geometrie (Konstruktionen wie mit Zirkel und Lineal)
+      title: "Geometry",
+      description: "Construct points, segments, circles, polygons and angles.",
+      searchTerms: ["geometrie", "geometry", "konstruktion", "konstruieren", "zirkel", "lineal", "strecke", "vieleck", "mathe", "geogebra"],
+      icon: IconTriangle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertGeometry().run(),
+    },
+    {
+      title: "Triangle with sides and angles",
+      description: "Drag the corners – side lengths and angles update.",
+      searchTerms: ["dreieck", "triangle", "winkelsumme", "seiten", "winkel", "geometrie"],
+      icon: IconTriangle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertGeometry(geometryPreset("triangle")).run(),
+    },
+    {
+      title: "Thales' theorem",
+      description: "Point on a semicircle – the angle is always 90°.",
+      searchTerms: ["thales", "thaleskreis", "halbkreis", "rechter winkel", "geometrie"],
+      icon: IconCircle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertGeometry(geometryPreset("thales")).run(),
+    },
+    {
+      title: "Line reflection",
+      description: "A triangle and its mirror image in a line.",
+      searchTerms: ["spiegelung", "achsenspiegelung", "achsensymmetrie", "spiegeln", "reflection", "geometrie"],
+      icon: IconFlipVertical,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertGeometry(geometryPreset("reflection")).run(),
     },
     {
       title: "Countdown to date",
