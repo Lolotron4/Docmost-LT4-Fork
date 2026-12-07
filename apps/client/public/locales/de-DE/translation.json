@@ -4427,5 +4427,11 @@
   "Follow {{name}}": "{{name}} folgen",
   "Following": "Folge ich",
   "Follow": "Folgen",
-  "{{name}} is presenting this page live": "{{name}} präsentiert diese Seite gerade live"
+  "{{name}} is presenting this page live": "{{name}} präsentiert diese Seite gerade live",
+  "Hide solutions": "Lösungen ausblenden",
+  "Show solutions": "Lösungen einblenden",
+  "Fixed tasks. Everyone sees the same tasks.": "Feste Aufgaben. Alle sehen dieselben Aufgaben.",
+  "Your numbers. Readers each get their own numbers.": "Deine Zahlen. Lesende bekommen jeweils eigene Zahlen.",
+  "Readers do not see the solutions.": "Lesende sehen die Lösungen nicht.",
+  "Show the solutions with the eye.": "Lösungen über das Auge einblenden."
 }

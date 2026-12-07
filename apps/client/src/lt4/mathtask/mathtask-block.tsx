@@ -81,7 +81,8 @@ export default function MathTaskBlock(props: Props) {
   const variant = editing ? task.answers.variant + previewVariant : task.answers.variant;
   const items = useMemo(() => mathTaskItems(cfg, task.seedScope, variant), [cfg, task.seedScope, variant]);
   const [showSolution, setShowSolution] = useState(false);
-  const seeSolutions = editing || showSolution || task.solutionOnly;
+  // Lösungen auch im Bearbeitungsmodus erst auf Klick (z. B. beim Zeigen am Beamer)
+  const seeSolutions = showSolution || task.solutionOnly;
 
   const [editOpen, setEditOpenState] = useState(() => !!blockId && openDialogs.has(blockId));
   const setEditOpen = (open: boolean) => {
@@ -142,6 +143,16 @@ export default function MathTaskBlock(props: Props) {
                 </ActionIcon>
               </Tooltip>
               )}
+              <Tooltip label={showSolution ? t("Hide solutions") : t("Show solutions")} withArrow>
+                <ActionIcon
+                  variant={showSolution ? "light" : "subtle"}
+                  color={showSolution ? "green" : "gray"}
+                  onClick={() => setShowSolution((v) => !v)}
+                  aria-label={showSolution ? t("Hide solutions") : t("Show solutions")}
+                >
+                  {showSolution ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+                </ActionIcon>
+              </Tooltip>
               <Tooltip label={t("Edit")} withArrow>
                 <ActionIcon variant="subtle" color="gray" onClick={() => setEditOpen(true)} aria-label={t("Edit")}>
                   <IconPencil size={18} />
@@ -160,10 +171,11 @@ export default function MathTaskBlock(props: Props) {
       {editing && (
         <Text size="xs" c="dimmed" mb={6}>
           {!hasRandom
-            ? t("Fixed tasks with solutions. Everyone sees the same tasks.")
+            ? t("Fixed tasks. Everyone sees the same tasks.")
             : previewVariant
               ? t("Preview with other numbers. Readers each get their own numbers.")
-              : t("Your numbers with solutions. Readers each get their own numbers.")}
+              : t("Your numbers. Readers each get their own numbers.")}{" "}
+          {showSolution ? t("Readers do not see the solutions.") : t("Show the solutions with the eye.")}
         </Text>
       )}
       {task.notice}
