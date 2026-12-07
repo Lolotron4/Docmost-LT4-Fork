@@ -2,6 +2,7 @@
 //! LT4-Docs Client: Tauri-Befehle für den verschlüsselten lokalen Speicher,
 //! den Datei-Export und das Öffnen eines Servers im eigenen Fenster.
 
+mod minecraft;
 mod vault;
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
@@ -13,6 +14,21 @@ use tauri::{AppHandle, Manager, State};
 use tauri::{WebviewUrl, WebviewWindowBuilder};
 use vault::*;
 use zeroize::Zeroize;
+
+/// Minecraft-Server abfragen (Status-Block). Läuft in einem eigenen Thread,
+/// damit die Oberfläche beim Warten auf den Server nicht hängt.
+#[tauri::command]
+async fn minecraft_ping(host: String, port: u16, edition: String) -> Result<minecraft::McRaw, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        if edition == "bedrock" {
+            minecraft::ping_bedrock(&host, port)
+        } else {
+            minecraft::ping_java(&host, port)
+        }
+    })
+    .await
+    .map_err(|_| "refused".to_string())?
+}
 
 #[derive(Default)]
 struct AppState {
@@ -358,7 +374,8 @@ pub fn run() {
             print_page,
             export_write,
             import_read,
-            open_server_window
+            open_server_window,
+            minecraft_ping
         ])
         .run(tauri::generate_context!())
         .expect("LT4-Docs konnte nicht gestartet werden");

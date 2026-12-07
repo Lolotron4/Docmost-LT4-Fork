@@ -37,6 +37,7 @@ import { formatFreetextPoints, freetextMaxPoints } from '../freetext/freetext-ut
 import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 import { timerToPlainText } from '../timer/timer-utils';
+import { mcStatusToPlainText } from '../minecraft-status/minecraft-status-utils';
 import { plotToPlainText } from '../plot/plot-utils';
 import { geometryToPlainText } from '../geometry/geometry-utils';
 import { CODE_RUN_LANGUAGE_LABEL, normalizeCodeRunLanguage } from '../code-run/code-run-utils';
@@ -431,6 +432,11 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   timer(state, node) {
     const a = node.attrs as any;
     state.text(timerToPlainText(a.title, a), { bold: true });
+    state.closeBlock(node);
+  },
+  // LT4: Minecraft-Server-Status als Zeile mit Adresse (Live-Status gibt es nur online)
+  minecraftStatus(state, node) {
+    state.text(mcStatusToPlainText(node.attrs as any), { bold: true });
     state.closeBlock(node);
   },
   pageBreak(state, node) {

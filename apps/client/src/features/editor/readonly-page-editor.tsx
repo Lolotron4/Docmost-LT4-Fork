@@ -83,7 +83,10 @@ export default function ReadonlyPageEditor({
           ? ext.configure({
               resolveLink: (href: string) => publicImageLink(href, shareId, spaceSlug),
             })
-          : ext,
+          : // LT4: Minecraft-Status auf Freigaben über Seite + Block abfragen
+            ext.name === "minecraftStatus" && shareId && pageId
+            ? ext.configure({ sharePageId: pageId })
+            : ext,
       );
 
     return [
@@ -94,7 +97,7 @@ export default function ReadonlyPageEditor({
         updateDocument: false,
       }),
     ];
-  }, [printMode, shareId, spaceSlug]);
+  }, [printMode, shareId, spaceSlug, pageId]);
 
   const titleExtensions = [
     Document.extend({
