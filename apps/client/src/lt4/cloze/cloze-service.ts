@@ -82,7 +82,17 @@ export const saveClozeAnswers = (data: {
   groupId?: string | null;
   answers: string[];
   checked?: boolean;
-}) => post<IClozeMine>("/cloze/save", data);
+}) =>
+  post<IClozeMine>("/cloze/save", data).then((r) => {
+    notifyAnswersSaved(data.pageId);
+    return r;
+  });
+
+/** Meldet gespeicherte Antworten (z. B. für die Lernpfad-Leiste). */
+export function notifyAnswersSaved(pageId: string) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("lt4:answers-saved", { detail: { pageId } }));
+}
 
 export const resetClozeAnswers = (data: {
   pageId: string;

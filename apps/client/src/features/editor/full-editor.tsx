@@ -29,6 +29,8 @@ import {
 } from "@/lt4/page-verification";
 import { ReadConfirmationBar } from "@/lt4/read-confirmation/read-confirmation";
 import { AssignmentBar } from "@/lt4/assignment/assignment-bar";
+import { LearningPathBar } from "@/lt4/learning-path/learning-path-bar";
+import { LearningPathModals } from "@/lt4/learning-path/learning-path-modals";
 import { useTranslation } from "react-i18next";
 import { IContributor } from "@/features/page/types/page.types.ts";
 import { PageEditMode } from "@/features/user/types/user.types.ts";
@@ -124,6 +126,8 @@ export function FullEditor({
       {space && <SpaceArchivedNotice space={space} />}
       <MemoizedDeletedPageBanner slugId={slugId} />
       <AssignmentBar pageId={pageId} />
+      <LearningPathBar pageId={pageId} />
+      <LearningPathModals />
       <ReadConfirmationBar pageId={pageId} />
       {editable && verificationUnavailable && (
         <Alert color="yellow" mx="md" mb="sm">

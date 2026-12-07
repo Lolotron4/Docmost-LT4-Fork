@@ -60,7 +60,13 @@ export const saveFreetextAnswer = (data: {
   groupId?: string | null;
   answer: string;
   submit?: boolean;
-}) => post<IFreetextAnswer>("/freetext/save", data);
+}) =>
+  post<IFreetextAnswer>("/freetext/save", data).then((r) => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("lt4:answers-saved", { detail: { pageId: data.pageId } }));
+    }
+    return r;
+  });
 
 export const withdrawFreetextAnswer = (data: {
   pageId: string;

@@ -884,6 +884,29 @@ export interface Lt4ClozeAnswers {
   updatedAt: Generated<Timestamp>;
 }
 
+// LT4-Fork: Lernpfade
+export interface Lt4LearningPaths {
+  id: Generated<string>;
+  workspaceId: string;
+  spaceId: string;
+  pageId: string;
+  enabled: Generated<boolean>;
+  settings: Generated<Json>;
+  createdById: string | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
+export interface Lt4LearningPathProgress {
+  id: Generated<string>;
+  pathId: string;
+  pageId: string;
+  userId: string;
+  kind: string;
+  createdById: string | null;
+  createdAt: Generated<Timestamp>;
+}
+
 // LT4-Fork: Umfragen
 export interface Lt4PollVotes {
   id: Generated<string>;
@@ -1058,6 +1081,8 @@ export interface DB {
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
   lt4PollVotes: Lt4PollVotes;
+  lt4LearningPaths: Lt4LearningPaths;
+  lt4LearningPathProgress: Lt4LearningPathProgress;
   lt4FreetextAnswers: Lt4FreetextAnswers;
   lt4FlashcardProgress: Lt4FlashcardProgress;
   aiChats: AiChats;
