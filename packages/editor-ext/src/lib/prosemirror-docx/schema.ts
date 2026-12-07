@@ -40,6 +40,7 @@ import { timerToPlainText } from '../timer/timer-utils';
 import { plotToPlainText } from '../plot/plot-utils';
 import { geometryToPlainText } from '../geometry/geometry-utils';
 import { CODE_RUN_LANGUAGE_LABEL, normalizeCodeRunLanguage } from '../code-run/code-run-utils';
+import { mathTaskToPlainText } from '../mathtask/mathtask-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -420,6 +421,11 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
       if (line) state.text(line, { font: { name: 'Courier New' } } as any);
       state.closeBlock(node);
     });
+  },
+  // LT4: Rechenaufgaben als Zeile mit Beispielzahlen und Lücken
+  mathtask(state, node) {
+    state.text(mathTaskToPlainText(node.attrs as any), { bold: true });
+    state.closeBlock(node);
   },
   // LT4: Timer als einfache Zeile (Dauer bzw. Zieltermin)
   timer(state, node) {

@@ -35,6 +35,9 @@ import {
   IconHourglassHigh,
   IconChartLine,
   IconTarget,
+  IconCalculator,
+  IconMathSymbols,
+  IconPercentage,
   IconCalendarTime,
   IconLayoutKanban,
   IconCalendar,
@@ -57,7 +60,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import { markMathAutoOpen } from "./math-view";
-import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, geometryPreset } from "@docmost/editor-ext";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, geometryPreset, mathTaskPreset } from "@docmost/editor-ext";
 
 /** Ereignis, mit dem das "/"-Menü den Bild-Dialog des Editors öffnet. */
 export const INSERT_IMAGE_EVENT = "lt4-insert-image";
@@ -191,6 +194,20 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertCodeRun({ language: "python" }).run() },
   { title: "JavaScript ausführen", description: "JavaScript-Code ausführen", keywords: ["javascript", "js", "code", "ausführen", "programmieren", "informatik", "run", "skript"], icon: IconBrandJavascript,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertCodeRun({ language: "javascript" }).run() },
+  { title: "Rechenaufgaben", description: "Aufgaben mit Zufallszahlen, automatisch geprüft", keywords: ["rechenaufgaben", "rechnen", "zufallszahlen", "zufall", "mathe", "aufgabe", "übung", "kopfrechnen"], icon: IconCalculator,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask().run() },
+  { title: "Feste Rechenaufgaben", description: "Für alle gleiche Aufgaben, z. B. 24 · 15", keywords: ["rechenaufgaben", "feste aufgaben", "vorgegeben", "rechnen", "mathe", "aufgabe"], icon: IconCalculator,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("fixed")).run() },
+  { title: "Kopfrechnen: Plus und Minus", description: "Zweistellige Aufgaben mit Zufallszahlen", keywords: ["kopfrechnen", "plus", "minus", "addition", "subtraktion", "rechenaufgaben"], icon: IconMathSymbols,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("addsub")).run() },
+  { title: "Einmaleins", description: "Zehn Malaufgaben, neue Zahlen auf Knopfdruck", keywords: ["einmaleins", "1x1", "mal", "multiplikation", "rechenaufgaben"], icon: IconCalculator,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("times")).run() },
+  { title: "Teilen ohne Rest", description: "Divisionsaufgaben, die immer aufgehen", keywords: ["teilen", "division", "geteilt", "rechenaufgaben"], icon: IconCalculator,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("division")).run() },
+  { title: "Prozentrechnung", description: "Prozentwerte mit Zufallszahlen", keywords: ["prozent", "prozentrechnung", "rechenaufgaben"], icon: IconPercentage,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("percent")).run() },
+  { title: "Satz des Pythagoras", description: "Hypotenuse mit Zufallsseiten berechnen", keywords: ["pythagoras", "hypotenuse", "dreieck", "rechenaufgaben"], icon: IconTriangle,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("pythagoras")).run() },
   { title: "Timer", description: "Countdown für Arbeitsphasen", keywords: ["timer", "countdown", "stoppuhr", "uhr", "zeit", "arbeitsphase"], icon: IconHourglassHigh,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertTimer({ mode: "duration" }).run() },
   { title: "Countdown bis Termin", description: "Zählt bis zu einem Datum herunter", keywords: ["countdown", "termin", "datum", "frist", "abgabe", "deadline", "timer"], icon: IconCalendarTime,

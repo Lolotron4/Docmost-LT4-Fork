@@ -82,6 +82,7 @@ import {
   Plot,
   Geometry,
   CodeRun,
+  MathTask,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -124,6 +125,7 @@ import TimerView from "@/lt4/timer/timer-view";
 import PlotView from "@/lt4/plot/plot-view";
 import GeometryView from "@/lt4/geometry/geometry-view";
 import CodeRunView from "@/lt4/code-run/code-run-view";
+import MathTaskView from "@/lt4/mathtask/mathtask-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -511,6 +513,10 @@ export const mainExtensions = [
   // LT4: Ausführbarer Code (Python/JavaScript im Browser)
   CodeRun.configure({
     view: CodeRunView,
+  }),
+  // LT4: Rechenaufgaben mit Zufallszahlen
+  MathTask.configure({
+    view: MathTaskView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,
