@@ -240,6 +240,8 @@ function make(type: GeoType, refs: string[], ctx: ToolContext, add: GeoObject[],
     type,
     refs,
     color: pointLike ? GEO_POINT_COLOR : ctx.color,
+    // Vielecke: Name im Bild stört meist, Ecken und Seiten tragen die Namen
+    ...(type === "polygon" || type === "regularPolygon" ? { showLabel: false } : {}),
     ...extra,
   };
   if (!o.label) {

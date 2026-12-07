@@ -223,6 +223,9 @@ export default function GeometryCanvas(props: Props) {
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== undefined && e.button > 0) return;
+    // Kein natives Ziehen des ganzen Blocks (Block ist im Editor verschiebbar)
+    e.preventDefault();
+    (e.currentTarget as SVGSVGElement).focus?.({ preventScroll: true });
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     const p = local(e);
     const d = drag.current ?? { pointers: new Map(), start: view, startPts: [], moved: false, mode: "none" as const, downInfo: null };

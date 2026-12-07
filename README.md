@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.24.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.12.0</p>
+    <p><b>LT4-Docs v1.25.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.13.0</p>
 </div>
 <br />
 
@@ -68,6 +68,7 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 | Umfragen | Abstimmungen und Terminumfragen, auf Wunsch anonym | [umfragen.md](docs/lt4/umfragen.md) |
 | Timer | Gemeinsamer Countdown für Arbeitsphasen | [timer.md](docs/lt4/timer.md) |
 | Funktionen zeichnen | Funktionsplotter mit Schiebereglern, besonderen Punkten, Wertetabelle und Aufgabe „Funktionsterm bestimmen“ | [funktionen.md](docs/lt4/funktionen.md) |
+| Geometrie | Konstruieren wie mit Zirkel und Lineal: Punkte, Strecken, Kreise, Vielecke, Winkel, Senkrechte, Spiegelungen; Punkte ziehen, Schritt-für-Schritt-Wiedergabe | [geometrie.md](docs/lt4/geometrie.md) |
 | Whiteboard | Gemeinsames Live-Zeichnen | [whiteboard.md](docs/lt4/whiteboard.md) |
 
 Die **Notenübersicht** sammelt die Punkte aller Aufgabenblöcke eines Bereichs pro Person oder Gruppe,

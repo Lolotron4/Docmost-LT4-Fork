@@ -26,13 +26,10 @@ import {
   IconAngle,
   IconArrowBackUp,
   IconArrowForwardUp,
-  IconArrowNarrowRight,
-  IconArrowsMove,
   IconCheck,
   IconChevronDown,
   IconCircle,
   IconCircleDashed,
-  IconCircleDot,
   IconDeviceFloppy,
   IconDots,
   IconEraser,
@@ -41,7 +38,6 @@ import {
   IconFlipVertical,
   IconFocusCentered,
   IconHexagon,
-  IconLine,
   IconLineDashed,
   IconList,
   IconMaximize,
@@ -53,12 +49,9 @@ import {
   IconPoint,
   IconPointer,
   IconPolygon,
-  IconRefresh,
   IconRotate,
   IconRuler,
-  IconRuler2,
   IconSettings,
-  IconSlash,
   IconTag,
   IconTrash,
   IconTriangle,
@@ -85,32 +78,46 @@ import GeometryCanvas, { type GeoPointerInfo, geoGridSteps, zoomGeoView } from "
 import GeometryEditModal from "./geometry-edit-modal";
 import { TOOL_DEFS, TOOL_GROUPS, type ToolContext, type ToolId, toolAccepts, toolPreview, toolTap } from "./geometry-tools";
 import classes from "./geometry.module.css";
+import {
+  IconGeoAngleBisector,
+  IconGeoBisector,
+  IconGeoIntersect,
+  IconGeoLine,
+  IconGeoMidpoint,
+  IconGeoParallel,
+  IconGeoPerpendicular,
+  IconGeoRay,
+  IconGeoReflectPoint,
+  IconGeoSegment,
+  IconGeoSegmentFixed,
+  IconGeoTranslate,
+} from "./geometry-icons";
 
 const clsx = (...c: unknown[]) => c.filter(Boolean).join(" ");
 
-const TOOL_ICONS: Record<ToolId, Icon> = {
+const TOOL_ICONS: Record<ToolId, Icon | ((p: { size?: number }) => React.ReactElement)> = {
   move: IconPointer,
   point: IconPoint,
-  intersect: IconCircleDot,
-  midpoint: IconArrowsMove,
-  segment: IconLine,
-  segmentFixed: IconRuler2,
-  line: IconSlash,
-  ray: IconArrowNarrowRight,
+  intersect: IconGeoIntersect,
+  midpoint: IconGeoMidpoint,
+  segment: IconGeoSegment,
+  segmentFixed: IconGeoSegmentFixed,
+  line: IconGeoLine,
+  ray: IconGeoRay,
   polygon: IconPolygon,
   regularPolygon: IconHexagon,
   circle: IconCircle,
   circleR: IconCircleDashed,
   angle: IconAngle,
   measure: IconRuler,
-  perpendicular: IconLineDashed,
-  parallel: IconLineDashed,
-  bisector: IconLineDashed,
-  angleBisector: IconAngle,
+  perpendicular: IconGeoPerpendicular,
+  parallel: IconGeoParallel,
+  bisector: IconGeoBisector,
+  angleBisector: IconGeoAngleBisector,
   reflectLine: IconFlipVertical,
-  reflectPoint: IconRefresh,
+  reflectPoint: IconGeoReflectPoint,
   rotate: IconRotate,
-  translate: IconArrowNarrowRight,
+  translate: IconGeoTranslate,
   delete: IconEraser,
 };
 
@@ -259,10 +266,11 @@ export default function GeometryBlock(props: Props) {
   const height = full ? Math.max(320, (typeof window !== "undefined" ? window.innerHeight : 800) - 220) : settings.height;
   let view = localView ?? savedView;
   if (width > 0) {
-    // gleiche Einheit auf beiden Achsen
+    // gleiche Einheit auf beiden Achsen; der gespeicherte Ausschnitt passt ganz hinein
+    const k = Math.max((view.xMax - view.xMin) / width, (view.yMax - view.yMin) / height);
+    const cx = (view.xMin + view.xMax) / 2;
     const cy = (view.yMin + view.yMax) / 2;
-    const span = ((view.xMax - view.xMin) * height) / width;
-    view = { ...view, yMin: cy - span / 2, yMax: cy + span / 2 };
+    view = { xMin: cx - (k * width) / 2, xMax: cx + (k * width) / 2, yMin: cy - (k * height) / 2, yMax: cy + (k * height) / 2 };
   }
   const canPan = canControl || editing || settings.explore || constructing;
   const changeView = (v: GeoView) => {
@@ -543,8 +551,7 @@ export default function GeometryBlock(props: Props) {
                 variant="subtle"
                 color="blue"
                 onClick={() => {
-                  const v = localView!;
-                  updateAttributes({ view: { xMin: round(v.xMin), xMax: round(v.xMax), yMin: round(view.yMin), yMax: round(view.yMax) } });
+                  updateAttributes({ view: { xMin: round(view.xMin), xMax: round(view.xMax), yMin: round(view.yMin), yMax: round(view.yMax) } });
                   setLocalView(null);
                 }}
                 aria-label={t("Save this view for everyone")}
@@ -850,7 +857,7 @@ export default function GeometryBlock(props: Props) {
             setLocalView(null);
             setEditOpen(false);
           }}
-          currentView={localView ? { ...localView, yMin: view.yMin, yMax: view.yMax } : null}
+          currentView={localView ? view : null}
         />
       )}
     </NodeViewWrapper>
