@@ -4411,5 +4411,11 @@
   "Fixed tasks with solutions. Everyone sees the same tasks.": "Feste Aufgaben mit Lösungen. Alle sehen dieselben Aufgaben.",
   "Hover over a result to see the task (with this person's numbers) and the solution.": "Fahre über ein Ergebnis, um die Aufgabe (mit den Zahlen dieser Person) und die Lösung zu sehen.",
   "Fixed calculation tasks": "Feste Rechenaufgaben",
-  "Same tasks for everyone, e.g. 24 · 15. Checked automatically.": "Für alle gleiche Aufgaben, z. B. 24 · 15. Automatisch geprüft."
+  "Same tasks for everyone, e.g. 24 · 15. Checked automatically.": "Für alle gleiche Aufgaben, z. B. 24 · 15. Automatisch geprüft.",
+  "Hide solutions": "Lösungen ausblenden",
+  "Show solutions": "Lösungen einblenden",
+  "Fixed tasks. Everyone sees the same tasks.": "Feste Aufgaben. Alle sehen dieselben Aufgaben.",
+  "Your numbers. Readers each get their own numbers.": "Deine Zahlen. Lesende bekommen jeweils eigene Zahlen.",
+  "Readers do not see the solutions.": "Lesende sehen die Lösungen nicht.",
+  "Show the solutions with the eye.": "Lösungen über das Auge einblenden."
 }
