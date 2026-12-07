@@ -33,6 +33,8 @@ import {
   IconCalendarTime,
   IconLayoutKanban,
   IconCalendar,
+  IconCalendarWeek,
+  IconCalendarUser,
   IconDatabase,
   IconH1,
   IconH2,
@@ -131,6 +133,16 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (e, r) => {
       e.chain().focus().deleteRange(r).run();
       window.dispatchEvent(new CustomEvent(INSERT_BASE_EVENT, { detail: "calendar" }));
+    } },
+  { title: "Stundenplan", description: "Wochenraster Tage × Stunden, jede Woche gleich", keywords: ["stundenplan", "timetable", "schule", "woche", "datenbank"], icon: IconCalendarWeek,
+    run: (e, r) => {
+      e.chain().focus().deleteRange(r).run();
+      window.dispatchEvent(new CustomEvent(INSERT_BASE_EVENT, { detail: "timetable" }));
+    } },
+  { title: "Dienstplan", description: "Schichten pro Tag, Wochen blättern", keywords: ["dienstplan", "schichtplan", "schicht", "roster", "team", "woche", "datenbank"], icon: IconCalendarUser,
+    run: (e, r) => {
+      e.chain().focus().deleteRange(r).run();
+      window.dispatchEvent(new CustomEvent(INSERT_BASE_EVENT, { detail: "roster" }));
     } },
   { title: "Lückentext", description: "Text mit Lücken zum Ausfüllen", keywords: ["cloze", "lücke", "lückentext", "übung", "quiz", "test"], icon: IconForms,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertCloze().run() },

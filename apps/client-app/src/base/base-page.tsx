@@ -1,8 +1,8 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
-// Datenbank-Seite im Client: Titel + Oberfläche der Web-Version (Tabelle, Kanban, Kalender).
+// Datenbank-Seite im Client: Titel + Oberfläche der Web-Version (Tabelle, Kanban, Kalender, Stundenplan, Dienstplan).
 import { useEffect } from "react";
 import { Menu } from "@mantine/core";
-import { IconCalendar, IconLayoutKanban, IconTable } from "@tabler/icons-react";
+import { IconCalendar, IconCalendarUser, IconCalendarWeek, IconLayoutKanban, IconTable } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { BaseView } from "../../../client/src/lt4/base/components/base-view";
 import type { BaseTemplate } from "../../../client/src/lt4/base/types/base.types";
@@ -32,9 +32,11 @@ export const BASE_TEMPLATES: { template: BaseTemplate; label: string; Icon: type
   { template: "table", label: "Tabelle", Icon: IconTable },
   { template: "kanban", label: "Kanban-Board", Icon: IconLayoutKanban },
   { template: "calendar", label: "Kalender", Icon: IconCalendar },
+  { template: "timetable", label: "Stundenplan", Icon: IconCalendarWeek },
+  { template: "roster", label: "Dienstplan", Icon: IconCalendarUser },
 ];
 
-/** Menüeinträge „Neue Datenbank“ (Tabelle, Kanban, Kalender). */
+/** Menüeinträge „Neue Datenbank“ (Tabelle, Kanban, Kalender, Stundenplan, Dienstplan). */
 export function NewBaseItems({ onPick }: { onPick: (t: BaseTemplate) => void }) {
   return (
     <>

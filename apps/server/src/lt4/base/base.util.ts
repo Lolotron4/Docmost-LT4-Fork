@@ -13,7 +13,7 @@ export const PROPERTY_TYPES = [
 ] as const;
 export type PropertyType = (typeof PROPERTY_TYPES)[number];
 
-export const VIEW_TYPES = ['table', 'kanban', 'calendar'] as const;
+export const VIEW_TYPES = ['table', 'kanban', 'calendar', 'schedule'] as const;
 export type ViewType = (typeof VIEW_TYPES)[number];
 
 export const OPTION_COLORS = [
@@ -266,6 +266,8 @@ export function convertCells(
   return { values: out, typeOptions };
 }
 
+const SLOT_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 export function sanitizeViewConfig(input: unknown): Record<string, unknown> {
   const c = (input && typeof input === 'object' ? input : {}) as Record<string, any>;
   const str = (v: unknown, max = 60) => (typeof v === 'string' ? v.slice(0, max) : undefined);
@@ -301,11 +303,22 @@ export function sanitizeViewConfig(input: unknown): Record<string, unknown> {
     }
     out.propertyWidths = widths;
   }
-  for (const key of ['groupByPropertyId', 'datePropertyId']) {
+  for (const key of ['groupByPropertyId', 'datePropertyId', 'dayPropertyId', 'slotPropertyId', 'colorPropertyId']) {
     if (typeof c[key] === 'string') out[key] = str(c[key]);
   }
   if (Array.isArray(c.hiddenGroups)) {
     out.hiddenGroups = c.hiddenGroups.map((v: unknown) => str(v)).filter(Boolean).slice(0, 200);
+  }
+  // Wochenplan (Stundenplan / Dienstplan)
+  if (c.scheduleMode === 'weekly' || c.scheduleMode === 'dated') out.scheduleMode = c.scheduleMode;
+  if (typeof c.showWeekend === 'boolean') out.showWeekend = c.showWeekend;
+  if (c.slotTimes && typeof c.slotTimes === 'object' && !Array.isArray(c.slotTimes)) {
+    const times: Record<string, { start: string; end?: string }> = {};
+    for (const [k, v] of Object.entries(c.slotTimes as Record<string, any>).slice(0, 200)) {
+      if (!v || !SLOT_TIME.test(v.start)) continue;
+      times[k.slice(0, 40)] = SLOT_TIME.test(v.end) ? { start: v.start, end: v.end } : { start: v.start };
+    }
+    out.slotTimes = times;
   }
   return out;
 }

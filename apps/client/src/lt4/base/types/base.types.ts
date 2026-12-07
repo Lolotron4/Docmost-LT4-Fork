@@ -1,5 +1,5 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
-export type BaseTemplate = "table" | "kanban" | "calendar" | "form";
+export type BaseTemplate = "table" | "kanban" | "calendar" | "form" | "timetable" | "roster";
 
 export type PropertyType =
   | "text"
@@ -22,7 +22,7 @@ export const PROPERTY_TYPES: PropertyType[] = [
   "formula",
 ];
 
-export type ViewType = "table" | "kanban" | "calendar";
+export type ViewType = "table" | "kanban" | "calendar" | "schedule";
 
 export const OPTION_COLORS = [
   "gray",
@@ -85,6 +85,23 @@ export interface IViewConfig {
   groupByPropertyId?: string;
   datePropertyId?: string;
   hiddenGroups?: string[];
+  /** Wochenplan: "weekly" = jede Woche gleich (Tag-Spalte), "dated" = mit Datum, Wochen blättern */
+  scheduleMode?: "weekly" | "dated";
+  /** Wochenplan: Auswahl-Spalte mit den Tagen (Modus weekly) */
+  dayPropertyId?: string;
+  /** Wochenplan: Auswahl-Spalte mit Stunden/Schichten (Zeilen des Rasters) */
+  slotPropertyId?: string;
+  /** Wochenplan: Uhrzeiten pro Stunde/Schicht (Option-ID -> Zeit) */
+  slotTimes?: Record<string, ISlotTime>;
+  /** Wochenplan: Auswahl-Spalte, deren Farben die Karten färben */
+  colorPropertyId?: string;
+  /** Wochenplan (dated): Samstag und Sonntag zeigen */
+  showWeekend?: boolean;
+}
+
+export interface ISlotTime {
+  start: string;
+  end?: string;
 }
 
 export interface IBaseView {
