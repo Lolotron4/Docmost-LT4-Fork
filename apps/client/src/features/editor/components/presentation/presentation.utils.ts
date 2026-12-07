@@ -90,8 +90,13 @@ const overlaySelector = '[role="dialog"], [role="menu"]';
 
 const isDivider = (block: MeasuredBlock) => block.type === "horizontalRule";
 
-const isSectionHeading = (block: MeasuredBlock) =>
-  block.type === "heading" && block.headingLevel === 1;
+// LT4: wählbar, an welchen Überschriften eine neue Folie beginnt
+export type SlideSplitMode = "h1" | "h2" | "hr";
+
+const isSectionHeading = (block: MeasuredBlock, split: SlideSplitMode = "h1") =>
+  split !== "hr" &&
+  block.type === "heading" &&
+  (block.headingLevel ?? 99) <= (split === "h2" ? 2 : 1);
 
 const endsSection = (block: MeasuredBlock) =>
   block.type === "table" || block.type === "base";
@@ -160,6 +165,7 @@ export function getContentBoxHeight(element: HTMLElement): number {
 export function paginateBlocks(
   blocks: MeasuredBlock[],
   availableHeight: number,
+  split: SlideSplitMode = "h1",
 ): SlideLayout[] {
   const slides: SlideLayout[] = [];
   let current: MeasuredBlock[] = [];
@@ -194,7 +200,7 @@ export function paginateBlocks(
         block.marginBottom
       : 0;
 
-    if (previous && !isSectionHeading(block) && extendedHeight <= availableHeight) {
+    if (previous && !isSectionHeading(block, split) && extendedHeight <= availableHeight) {
       current.push(block);
       currentHeight = extendedHeight;
     } else {
