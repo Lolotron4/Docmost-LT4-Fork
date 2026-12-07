@@ -8,6 +8,7 @@ import { ReactRenderer } from "@tiptap/react";
 import { Group, Paper, ScrollArea, Text, ThemeIcon, UnstyledButton } from "@mantine/core";
 import {
   IconBlockquote,
+  IconBrandMinecraft,
   IconCalendarEvent,
   IconColumns2,
   IconColumns3,
@@ -218,6 +219,8 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertTimer({ mode: "duration" }).run() },
   { title: "Countdown bis Termin", description: "Zählt bis zu einem Datum herunter", keywords: ["countdown", "termin", "datum", "frist", "abgabe", "deadline", "timer"], icon: IconCalendarTime,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertTimer({ mode: "until" }).run() },
+  { title: "Minecraft-Server-Status", description: "Zeigt live, ob ein Minecraft-Server läuft und wer spielt", keywords: ["minecraft", "server", "status", "spieler", "online", "mc", "bedrock", "java", "motd"], icon: IconBrandMinecraft,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMinecraftStatus().run() },
   { title: "Status", description: "Farbiges Status-Label", keywords: ["status", "label", "badge"], icon: IconStatusChange,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).setStatus().run() },
   { title: "Datum", description: "Datum einfügen", keywords: ["date", "datum", "heute", "kalender"], icon: IconCalendarEvent,

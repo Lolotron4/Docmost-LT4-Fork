@@ -44,6 +44,7 @@ Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 - **Seitenprüfung** (Seiten verifizieren), **Lesebestätigung**, **Audit-Log**, **Sicherheitseinstellungen**
 - **Anhangsuche** (Inhalte von Anhängen durchsuchen)
 - **Integrationen**: Vorschaukarten für GitHub und GitLab, auch ohne OAuth-App für öffentliche Repos ([Anleitung](docs/lt4/integrationen.md))
+- **Link-Vorschauen**: eingefügte Links als Karte (Titel, Beschreibung, Bild) oder Erwähnung im Text ([Anleitung](docs/lt4/link-vorschau.md))
 
 ### Eigene LT4-Funktionen
 - **Konten ohne E-Mail**: Beitrittslinks mit Registrierungscode, Anmeldung mit Benutzername, automatische Gruppenzuordnung
@@ -56,6 +57,7 @@ Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 - **Themes** und freier Farbwähler im Editor
 - **Offline-Lesen und App-Installation (PWA)** ([Anleitung](docs/lt4/offline-pwa.md))
 - **Präsentationsmodus live**: Seite als Folien zeigen, Umfragen und Timer laufen mit, Lehrkraft präsentiert und alle folgen auf ihren Geräten, inkl. Laserpointer ([Anleitung](docs/lt4/praesentation.md))
+- **Minecraft-Server-Status** als Block: zeigt live, ob ein Java- oder Bedrock-Server läuft, wer spielt, MOTD und Version, auch auf öffentlichen Links ([Anleitung](docs/lt4/minecraft-status.md))
 
 ### Lern- und Übungsblöcke für den Unterricht
 Alle Blöcke lassen sich über das `/`-Menü einfügen. Antworten können pro Person, pro Gruppe, gemeinsam

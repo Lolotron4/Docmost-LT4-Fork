@@ -10,6 +10,7 @@ import {
 } from 'docx';
 import { Node } from 'prosemirror-model';
 import { sanitizeIntegrationUrl } from '../integration-link/integration-link';
+import { sanitizeLinkPreviewUrl } from '../link-preview/link-preview';
 import { getFileNameFromUrl } from '../media-utils';
 import { sanitizeMicrosoftFileItems } from '../microsoft/microsoft-file';
 import { sanitizeMicrosoftFolderUrl } from '../microsoft/microsoft-folder';
@@ -37,6 +38,7 @@ import { formatFreetextPoints, freetextMaxPoints } from '../freetext/freetext-ut
 import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 import { timerToPlainText } from '../timer/timer-utils';
+import { mcStatusToPlainText } from '../minecraft-status/minecraft-status-utils';
 import { plotToPlainText } from '../plot/plot-utils';
 import { geometryToPlainText } from '../geometry/geometry-utils';
 import { CODE_RUN_LANGUAGE_LABEL, normalizeCodeRunLanguage } from '../code-run/code-run-utils';
@@ -118,6 +120,29 @@ const renderIntegrationCard: NodeSerializerAsync[string] = async (
   index,
 ) => {
   await renderIntegrationMention(state, node, parent, index);
+  state.closeBlock(node);
+};
+
+const renderLinkMention: NodeSerializerAsync[string] = (state, node) => {
+  const url = sanitizeLinkPreviewUrl(node.attrs?.url);
+  if (!url) return;
+  const title =
+    typeof node.attrs?.title === 'string' ? node.attrs.title.trim() : '';
+  state.current.push(
+    new ExternalHyperlink({
+      link: url,
+      children: [new TextRun({ text: title || url, style: 'Hyperlink' })],
+    }),
+  );
+};
+
+const renderLinkCard: NodeSerializerAsync[string] = async (
+  state,
+  node,
+  parent,
+  index,
+) => {
+  await renderLinkMention(state, node, parent, index);
   state.closeBlock(node);
 };
 
@@ -244,6 +269,8 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   youtube: renderEmbedLine,
   integrationCard: renderIntegrationCard,
   integrationMention: renderIntegrationMention,
+  linkCard: renderLinkCard,
+  linkMention: renderLinkMention,
   microsoftFolder: renderMicrosoftFolder,
   microsoftFile: renderMicrosoftFile,
   async callout(state, node) {
@@ -431,6 +458,11 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   timer(state, node) {
     const a = node.attrs as any;
     state.text(timerToPlainText(a.title, a), { bold: true });
+    state.closeBlock(node);
+  },
+  // LT4: Minecraft-Server-Status als Zeile mit Adresse (Live-Status gibt es nur online)
+  minecraftStatus(state, node) {
+    state.text(mcStatusToPlainText(node.attrs as any), { bold: true });
     state.closeBlock(node);
   },
   pageBreak(state, node) {

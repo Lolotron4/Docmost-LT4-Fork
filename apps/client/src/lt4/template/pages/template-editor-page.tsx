@@ -32,6 +32,7 @@ import { TableHandlesLayer } from "@/features/editor/components/table/handle/tab
 import ImageMenu from "@/features/editor/components/image/image-menu.tsx";
 import CalloutMenu from "@/features/editor/components/callout/callout-menu.tsx";
 import ColumnsMenu from "@/features/editor/components/columns/columns-menu.tsx";
+import { LinkPasteMenu } from "@/features/editor/components/link-preview/link-paste-menu.tsx";
 import {
   handleFileDrop,
   handlePaste,
@@ -319,6 +320,7 @@ export default function TemplateEditorPage() {
             <ImageMenu editor={editor} />
             <CalloutMenu editor={editor} />
             <ColumnsMenu editor={editor} />
+            <LinkPasteMenu editor={editor} />
           </div>
         )}
       </div>

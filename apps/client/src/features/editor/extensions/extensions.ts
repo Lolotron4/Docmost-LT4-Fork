@@ -66,6 +66,8 @@ import {
   SharedStorage,
   IntegrationCard,
   IntegrationMention,
+  LinkCard,
+  LinkMention,
   MicrosoftFile,
   MicrosoftFolder,
   Columns,
@@ -79,6 +81,7 @@ import {
   Flashcards,
   Matching,
   Timer,
+  MinecraftStatus,
   Plot,
   Geometry,
   CodeRun,
@@ -122,6 +125,7 @@ import FreetextView from "@/lt4/freetext/freetext-view";
 import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
 import TimerView from "@/lt4/timer/timer-view";
+import MinecraftStatusView from "@/lt4/minecraft-status/minecraft-status-view";
 import PlotView from "@/lt4/plot/plot-view";
 import GeometryView from "@/lt4/geometry/geometry-view";
 import CodeRunView from "@/lt4/code-run/code-run-view";
@@ -141,7 +145,10 @@ import RecentlyUpdatedView from "@/features/editor/components/recently-updated/r
 import { PagesByLabelView } from "@/features/editor/components/pages-by-label/pages-by-label-view";
 import IntegrationCardView from "@/features/editor/components/integration-link/integration-card-view.tsx";
 import IntegrationMentionView from "@/features/editor/components/integration-link/integration-mention-view.tsx";
+import LinkCardView from "@/features/editor/components/link-preview/link-card-view.tsx";
+import LinkMentionView from "@/features/editor/components/link-preview/link-mention-view.tsx";
 import { IntegrationPasteMenuExtension } from "@/features/editor/extensions/integration-paste-menu";
+import { LinkPasteMenuExtension } from "@/features/editor/extensions/link-paste-menu";
 import { BasePasteMenuExtension } from "@/features/editor/extensions/base-paste-menu";
 import TabsView from "@/features/editor/components/tabs/tabs-view.tsx";
 import TransclusionView from "@/features/editor/components/transclusion/transclusion-view.tsx";
@@ -459,7 +466,14 @@ export const mainExtensions = [
   IntegrationMention.configure({
     view: IntegrationMentionView,
   }),
+  LinkCard.configure({
+    view: LinkCardView,
+  }),
+  LinkMention.configure({
+    view: LinkMentionView,
+  }),
   IntegrationPasteMenuExtension,
+  LinkPasteMenuExtension,
   BasePasteMenuExtension,
   MicrosoftFile.configure({
     view: MicrosoftFileView,
@@ -501,6 +515,10 @@ export const mainExtensions = [
   // LT4: Timer/Countdown für Arbeitsphasen
   Timer.configure({
     view: TimerView,
+  }),
+  // LT4: Minecraft-Server-Status (live, Abfrage über den LT4-Server)
+  MinecraftStatus.configure({
+    view: MinecraftStatusView,
   }),
   // LT4: Funktionen zeichnen (Mathe) inkl. Aufgabenmodus
   Plot.configure({
