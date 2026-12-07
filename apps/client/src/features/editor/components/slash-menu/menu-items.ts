@@ -5,6 +5,8 @@ import {
   IconCheckbox,
   IconUserCheck,
   IconCode,
+  IconBrandPython,
+  IconBrandJavascript,
   IconH1,
   IconH2,
   IconH3,
@@ -342,6 +344,23 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconHourglassHigh,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertTimer({ mode: "duration" }).run(),
+    },
+    {
+      // LT4: Ausführbarer Code-Block (Python per Pyodide im Browser)
+      title: "Run Python code",
+      description: "Python code that readers can run and change in the browser.",
+      searchTerms: ["python", "code", "ausführen", "programmieren", "informatik", "run", "pyodide", "script", "skript", "programm", "coding"],
+      icon: IconBrandPython,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "python" }).run(),
+    },
+    {
+      title: "Run JavaScript code",
+      description: "JavaScript code that readers can run and change in the browser.",
+      searchTerms: ["javascript", "js", "code", "ausführen", "programmieren", "informatik", "run", "script", "skript", "programm", "coding"],
+      icon: IconBrandJavascript,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "javascript" }).run(),
     },
     {
       // LT4: Funktionen zeichnen (wie ein Funktionsplotter)
