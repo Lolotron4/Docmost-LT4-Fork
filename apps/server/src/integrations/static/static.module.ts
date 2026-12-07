@@ -78,7 +78,11 @@ export class StaticModule implements OnModuleInit {
         wildcard: false,
         setHeaders: (reply: any, pathName: string) => {
           // Vite content-hashes everything under /assets, so they can be cached forever
-          if (/[\\/]assets[\\/]/.test(pathName)) {
+          // LT4: Python-Kern (Pyodide) liegt versioniert unter /lt4/pyodide/<version>/
+          if (
+            /[\\/]assets[\\/]/.test(pathName) ||
+            /[\\/]lt4[\\/]pyodide[\\/]/.test(pathName)
+          ) {
             reply.header(
               'Cache-Control',
               'public, max-age=31536000, immutable',

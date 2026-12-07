@@ -73,6 +73,7 @@ import {
   Timer,
   Plot,
   Geometry,
+  CodeRun,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -177,6 +178,7 @@ export const tiptapExtensions = [
   Timer,
   Plot,
   Geometry,
+  CodeRun,
 ] as any;
 
 export const templateExtensions: Extensions = [
