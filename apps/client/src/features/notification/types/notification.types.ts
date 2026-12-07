@@ -15,6 +15,7 @@ export type NotificationType =
   | "lt4.task_assigned"
   | "lt4.task_due"
   | "lt4.freetext_feedback"
+  | "lt4.peer_review"
   | "siem_destination.failing"
   | "siem_destination.disabled"
   | "siem_destination.recovered"

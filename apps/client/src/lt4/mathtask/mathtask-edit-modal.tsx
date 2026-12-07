@@ -305,7 +305,8 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                 <div className={classes.preview}>
                   <Textarea
                     label={t("Fixed tasks, one per line")}
-                    description={t("12 · 7 (solution is calculated) · 12 · 7 = 84 · word problem with solution after a bar: How many legs do 3 dogs have? | 12")}
+                    inputWrapperOrder={["label", "input", "description", "error"]}
+                  description={t("12 · 7 (solution is calculated) · 12 · 7 = 84 · word problem with solution after a bar: How many legs do 3 dogs have? | 12")}
                     placeholder={"125 + 378\n24 · 15 = 360\n3,5 kg + 1200 g in kg | 4,7 kg"}
                     autosize
                     minRows={4}
@@ -440,7 +441,8 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
               </Group>
               <Textarea
                 label={t("Conditions")}
-                description={t("One per line, e.g. a > b (no negative results) or a ≠ b. New numbers are drawn until all conditions are met.")}
+                inputWrapperOrder={["label", "input", "description", "error"]}
+                  description={t("One per line, e.g. a > b (no negative results) or a ≠ b. New numbers are drawn until all conditions are met.")}
                 placeholder={"a > b"}
                 autosize
                 minRows={2}
@@ -462,6 +464,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                 <TextInput label={t("Title")} placeholder={t("Calculation tasks")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
                 <NumberInput
                   label={t("Rounds")}
+                  inputWrapperOrder={["label", "input", "description", "error"]}
                   description={t("All tasks this many times, each with new numbers.")}
                   min={1}
                   max={MATHTASK_MAX_ROUNDS}
@@ -492,6 +495,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                       { value: "none", label: t("Do not save (e.g. repeated practice)") },
                       { value: "all", label: t("Do not save – solutions only") },
                     ]}
+                    inputWrapperOrder={["label", "input", "description", "error"]}
                     description={
                       !loadGroups && saveMode !== "none" && saveMode !== "all"
                         ? t("In the app, answers stay on this device. On the server this setting applies.")
@@ -510,7 +514,8 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                     <MultiSelect
                       label={t("Groups")}
                       placeholder={groupIds.length ? undefined : t("All groups")}
-                      description={t("Leave empty to allow all groups.")}
+                      inputWrapperOrder={["label", "input", "description", "error"]}
+                  description={t("Leave empty to allow all groups.")}
                       data={(groups.data ?? []).map((g) => ({ value: g.id, label: g.name }))}
                       value={groupIds}
                       onChange={setGroupIds}

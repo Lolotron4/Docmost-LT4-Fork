@@ -18,6 +18,13 @@ import {
   type FreetextSaveMode,
   type FreetextSolutionMode,
 } from './freetext-utils';
+import {
+  normalizePeerCount,
+  normalizePeerCriteria,
+  normalizePeerVisibility,
+  type PeerCriterion,
+  type PeerVisibility,
+} from './peer-review-utils';
 
 export interface FreetextAttributes {
   freetextId: string | null;
@@ -34,6 +41,14 @@ export interface FreetextAttributes {
   solutionMode: FreetextSolutionMode;
   saveMode: FreetextSaveMode;
   groupIds: string[];
+  /** Peer-Feedback: Lernende bewerten Antworten anderer (siehe peer-review-utils) */
+  peerEnabled: boolean;
+  /** Wie viele Antworten jede Person bzw. Gruppe bewertet */
+  peerCount: number;
+  peerCriteria: PeerCriterion[];
+  /** Namen gegenseitig verbergen (die Lehrkraft sieht immer alles) */
+  peerAnonymous: boolean;
+  peerVisibility: PeerVisibility;
 }
 
 export interface FreetextOptions {
@@ -121,6 +136,37 @@ export const Freetext = Node.create<FreetextOptions, FreetextStorage>({
         renderHTML: (attrs: Record<string, any>) => ({
           'data-save-mode': attrs.saveMode || 'person',
         }),
+      },
+      peerEnabled: {
+        default: false,
+        parseHTML: (el: HTMLElement) => el.getAttribute('data-peer') === 'true',
+        renderHTML: (attrs: Record<string, any>) => (attrs.peerEnabled ? { 'data-peer': 'true' } : {}),
+      },
+      peerCount: {
+        default: 2,
+        parseHTML: (el: HTMLElement) => normalizePeerCount(el.getAttribute('data-peer-count')),
+        renderHTML: (attrs: Record<string, any>) =>
+          attrs.peerEnabled ? { 'data-peer-count': String(normalizePeerCount(attrs.peerCount)) } : {},
+      },
+      peerCriteria: {
+        default: [],
+        parseHTML: (el: HTMLElement) => normalizePeerCriteria(el.getAttribute('data-peer-criteria')),
+        renderHTML: (attrs: Record<string, any>) => {
+          const list = normalizePeerCriteria(attrs.peerCriteria);
+          return list.length ? { 'data-peer-criteria': JSON.stringify(list) } : {};
+        },
+      },
+      peerAnonymous: {
+        default: true,
+        parseHTML: (el: HTMLElement) => el.getAttribute('data-peer-anonymous') !== 'false',
+        renderHTML: (attrs: Record<string, any>) =>
+          attrs.peerAnonymous === false ? { 'data-peer-anonymous': 'false' } : {},
+      },
+      peerVisibility: {
+        default: 'afterOwn',
+        parseHTML: (el: HTMLElement) => normalizePeerVisibility(el.getAttribute('data-peer-visibility')),
+        renderHTML: (attrs: Record<string, any>) =>
+          attrs.peerEnabled ? { 'data-peer-visibility': normalizePeerVisibility(attrs.peerVisibility) } : {},
       },
       groupIds: {
         default: [],

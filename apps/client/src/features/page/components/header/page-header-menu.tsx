@@ -60,6 +60,12 @@ import { PageStatsMenuItem, PageStatsModal } from "@/lt4/page-stats/page-stats-m
 import useUserRole from "@/hooks/use-user-role.tsx";
 import { OfflineMenuItem } from "@/lt4/offline/offline-snapshot";
 import {
+  canWriteInEditor,
+  getLiveCollab,
+  type LiveCollab,
+} from "@/lt4/presentation/live-presentation";
+import { LivePresentationBanner } from "@/lt4/presentation/live-presentation-banner";
+import {
   useFavoriteIds,
   useAddFavoriteMutation,
   useRemoveFavoriteMutation,
@@ -240,12 +246,17 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
   const yjsSynced = useAtomValue(yjsSyncedAtom);
   const [presentationContent, setPresentationContent] = useState<Content>(null);
 
-  const handleOpenPresentation = () => {
+  const [presentationLive, setPresentationLive] = useState<LiveCollab | null>(null);
+  const [presentationFollow, setPresentationFollow] = useState(false);
+  const handleOpenPresentation = (follow?: unknown) => {
     const liveContent =
       yjsSynced && pageEditor && !pageEditor.isDestroyed
         ? pageEditor.getJSON()
         : null;
     setPresentationContent(liveContent ?? page?.content ?? null);
+    // LT4: live am Seitendokument, damit Timer/Umfragen mitlaufen
+    setPresentationLive(yjsSynced ? getLiveCollab(pageEditor) : null);
+    setPresentationFollow(follow === true);
     openPresentationModal();
   };
 
@@ -523,7 +534,18 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
         content={presentationContent}
         opened={presentationOpened}
         onClose={closePresentationModal}
+        live={presentationLive}
+        canPresent={canWriteInEditor(pageEditor)}
+        follow={presentationFollow}
       />
+
+      {!page?.isBase && !presentationOpened && (
+        <LivePresentationBanner
+          pageId={page.id}
+          editor={yjsSynced ? pageEditor : null}
+          onFollow={() => handleOpenPresentation(true)}
+        />
+      )}
     </>
   );
 }

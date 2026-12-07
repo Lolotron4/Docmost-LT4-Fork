@@ -42,6 +42,10 @@ Wer die Seite bearbeiten darf, sieht oben im Block das Symbol **Antworten bewert
 - **Benachrichtigen** (Standard an) schickt beim Bewerten bzw. Zurückgeben eine Benachrichtigung an die Person bzw. alle Gruppenmitglieder.
 - Oben: Anzahl je Status und Durchschnittspunkte, Musterlösung zum Aufklappen.
 
+## Peer-Feedback
+
+Im Bearbeiten-Dialog lässt sich einschalten, dass Lernende die abgegebenen Antworten anderer nach Kriterien bewerten, auf Wunsch anonym. Siehe [peer-feedback.md](peer-feedback.md).
+
 ## Hinweise
 
 - Musterlösung und Einstellungen stehen im Seiteninhalt (wie die Lösungen beim Lückentext). Wer technisch versiert ist, kann sie mit Leserecht auslesen. Für Prüfungen mit hohem Einsatz ist der Block nicht gedacht.

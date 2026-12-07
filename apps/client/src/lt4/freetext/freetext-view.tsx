@@ -24,6 +24,7 @@ import {
   IconArrowBackUp,
   IconBulb,
   IconChecklist,
+  IconMessageStar,
   IconPencil,
   IconSend,
   IconWriting,
@@ -59,6 +60,8 @@ import {
 } from "./freetext-service";
 import FreetextEditModal from "./freetext-edit-modal";
 import FreetextGradeModal from "./freetext-grade-modal";
+import PeerReviewSection from "./peer-review-section";
+import PeerOverviewModal from "./peer-overview-modal";
 import classes from "./freetext.module.css";
 
 type SaveState = "idle" | "saving" | "saved" | "local" | "error";
@@ -113,6 +116,7 @@ export default function FreetextView(props: NodeViewProps) {
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [editOpen, setEditOpen] = useState(false);
   const [gradeOpen, setGradeOpen] = useState(false);
+  const [peerOpen, setPeerOpen] = useState(false);
   const [solutionOpen, setSolutionOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const lastEdit = useRef(0);
@@ -321,6 +325,13 @@ export default function FreetextView(props: NodeViewProps) {
               </Indicator>
             </Tooltip>
           )}
+          {canGrade && attrs.peerEnabled && (
+            <Tooltip label={t("Peer feedback")} withArrow>
+              <ActionIcon variant="subtle" color="gray" onClick={() => setPeerOpen(true)} aria-label={t("Peer feedback")}>
+                <IconMessageStar size={18} />
+              </ActionIcon>
+            </Tooltip>
+          )}
           {canEdit && (
             <Tooltip label={t("Edit free text task")} withArrow>
               <ActionIcon variant="subtle" color="gray" onClick={() => setEditOpen(true)} aria-label={t("Edit free text task")}>
@@ -400,6 +411,15 @@ export default function FreetextView(props: NodeViewProps) {
             </Text>
           )}
         </Box>
+      )}
+
+      {attrs.peerEnabled && useServer && pageId && freetextId && !noGroup && (
+        <PeerReviewSection
+          pageId={pageId}
+          attrs={attrs}
+          scopeKey={scopeKey}
+          handedIn={!!serverItem && status !== "draft"}
+        />
       )}
 
       {solutionVisible && (
@@ -514,9 +534,22 @@ export default function FreetextView(props: NodeViewProps) {
           pageId={pageId}
           freetextId={freetextId}
           title={attrs.title}
+          peerEnabled={!!attrs.peerEnabled}
           onClose={() => {
             setGradeOpen(false);
             queryClient.invalidateQueries({ queryKey: freetextMineKey(pageId) });
+          }}
+        />
+      )}
+      {peerOpen && pageId && (
+        <PeerOverviewModal
+          opened={peerOpen}
+          pageId={pageId}
+          freetextId={freetextId}
+          title={attrs.title}
+          onClose={() => {
+            setPeerOpen(false);
+            queryClient.invalidateQueries({ queryKey: ["lt4-peer-mine", pageId] });
           }}
         />
       )}

@@ -37,7 +37,14 @@ import { notifications } from "@mantine/notifications";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
-import { formatFreetextPoints, normalizeFreetextPoints } from "@docmost/editor-ext";
+import {
+  formatFreetextPoints,
+  normalizeFreetextPoints,
+  peerAverages,
+  peerOverall,
+  PEER_RATING_MAX,
+} from "@docmost/editor-ext";
+import { getPeerOverview, peerOverviewKey } from "./peer-review-service";
 import { CustomAvatar } from "@/components/ui/custom-avatar";
 import { timeAgo } from "@/lib/time";
 import clozeClasses from "../cloze/cloze.module.css";
@@ -56,10 +63,12 @@ type Props = {
   pageId: string;
   freetextId: string;
   title?: string;
+  /** Peer-Feedback eingeschaltet: Bewertungen der Mitschüler beim Bewerten zeigen */
+  peerEnabled?: boolean;
   onClose: () => void;
 };
 
-export default function FreetextGradeModal({ opened, pageId, freetextId, title, onClose }: Props) {
+export default function FreetextGradeModal({ opened, pageId, freetextId, title, peerEnabled, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage || "de-DE";
   const query = useQuery({
@@ -85,6 +94,12 @@ export default function FreetextGradeModal({ opened, pageId, freetextId, title, 
   const [notify, setNotify] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [solutionOpen, setSolutionOpen] = useState(false);
+  const [peerOpen, setPeerOpen] = useState(false);
+  const peer = useQuery({
+    queryKey: peerOverviewKey(pageId, freetextId),
+    queryFn: () => getPeerOverview(pageId, freetextId),
+    enabled: opened && !!peerEnabled,
+  });
 
   // erste offene Abgabe vorauswählen
   useEffect(() => {
@@ -337,6 +352,46 @@ export default function FreetextGradeModal({ opened, pageId, freetextId, title, 
                   <div className={clsx(classes.submittedText, classes.gradeDetailAnswer)}>
                     {selected.answer || "—"}
                   </div>
+                  {peerEnabled && peer.data && (() => {
+                    const list = peer.data.reviews.filter(
+                      (r) => r.targetKey === selected.scopeKey && r.status === "submitted" && !r.hidden,
+                    );
+                    if (!list.length) return null;
+                    const avg = peerAverages(list, peer.data.criteria);
+                    const overall = peerOverall(avg);
+                    return (
+                      <Box className={classes.peerCriteria}>
+                        <Group gap="xs" style={{ cursor: "pointer" }} onClick={() => setPeerOpen((v) => !v)}>
+                          <Text size="sm" fw={500}>
+                            {t("Peer feedback")}
+                          </Text>
+                          {overall !== null && (
+                            <Badge size="sm" variant="light" color="yellow" tt="none">
+                              ★ {formatFreetextPoints(overall, locale)} / {PEER_RATING_MAX}
+                            </Badge>
+                          )}
+                          <Text size="xs" c="dimmed">
+                            {t("Average of {{count}} reviews", { count: list.length })}
+                          </Text>
+                        </Group>
+                        <Collapse expanded={peerOpen}>
+                          <Stack gap={4} mt={6}>
+                            {peer.data.criteria.map((c) => (
+                              <Text key={c.id} size="xs">
+                                {c.label}: <b>{avg[c.id] === null ? "–" : formatFreetextPoints(avg[c.id], locale)}</b>
+                              </Text>
+                            ))}
+                            {list.map((r) => (
+                              <Text key={r.id} size="xs" className={clozeClasses.preWrap}>
+                                <b>{r.reviewerLabel || t("Deleted")}:</b> {r.praise && `👍 ${r.praise} `}
+                                {r.tip && `💡 ${r.tip}`}
+                              </Text>
+                            ))}
+                          </Stack>
+                        </Collapse>
+                      </Box>
+                    );
+                  })()}
                   {selected.status === "draft" && (
                     <Text size="xs" c="orange">
                       {t("Not handed in yet. You can still give feedback or grade it.")}
