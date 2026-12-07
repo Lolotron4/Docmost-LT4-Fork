@@ -14,6 +14,9 @@ import {
   IconColumns,
   IconLayoutNavbar,
   IconMathFunction,
+  IconTriangle,
+  IconCircle,
+  IconFlipVertical,
   IconBrandPython,
   IconBrandJavascript,
   IconMathXDivideY,
@@ -54,7 +57,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import { markMathAutoOpen } from "./math-view";
-import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK } from "@docmost/editor-ext";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, geometryPreset } from "@docmost/editor-ext";
 
 /** Ereignis, mit dem das "/"-Menü den Bild-Dialog des Editors öffnet. */
 export const INSERT_IMAGE_EVENT = "lt4-insert-image";
@@ -176,6 +179,14 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot({ title: "Parabel in Scheitelpunktform", functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = a(x - d)^2 + c", color: "#e03131" }], params: [{ name: "a", value: 1, min: -3, max: 3, step: 0.1 }, { name: "d", value: 1, min: -5, max: 5, step: 0.5 }, { name: "c", value: -2, min: -5, max: 5, step: 0.5 }] }).run() },
   { title: "Funktionsterm bestimmen", description: "Aufgabe: Term zum Graphen finden", keywords: ["aufgabe", "funktionsterm", "term", "ablesen", "graph", "funktion", "übung"], icon: IconTarget,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot({ title: "Funktionsterm bestimmen", functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = 0,5x - 1", color: "#1c7ed6", task: true }], settings: { ...DEFAULT_PLOT_SETTINGS, roots: false, extrema: false, intersections: false }, task: { ...DEFAULT_PLOT_TASK, prompt: "Lies den Graphen ab und gib den Funktionsterm ein." } }).run() },
+  { title: "Geometrie", description: "Punkte, Strecken, Kreise, Vielecke und Winkel konstruieren", keywords: ["geometrie", "geometry", "konstruktion", "konstruieren", "zirkel", "lineal", "strecke", "vieleck", "mathe", "geogebra"], icon: IconTriangle,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertGeometry().run() },
+  { title: "Dreieck mit Seiten und Winkeln", description: "Ecken ziehen – Längen und Winkel passen sich an", keywords: ["dreieck", "winkelsumme", "seiten", "winkel", "geometrie"], icon: IconTriangle,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertGeometry(geometryPreset("triangle")).run() },
+  { title: "Satz des Thales", description: "Punkt auf dem Halbkreis – immer 90°", keywords: ["thales", "thaleskreis", "halbkreis", "rechter winkel", "geometrie"], icon: IconCircle,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertGeometry(geometryPreset("thales")).run() },
+  { title: "Achsenspiegelung", description: "Dreieck und sein Spiegelbild an einer Geraden", keywords: ["spiegelung", "achsenspiegelung", "achsensymmetrie", "spiegeln", "geometrie"], icon: IconFlipVertical,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertGeometry(geometryPreset("reflection")).run() },
   { title: "Python ausführen", description: "Python-Code im Gerät ausführen", keywords: ["python", "code", "ausführen", "programmieren", "informatik", "run", "skript", "programm"], icon: IconBrandPython,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertCodeRun({ language: "python" }).run() },
   { title: "JavaScript ausführen", description: "JavaScript-Code ausführen", keywords: ["javascript", "js", "code", "ausführen", "programmieren", "informatik", "run", "skript"], icon: IconBrandJavascript,

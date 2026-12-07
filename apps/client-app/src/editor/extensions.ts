@@ -24,6 +24,7 @@ import {
   Matching,
   Timer,
   Plot,
+  Geometry,
   CodeRun,
   Column,
   Columns,
@@ -67,6 +68,7 @@ import FlashcardsView from "./flashcards-view";
 import MatchingView from "./matching-view";
 import TimerView from "./timer-view";
 import PlotView from "./plot-view";
+import GeometryView from "./geometry-view";
 import CodeRunView from "./code-run-view";
 
 // Zellen erlauben im Server weitere Knoten (Video, Mathe ...), die der Client
@@ -124,6 +126,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Matching.configure({ view: MatchingView }),
     Timer.configure({ view: TimerView }),
     Plot.configure({ view: PlotView }),
+    Geometry.configure({ view: GeometryView }),
     CodeRun.configure({ view: CodeRunView }),
     BaseEmbed.extend({
       addNodeView() {

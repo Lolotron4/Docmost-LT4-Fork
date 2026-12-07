@@ -72,6 +72,7 @@ import {
   Matching,
   Timer,
   Plot,
+  Geometry,
   CodeRun,
 } from '@docmost/editor-ext';
 import {
@@ -176,6 +177,7 @@ export const tiptapExtensions = [
   Matching,
   Timer,
   Plot,
+  Geometry,
   CodeRun,
 ] as any;
 

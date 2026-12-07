@@ -1,0 +1,196 @@
+/* LT4-Fork: Geometrie-Block */
+.wrapper {
+  margin: 1rem 0;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+}
+
+.wrapper:fullscreen {
+  overflow: auto;
+  border-radius: 0;
+  padding: 20px 28px;
+}
+
+.wrapper p {
+  margin: 0;
+}
+
+.selected {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+.header {
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.headerIcon {
+  color: var(--mantine-primary-color-filled);
+  flex-shrink: 0;
+}
+
+.zoomText {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.toolbar {
+  margin-bottom: 8px;
+}
+
+.groupButton {
+  position: relative;
+}
+
+.groupChevron {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  opacity: 0.7;
+}
+
+.toolSep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--mantine-color-default-border);
+}
+
+.hintRow {
+  min-height: 30px;
+}
+
+.canvasBox {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.canvas {
+  display: block;
+  outline: none;
+}
+
+.gridMinor line {
+  stroke: var(--mantine-color-default-border);
+  stroke-width: 0.5;
+  opacity: 0.6;
+}
+
+.gridMajor line {
+  stroke: var(--mantine-color-default-border);
+  stroke-width: 1;
+}
+
+.tickLabels text {
+  font-size: 11px;
+  fill: var(--mantine-color-dimmed);
+  paint-order: stroke;
+  stroke: var(--mantine-color-body);
+  stroke-width: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  font-family: "Cambria Math", "STIX Two Math", Cambria, Georgia, serif;
+  paint-order: stroke;
+  stroke: var(--mantine-color-body);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin-top: 4px;
+}
+
+.steps {
+  margin-top: 8px;
+}
+
+.list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 320px;
+  overflow: auto;
+  border-top: 1px solid var(--mantine-color-default-border);
+  padding-top: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 1px 6px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.row:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.rowSelected {
+  background: var(--mantine-color-default-hover);
+  box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
+}
+
+.rowHidden {
+  opacity: 0.55;
+}
+
+.rowName {
+  width: 58px;
+  font-family: "Cambria Math", "STIX Two Math", Cambria, Georgia, serif;
+}
+
+.rowDef {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.labelInput input {
+  font-family: "Cambria Math", "STIX Two Math", Cambria, Georgia, serif;
+  font-weight: 600;
+}
+
+.measure {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch:disabled {
+  cursor: default;
+}
+
+.swatchOff {
+  background: transparent !important;
+}
