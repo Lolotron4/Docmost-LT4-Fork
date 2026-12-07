@@ -16,6 +16,7 @@ import {
   IconLayoutNavbar,
   IconMath,
   IconMathFunction,
+  IconCalculator,
   IconRotate2,
   IconSitemap,
   IconSuperscript,
@@ -245,6 +246,12 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
           onClick={() => editor.chain().focus().insertPlot().run()}
         >
           {t("Function graph")}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<IconCalculator size={16} />}
+          onClick={() => editor.chain().focus().insertMathTask().run()}
+        >
+          {t("Calculation tasks")}
         </Menu.Item>
 
         <Menu.Divider />

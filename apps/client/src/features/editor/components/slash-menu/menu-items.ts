@@ -30,6 +30,11 @@ import {
   IconListNumbers,
   IconMath,
   IconMathFunction,
+  IconCalculator,
+  IconMathXDivideY2,
+  IconPercentage,
+  IconTriangle,
+  IconMathSymbols,
   IconMovie,
   IconMusic,
   IconPaperclip,
@@ -60,7 +65,7 @@ import {
   CommandProps,
   SlashMenuGroupedItemsType,
 } from "@/features/editor/components/slash-menu/types";
-import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK } from "@docmost/editor-ext";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, mathTaskPreset } from "@docmost/editor-ext";
 import type { Editor } from "@tiptap/core";
 import { uploadImageAction } from "@/features/editor/components/image/upload-image-action.tsx";
 import { uploadVideoAction } from "@/features/editor/components/video/upload-video-action.tsx";
@@ -411,6 +416,55 @@ const CommandGroups: SlashMenuGroupedItemsType = {
             task: { ...DEFAULT_PLOT_TASK, prompt: "Lies den Graphen ab und gib den Funktionsterm ein." },
           })
           .run(),
+    },
+    {
+      // LT4: Rechenaufgaben mit Zufallszahlen (jede Person eigene Zahlen)
+      title: "Calculation tasks",
+      description: "Tasks with random numbers: everyone gets their own numbers, checked automatically.",
+      searchTerms: ["rechenaufgaben", "rechnen", "zufallszahlen", "zufall", "mathe", "aufgabe", "übung", "kopfrechnen", "arithmetic", "random", "calculation", "test"],
+      icon: IconCalculator,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMathTask().run(),
+    },
+    {
+      title: "Mental arithmetic: plus and minus",
+      description: "Two-digit addition and subtraction with random numbers.",
+      searchTerms: ["kopfrechnen", "plus", "minus", "addition", "subtraktion", "rechenaufgaben", "zufallszahlen"],
+      icon: IconMathSymbols,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMathTask(mathTaskPreset("addsub") as any).run(),
+    },
+    {
+      title: "Multiplication tables",
+      description: "Ten multiplication tasks, new numbers on request.",
+      searchTerms: ["einmaleins", "1x1", "malnehmen", "multiplikation", "mal", "rechenaufgaben", "zufallszahlen"],
+      icon: IconCalculator,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMathTask(mathTaskPreset("times") as any).run(),
+    },
+    {
+      title: "Division without remainder",
+      description: "Division tasks that always work out.",
+      searchTerms: ["teilen", "division", "geteilt", "ohne rest", "rechenaufgaben", "zufallszahlen"],
+      icon: IconMathXDivideY2,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMathTask(mathTaskPreset("division") as any).run(),
+    },
+    {
+      title: "Percentages",
+      description: "Calculate percentages of random amounts.",
+      searchTerms: ["prozent", "prozentrechnung", "prozentwert", "percent", "rechenaufgaben", "zufallszahlen"],
+      icon: IconPercentage,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMathTask(mathTaskPreset("percent") as any).run(),
+    },
+    {
+      title: "Pythagorean theorem",
+      description: "Calculate the hypotenuse with random side lengths.",
+      searchTerms: ["pythagoras", "hypotenuse", "dreieck", "geometrie", "rechenaufgaben", "zufallszahlen"],
+      icon: IconTriangle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMathTask(mathTaskPreset("pythagoras") as any).run(),
     },
     {
       title: "Countdown to date",

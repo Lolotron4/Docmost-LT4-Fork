@@ -30,6 +30,10 @@ import {
   IconHourglassHigh,
   IconChartLine,
   IconTarget,
+  IconCalculator,
+  IconMathSymbols,
+  IconPercentage,
+  IconTriangle,
   IconCalendarTime,
   IconLayoutKanban,
   IconCalendar,
@@ -50,7 +54,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import { markMathAutoOpen } from "./math-view";
-import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK } from "@docmost/editor-ext";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, mathTaskPreset } from "@docmost/editor-ext";
 
 /** Ereignis, mit dem das "/"-Menü den Bild-Dialog des Editors öffnet. */
 export const INSERT_IMAGE_EVENT = "lt4-insert-image";
@@ -162,6 +166,18 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot({ title: "Parabel in Scheitelpunktform", functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = a(x - d)^2 + c", color: "#e03131" }], params: [{ name: "a", value: 1, min: -3, max: 3, step: 0.1 }, { name: "d", value: 1, min: -5, max: 5, step: 0.5 }, { name: "c", value: -2, min: -5, max: 5, step: 0.5 }] }).run() },
   { title: "Funktionsterm bestimmen", description: "Aufgabe: Term zum Graphen finden", keywords: ["aufgabe", "funktionsterm", "term", "ablesen", "graph", "funktion", "übung"], icon: IconTarget,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot({ title: "Funktionsterm bestimmen", functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = 0,5x - 1", color: "#1c7ed6", task: true }], settings: { ...DEFAULT_PLOT_SETTINGS, roots: false, extrema: false, intersections: false }, task: { ...DEFAULT_PLOT_TASK, prompt: "Lies den Graphen ab und gib den Funktionsterm ein." } }).run() },
+  { title: "Rechenaufgaben", description: "Aufgaben mit Zufallszahlen, automatisch geprüft", keywords: ["rechenaufgaben", "rechnen", "zufallszahlen", "zufall", "mathe", "aufgabe", "übung", "kopfrechnen"], icon: IconCalculator,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask().run() },
+  { title: "Kopfrechnen: Plus und Minus", description: "Zweistellige Aufgaben mit Zufallszahlen", keywords: ["kopfrechnen", "plus", "minus", "addition", "subtraktion", "rechenaufgaben"], icon: IconMathSymbols,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("addsub")).run() },
+  { title: "Einmaleins", description: "Zehn Malaufgaben, neue Zahlen auf Knopfdruck", keywords: ["einmaleins", "1x1", "mal", "multiplikation", "rechenaufgaben"], icon: IconCalculator,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("times")).run() },
+  { title: "Teilen ohne Rest", description: "Divisionsaufgaben, die immer aufgehen", keywords: ["teilen", "division", "geteilt", "rechenaufgaben"], icon: IconCalculator,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("division")).run() },
+  { title: "Prozentrechnung", description: "Prozentwerte mit Zufallszahlen", keywords: ["prozent", "prozentrechnung", "rechenaufgaben"], icon: IconPercentage,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("percent")).run() },
+  { title: "Satz des Pythagoras", description: "Hypotenuse mit Zufallsseiten berechnen", keywords: ["pythagoras", "hypotenuse", "dreieck", "rechenaufgaben"], icon: IconTriangle,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("pythagoras")).run() },
   { title: "Timer", description: "Countdown für Arbeitsphasen", keywords: ["timer", "countdown", "stoppuhr", "uhr", "zeit", "arbeitsphase"], icon: IconHourglassHigh,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertTimer({ mode: "duration" }).run() },
   { title: "Countdown bis Termin", description: "Zählt bis zu einem Datum herunter", keywords: ["countdown", "termin", "datum", "frist", "abgabe", "deadline", "timer"], icon: IconCalendarTime,

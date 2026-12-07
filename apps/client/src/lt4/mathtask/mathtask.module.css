@@ -1,0 +1,152 @@
+/* LT4-Fork: Rechenaufgaben mit Zufallszahlen */
+.wrapper {
+  margin: 1rem 0;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  user-select: text;
+}
+
+.selected {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+.header {
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.headerIcon {
+  color: var(--mantine-primary-color-filled);
+  flex-shrink: 0;
+}
+
+.prompt {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--mantine-color-default-border);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  border-radius: 0 var(--mantine-radius-sm) var(--mantine-radius-sm) 0;
+  white-space: pre-wrap;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 6px 22px;
+}
+
+.listWide {
+  grid-template-columns: 1fr;
+}
+
+.round {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 2px 6px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.itemOk {
+  background: light-dark(var(--mantine-color-green-0), rgba(47, 158, 68, 0.15));
+}
+
+.itemWrong {
+  background: light-dark(var(--mantine-color-red-0), rgba(224, 49, 49, 0.15));
+}
+
+.nr {
+  width: 22px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.text {
+  font-size: 1.02rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+
+.textWrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.number {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.placeholderError {
+  color: var(--mantine-color-red-filled);
+  font-family: monospace;
+}
+
+.input {
+  width: 110px;
+  flex-shrink: 0;
+}
+
+.input input {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.unit {
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+}
+
+.checkSlot {
+  width: 20px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.solution {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--mantine-color-green-filled);
+  font-variant-numeric: tabular-nums;
+}
+
+.varRow {
+  display: grid;
+  grid-template-columns: 70px 150px 1fr 34px;
+  gap: 8px;
+  align-items: start;
+}
+
+.questionCard {
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.preview {
+  padding: 10px 12px;
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

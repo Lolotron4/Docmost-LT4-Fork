@@ -80,6 +80,7 @@ import {
   Matching,
   Timer,
   Plot,
+  MathTask,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -120,6 +121,7 @@ import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
 import TimerView from "@/lt4/timer/timer-view";
 import PlotView from "@/lt4/plot/plot-view";
+import MathTaskView from "@/lt4/mathtask/mathtask-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -499,6 +501,10 @@ export const mainExtensions = [
   // LT4: Funktionen zeichnen (Mathe) inkl. Aufgabenmodus
   Plot.configure({
     view: PlotView,
+  }),
+  // LT4: Rechenaufgaben mit Zufallszahlen
+  MathTask.configure({
+    view: MathTaskView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,

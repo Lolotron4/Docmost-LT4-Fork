@@ -38,6 +38,7 @@ import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashca
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 import { timerToPlainText } from '../timer/timer-utils';
 import { plotToPlainText } from '../plot/plot-utils';
+import { mathTaskToPlainText } from '../mathtask/mathtask-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -400,6 +401,11 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   // LT4: Funktionen-Block als Zeile mit den Termen (gesuchte als "?")
   plot(state, node) {
     state.text(plotToPlainText(node.attrs as any), { bold: true });
+    state.closeBlock(node);
+  },
+  // LT4: Rechenaufgaben als Zeile mit Beispielzahlen und Lücken
+  mathtask(state, node) {
+    state.text(mathTaskToPlainText(node.attrs as any), { bold: true });
     state.closeBlock(node);
   },
   // LT4: Timer als einfache Zeile (Dauer bzw. Zieltermin)

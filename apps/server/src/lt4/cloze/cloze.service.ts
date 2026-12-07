@@ -28,6 +28,7 @@ import {
   quizVisibleOptions,
   scoreCloze,
   scoreMatching,
+  scoreMathTask,
   scorePlotTask,
   scoreQuiz,
 } from '@docmost/editor-ext';
@@ -38,7 +39,7 @@ export type ClozeScope = 'person' | 'group' | 'all';
 // Aufgaben ("matching") teilen sich Tabelle und Speicherlogik; nur die
 // Auswertung unterscheidet sich.
 type ClozeNodeAttrs = {
-  blockType: 'cloze' | 'quiz' | 'matching' | 'plot';
+  blockType: 'cloze' | 'quiz' | 'matching' | 'plot' | 'mathtask';
   clozeId?: string;
   quizId?: string;
   matchingId?: string;
@@ -108,6 +109,11 @@ export class ClozeService {
           saveMode: task.saveMode,
           groupIds: task.groupIds,
         };
+        return;
+      }
+      // Rechenaufgaben mit Zufallszahlen
+      if (node.type === 'mathtask' && node.attrs?.mathTaskId === clozeId) {
+        found = { ...node.attrs, blockType: 'mathtask' };
         return;
       }
       if (Array.isArray(node.content)) node.content.forEach(walk);
@@ -334,6 +340,9 @@ export class ClozeService {
               ? scoreMatching(task, answers)
               : block.blockType === 'plot'
                 ? scorePlotTask(block as any, answers)
+              : block.blockType === 'mathtask'
+                ? // Zufallszahlen hängen am Speicherschlüssel (Person/Gruppe/alle)
+                  scoreMathTask(block as any, answers, r.scopeKey)
               : scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive });
         const kind = kindOf(r.scopeKey);
         return {
