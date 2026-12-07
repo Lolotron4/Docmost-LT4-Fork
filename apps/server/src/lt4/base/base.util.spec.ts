@@ -81,4 +81,27 @@ describe('base.util', () => {
     });
     expect(sanitizeViewConfig({ scheduleMode: 'monthly' }).scheduleMode).toBeUndefined();
   });
+
+  it('keeps timeline settings and cleans dependencies', () => {
+    const out = sanitizeViewConfig({
+      datePropertyId: 'd',
+      endPropertyId: 'e',
+      shiftDependents: true,
+      timelineScale: 'month',
+      dependencies: [
+        { from: 'a', to: 'b' },
+        { from: 'a', to: 'b' },
+        { from: 'c', to: 'c' },
+        { from: 'x' },
+        'kaputt',
+      ],
+    });
+    expect(out).toMatchObject({
+      endPropertyId: 'e',
+      shiftDependents: true,
+      timelineScale: 'month',
+      dependencies: [{ from: 'a', to: 'b' }],
+    });
+    expect(sanitizeViewConfig({ timelineScale: 'decade' }).timelineScale).toBeUndefined();
+  });
 });

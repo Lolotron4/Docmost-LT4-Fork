@@ -12,6 +12,7 @@ import { BaseTable } from "./table/base-table";
 import { KanbanBoard } from "./kanban/kanban-board";
 import { CalendarMonth } from "./calendar/calendar-month";
 import { ScheduleWeek } from "./schedule/schedule-week";
+import { TimelineView } from "./timeline/timeline-view";
 import { RowModal } from "./row-modal";
 import classes from "./base.module.css";
 
@@ -137,6 +138,10 @@ export function BaseView({
   } else if (view.type === "schedule") {
     body = (
       <ScheduleWeek base={base} view={view} properties={visibleProps} rows={shownRows} allRows={computedRows} editable={canEdit} actions={actions} onOpenRow={setOpenRowId} />
+    );
+  } else if (view.type === "timeline") {
+    body = (
+      <TimelineView base={base} view={view} properties={visibleProps} rows={shownRows} editable={canEdit} actions={actions} onOpenRow={setOpenRowId} embedded={embedded} />
     );
   } else if (view.type === "calendar") {
     body = <CalendarMonth base={base} view={view} rows={shownRows} editable={canEdit} actions={actions} onOpenRow={setOpenRowId} />;

@@ -54,6 +54,7 @@ import {
   IconCalendarMonth,
   IconCalendarWeek,
   IconCalendarUser,
+  IconTimeline,
   IconClock,
   IconClockHour3,
   IconAppWindow,
@@ -793,6 +794,16 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       requiresBases: true,
       command: ({ editor, range }: CommandProps) => {
         insertBaseEmbedBlock(editor, { range, template: "roster" });
+      },
+    },
+    {
+      title: "Timeline",
+      description: "Project plan with periods, milestones and dependencies",
+      searchTerms: ["timeline", "zeitleiste", "gantt", "project", "projekt", "projektplan", "roadmap", "plan", "database"],
+      icon: IconTimeline,
+      requiresBases: true,
+      command: ({ editor, range }: CommandProps) => {
+        insertBaseEmbedBlock(editor, { range, template: "timeline" });
       },
     },
     {

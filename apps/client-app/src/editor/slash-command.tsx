@@ -44,6 +44,7 @@ import {
   IconCalendar,
   IconCalendarWeek,
   IconCalendarUser,
+  IconTimeline,
   IconDatabase,
   IconH1,
   IconH2,
@@ -152,6 +153,11 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (e, r) => {
       e.chain().focus().deleteRange(r).run();
       window.dispatchEvent(new CustomEvent(INSERT_BASE_EVENT, { detail: "roster" }));
+    } },
+  { title: "Zeitleiste", description: "Projektplan mit Zeiträumen, Meilensteinen und Abhängigkeiten", keywords: ["zeitleiste", "timeline", "gantt", "projektplan", "projekt", "roadmap", "datenbank"], icon: IconTimeline,
+    run: (e, r) => {
+      e.chain().focus().deleteRange(r).run();
+      window.dispatchEvent(new CustomEvent(INSERT_BASE_EVENT, { detail: "timeline" }));
     } },
   { title: "Lückentext", description: "Text mit Lücken zum Ausfüllen", keywords: ["cloze", "lücke", "lückentext", "übung", "quiz", "test"], icon: IconForms,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertCloze().run() },

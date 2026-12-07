@@ -57,7 +57,7 @@ export function normalizeBase(raw: any): LocalBase {
   }
   out.properties.sort((a, b) => (a.isPrimary !== b.isPrimary ? (a.isPrimary ? -1 : 1) : cmp(a, b)));
   out.views = (Array.isArray(raw.views) ? raw.views : [])
-    .filter((v: any) => v && typeof v.id === "string" && ["table", "kanban", "calendar", "schedule"].includes(v.type))
+    .filter((v: any) => v && typeof v.id === "string" && ["table", "kanban", "calendar", "schedule", "timeline"].includes(v.type))
     .map((v: any) => ({ id: v.id, name: String(v.name ?? "Tabelle"), type: v.type, position: String(v.position ?? "a0"), config: v.config ?? {} }))
     .sort(cmp);
   if (!out.views.length) out.views.push({ id: crypto.randomUUID(), name: "Tabelle", type: "table", position: "a0", config: {} });
@@ -188,6 +188,24 @@ export function templateBase(template: BaseTemplate = "table"): LocalBase {
       },
     });
     props.push({ id: shortId("p"), name: "Zuständig", type: "text", typeOptions: null, isPrimary: false });
+  } else if (template === "timeline") {
+    dateId = shortId("p");
+    statusId = shortId("p");
+    props.push({ id: dateId, name: "Zeitraum", type: "date", typeOptions: { includeTime: false }, isPrimary: false });
+    props.push({
+      id: statusId,
+      name: "Status",
+      type: "select",
+      isPrimary: false,
+      typeOptions: {
+        options: [
+          { id: shortId("o"), name: "Geplant", color: "gray" },
+          { id: shortId("o"), name: "In Arbeit", color: "blue" },
+          { id: shortId("o"), name: "Erledigt", color: "green" },
+        ],
+      },
+    });
+    props.push({ id: shortId("p"), name: "Zuständig", type: "text", typeOptions: null, isPrimary: false });
   } else if (template === "calendar") {
     dateId = shortId("p");
     props.push({ id: dateId, name: "Datum", type: "date", typeOptions: { includeTime: false }, isPrimary: false });
@@ -205,13 +223,14 @@ export function templateBase(template: BaseTemplate = "table"): LocalBase {
   if (schedule) views.push({ name: template === "timetable" ? "Stundenplan" : "Dienstplan", type: "schedule", config: schedule });
   else if (template === "kanban") views.push({ name: "Board", type: "kanban", config: { groupByPropertyId: statusId! } });
   else if (template === "calendar") views.push({ name: "Kalender", type: "calendar", config: { datePropertyId: dateId! } });
+  else if (template === "timeline") views.push({ name: "Zeitleiste", type: "timeline", config: { datePropertyId: dateId!, colorPropertyId: statusId! } });
   views.push({ name: "Tabelle", type: "table", config: {} });
   pos = null;
   for (const v of views) {
     pos = nextKey(pos, null);
     base.views.push({ id: crypto.randomUUID(), position: pos, ...v });
   }
-  if (template === "table" || template === "form") {
+  if (template === "table" || template === "form" || template === "timeline") {
     pos = null;
     for (let i = 0; i < 3; i++) {
       pos = nextKey(pos, null);

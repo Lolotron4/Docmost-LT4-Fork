@@ -3,7 +3,7 @@ import { createLt4DocsZip, planImport, readLt4DocsZip } from "../lib/lt4docs";
 import { emptyState, type NotebookState } from "../lib/types";
 import { normalizeBase, templateBase } from "./local-base";
 import { baseToDoc, baseToRows } from "./base-export";
-import { convertCells, sanitizeCell } from "./base-util";
+import { convertCells, sanitizeCell, sanitizeViewConfig } from "./base-util";
 
 const ts = "2026-11-28T09:00:00.000Z";
 
@@ -33,6 +33,37 @@ describe("Datenbanken im Client", () => {
     const ro = templateBase("roster");
     expect(ro.views[0]).toMatchObject({ type: "schedule", name: "Dienstplan", config: { scheduleMode: "dated" } });
     expect(normalizeBase(JSON.parse(JSON.stringify(ro))).views[0].type).toBe("schedule");
+  });
+
+  it("Zeitleisten-Vorlage: Zeitraum, Status als Farbe, drei leere Zeilen", () => {
+    const b = templateBase("timeline");
+    expect(b.properties.map((p) => p.name)).toEqual(["Name", "Zeitraum", "Status", "Zuständig"]);
+    const date = b.properties.find((p) => p.type === "date")!;
+    const status = b.properties.find((p) => p.name === "Status")!;
+    expect(b.views[0]).toMatchObject({ type: "timeline", name: "Zeitleiste", config: { datePropertyId: date.id, colorPropertyId: status.id } });
+    expect(b.rows).toHaveLength(3);
+    expect(normalizeBase(JSON.parse(JSON.stringify(b))).views[0].type).toBe("timeline");
+  });
+
+  it("speichert Einstellungen von Wochenplan und Zeitleiste", () => {
+    const c = sanitizeViewConfig({
+      scheduleMode: "dated",
+      slotPropertyId: "s",
+      slotTimes: { o1: { start: "08:00", end: "08:45" }, o2: { start: "99:00" } },
+      showWeekend: true,
+      endPropertyId: "e",
+      dependencies: [{ from: "a", to: "b" }, { from: "a", to: "a" }],
+      shiftDependents: true,
+    });
+    expect(c).toMatchObject({
+      scheduleMode: "dated",
+      slotPropertyId: "s",
+      slotTimes: { o1: { start: "08:00", end: "08:45" } },
+      showWeekend: true,
+      endPropertyId: "e",
+      dependencies: [{ from: "a", to: "b" }],
+      shiftDependents: true,
+    });
   });
 
   it("prüft Zellwerte wie der Server", () => {

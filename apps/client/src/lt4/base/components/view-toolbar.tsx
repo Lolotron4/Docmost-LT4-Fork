@@ -21,6 +21,7 @@ import {
   IconEye,
   IconFilter,
   IconLayoutKanban,
+  IconTimeline,
   IconPencil,
   IconPlus,
   IconSearch,
@@ -40,6 +41,7 @@ import {
 } from "../types/base.types";
 import { BaseActions } from "../queries/base-query";
 import { optionsOf } from "../base.utils";
+import { TimelineViewSettings } from "./timeline/timeline-view";
 import classes from "./base.module.css";
 
 const VIEW_ICONS: Record<ViewType, typeof IconTable> = {
@@ -47,6 +49,7 @@ const VIEW_ICONS: Record<ViewType, typeof IconTable> = {
   kanban: IconLayoutKanban,
   calendar: IconCalendarMonth,
   schedule: IconCalendarWeek,
+  timeline: IconTimeline,
 };
 
 const VIEW_LABELS: Record<ViewType, string> = {
@@ -54,6 +57,7 @@ const VIEW_LABELS: Record<ViewType, string> = {
   kanban: "Board",
   calendar: "Calendar",
   schedule: "Weekly schedule",
+  timeline: "Timeline",
 };
 
 interface Props {
@@ -75,7 +79,8 @@ export function ViewToolbar({ base, view, editable, actions, onSelectView, searc
   const addView = async (type: ViewType) => {
     const config: IViewConfig = {};
     if (type === "kanban") config.groupByPropertyId = base.properties.find((p) => p.type === "select")?.id;
-    if (type === "calendar") config.datePropertyId = base.properties.find((p) => p.type === "date")?.id;
+    if (type === "calendar" || type === "timeline") config.datePropertyId = base.properties.find((p) => p.type === "date")?.id;
+    if (type === "timeline") config.groupByPropertyId = base.properties.find((p) => p.type === "select")?.id;
     const created = await actions.addView(t(VIEW_LABELS[type]), type, config);
     if (created) onSelectView(created.id);
   };
@@ -223,6 +228,7 @@ function ViewMenu({
           </div>
         )}
         {view.type === "schedule" && <ScheduleViewSettings base={base} view={view} actions={actions} />}
+        {view.type === "timeline" && <TimelineViewSettings base={base} view={view} actions={actions} />}
         {base.views.length > 1 && (
           <Menu.Item
             color="red"

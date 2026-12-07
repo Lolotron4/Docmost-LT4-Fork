@@ -13,7 +13,7 @@ export const PROPERTY_TYPES = [
 ] as const;
 export type PropertyType = (typeof PROPERTY_TYPES)[number];
 
-export const VIEW_TYPES = ['table', 'kanban', 'calendar', 'schedule'] as const;
+export const VIEW_TYPES = ['table', 'kanban', 'calendar', 'schedule', 'timeline'] as const;
 export type ViewType = (typeof VIEW_TYPES)[number];
 
 export const OPTION_COLORS = [
@@ -266,6 +266,7 @@ export function convertCells(
   return { values: out, typeOptions };
 }
 
+const TIMELINE_SCALES = ['day', 'week', 'month', 'year'];
 const SLOT_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function sanitizeViewConfig(input: unknown): Record<string, unknown> {
@@ -303,7 +304,7 @@ export function sanitizeViewConfig(input: unknown): Record<string, unknown> {
     }
     out.propertyWidths = widths;
   }
-  for (const key of ['groupByPropertyId', 'datePropertyId', 'dayPropertyId', 'slotPropertyId', 'colorPropertyId']) {
+  for (const key of ['groupByPropertyId', 'datePropertyId', 'dayPropertyId', 'slotPropertyId', 'colorPropertyId', 'endPropertyId']) {
     if (typeof c[key] === 'string') out[key] = str(c[key]);
   }
   if (Array.isArray(c.hiddenGroups)) {
@@ -320,5 +321,21 @@ export function sanitizeViewConfig(input: unknown): Record<string, unknown> {
     }
     out.slotTimes = times;
   }
+  // Zeitleiste
+  if (Array.isArray(c.dependencies)) {
+    const seen = new Set<string>();
+    out.dependencies = c.dependencies
+      .map((d: any) => ({ from: str(d?.from, 80), to: str(d?.to, 80) }))
+      .filter((d: any) => {
+        if (!d.from || !d.to || d.from === d.to) return false;
+        const k = `${d.from}>${d.to}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
+      .slice(0, 1000);
+  }
+  if (typeof c.shiftDependents === 'boolean') out.shiftDependents = c.shiftDependents;
+  if (TIMELINE_SCALES.includes(c.timelineScale)) out.timelineScale = c.timelineScale;
   return out;
 }

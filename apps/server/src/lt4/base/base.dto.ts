@@ -13,7 +13,7 @@ import {
 } from 'class-validator';
 import { PROPERTY_TYPES, PropertyType, VIEW_TYPES, ViewType } from './base.util';
 
-export const BASE_TEMPLATES = ['table', 'kanban', 'calendar', 'form', 'timetable', 'roster'] as const;
+export const BASE_TEMPLATES = ['table', 'kanban', 'calendar', 'form', 'timetable', 'roster', 'timeline'] as const;
 export type BaseTemplateName = (typeof BASE_TEMPLATES)[number];
 
 export class CreateBaseDto {
