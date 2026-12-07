@@ -146,7 +146,19 @@ export default function CodeEditor({
       const before = v.slice(lineStart, s);
       if (before.length >= indentUnit.length && /^ +$/.test(before) && before.length % indentUnit.length === 0) {
         e.preventDefault();
-        insert("", s - indentUnit.length, s);
+        ta.setSelectionRange(s - indentUnit.length, s);
+        let ok = false;
+        try {
+          ok = document.execCommand("delete", false);
+        } catch {
+          ok = false;
+        }
+        if (!ok) {
+          ta.setRangeText("", s - indentUnit.length, s, "end");
+          onChange?.(ta.value);
+        }
+        const pos = s - indentUnit.length;
+        requestAnimationFrame(() => ta.setSelectionRange(pos, pos));
       }
     }
   };
