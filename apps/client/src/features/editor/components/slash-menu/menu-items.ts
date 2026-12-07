@@ -23,6 +23,7 @@ import {
   IconLayoutColumns,
   IconArrowsSort,
   IconHourglassHigh,
+  IconBrandMinecraft,
   IconTriangle,
   IconCircle,
   IconFlipVertical,
@@ -353,6 +354,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconHourglassHigh,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertTimer({ mode: "duration" }).run(),
+    },
+    {
+      // LT4: Minecraft-Server-Status (online, Spieler, MOTD, Version)
+      title: "Minecraft server status",
+      description: "Shows live whether a Minecraft server is online and who is playing.",
+      searchTerms: ["minecraft", "server", "status", "spieler", "online", "mc", "bedrock", "java", "motd", "ping"],
+      icon: IconBrandMinecraft,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMinecraftStatus().run(),
     },
     {
       // LT4: Ausführbarer Code-Block (Python per Pyodide im Browser)

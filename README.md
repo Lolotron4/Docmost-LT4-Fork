@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.26.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.14.0</p>
+    <p><b>LT4-Docs v1.27.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.15.0</p>
 </div>
 <br />
 
@@ -56,6 +56,7 @@ Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 - **Themes** und freier Farbwähler im Editor
 - **Offline-Lesen und App-Installation (PWA)** ([Anleitung](docs/lt4/offline-pwa.md))
 - **Präsentationsmodus live**: Seite als Folien zeigen, Umfragen und Timer laufen mit, Lehrkraft präsentiert und alle folgen auf ihren Geräten, inkl. Laserpointer ([Anleitung](docs/lt4/praesentation.md))
+- **Minecraft-Server-Status** als Block: zeigt live, ob ein Java- oder Bedrock-Server läuft, wer spielt, MOTD und Version, auch auf öffentlichen Links ([Anleitung](docs/lt4/minecraft-status.md))
 
 ### Lern- und Übungsblöcke für den Unterricht
 Alle Blöcke lassen sich über das `/`-Menü einfügen. Antworten können pro Person, pro Gruppe, gemeinsam

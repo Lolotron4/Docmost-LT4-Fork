@@ -23,6 +23,7 @@ import {
   Flashcards,
   Matching,
   Timer,
+  MinecraftStatus,
   Plot,
   Geometry,
   CodeRun,
@@ -70,6 +71,7 @@ import FreetextView from "./freetext-view";
 import FlashcardsView from "./flashcards-view";
 import MatchingView from "./matching-view";
 import TimerView from "./timer-view";
+import MinecraftStatusView from "./minecraft-status-view";
 import PlotView from "./plot-view";
 import GeometryView from "./geometry-view";
 import CodeRunView from "./code-run-view";
@@ -130,6 +132,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Flashcards.configure({ view: FlashcardsView }),
     Matching.configure({ view: MatchingView }),
     Timer.configure({ view: TimerView }),
+    MinecraftStatus.configure({ view: MinecraftStatusView }),
     Plot.configure({ view: PlotView }),
     Geometry.configure({ view: GeometryView }),
     CodeRun.configure({ view: CodeRunView }),

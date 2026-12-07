@@ -67,3 +67,13 @@ export function base64ToBytes(b64: string): Uint8Array {
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
+
+/** Minecraft-Server direkt abfragen (Status-Block); Antwort roh, Auswertung in TS. */
+export const minecraft = {
+  ping: (host: string, port: number, edition: "java" | "bedrock") =>
+    invoke<{ text: string; latencyMs: number | null; port: number }>("minecraft_ping", {
+      host,
+      port,
+      edition,
+    }),
+};

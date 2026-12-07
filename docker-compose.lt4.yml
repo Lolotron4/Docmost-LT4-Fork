@@ -34,6 +34,8 @@
 #                  dem Benutzer node (UID 1000). Hängt Docmost beim Start, dessen Log prüfen.
 #   LT4_BACKUP_UPLOAD_LIMIT  Höchstgröße beim Hochladen einer Sicherung (Standard 20gb).
 #                  Sicherungen liegen in DATA_DIR/docmost/lt4-backups (Anleitung: docs/lt4/sicherungen.md)
+#   LT4_MINECRAFT_ALLOW_PRIVATE  true = Minecraft-Status-Block darf auch Server im eigenen
+#                  Netz abfragen (192.168.x.x, 10.x, Docker-Namen …). Standard false (docs/lt4/minecraft-status.md)
 #
 # Optional, Integrationen (Linkvorschauen, Anleitung: docs/lt4/integrationen.md):
 #   INTEGRATION_GITHUB_CLIENT_ID / INTEGRATION_GITHUB_CLIENT_SECRET  GitHub-OAuth-App (für private Repos)
@@ -77,6 +79,7 @@ services:
       INTEGRATION_GITLAB_URL: ${INTEGRATION_GITLAB_URL:-}
       LT4_BACKUP_UPLOAD_LIMIT: ${LT4_BACKUP_UPLOAD_LIMIT:-20gb}
       DISABLE_LINK_PREVIEWS: ${DISABLE_LINK_PREVIEWS:-false}
+      LT4_MINECRAFT_ALLOW_PRIVATE: ${LT4_MINECRAFT_ALLOW_PRIVATE:-false}
     expose:
       - "3000"
     restart: unless-stopped

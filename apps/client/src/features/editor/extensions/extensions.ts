@@ -81,6 +81,7 @@ import {
   Flashcards,
   Matching,
   Timer,
+  MinecraftStatus,
   Plot,
   Geometry,
   CodeRun,
@@ -124,6 +125,7 @@ import FreetextView from "@/lt4/freetext/freetext-view";
 import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
 import TimerView from "@/lt4/timer/timer-view";
+import MinecraftStatusView from "@/lt4/minecraft-status/minecraft-status-view";
 import PlotView from "@/lt4/plot/plot-view";
 import GeometryView from "@/lt4/geometry/geometry-view";
 import CodeRunView from "@/lt4/code-run/code-run-view";
@@ -513,6 +515,10 @@ export const mainExtensions = [
   // LT4: Timer/Countdown für Arbeitsphasen
   Timer.configure({
     view: TimerView,
+  }),
+  // LT4: Minecraft-Server-Status (live, Abfrage über den LT4-Server)
+  MinecraftStatus.configure({
+    view: MinecraftStatusView,
   }),
   // LT4: Funktionen zeichnen (Mathe) inkl. Aufgabenmodus
   Plot.configure({
