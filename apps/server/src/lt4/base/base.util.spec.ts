@@ -62,4 +62,23 @@ describe('base.util', () => {
     const c = sanitizeViewConfig({ sorts: [{ propertyId: 'p1', direction: 'x' }], propertyWidths: { p1: 5, p2: 200 }, evil: 1, groupByPropertyId: 'p3' });
     expect(c).toEqual({ sorts: [{ propertyId: 'p1', direction: 'asc' }], propertyWidths: { p2: 200 }, groupByPropertyId: 'p3' });
   });
+  it('übernimmt Wochenplan-Einstellungen und prüft Uhrzeiten', () => {
+    const out = sanitizeViewConfig({
+      scheduleMode: 'dated',
+      slotPropertyId: 'p1',
+      dayPropertyId: 'p2',
+      colorPropertyId: 'p3',
+      showWeekend: true,
+      slotTimes: { o1: { start: '08:00', end: '08:45' }, o2: { start: '25:00' }, o3: { start: '22:00', end: 'x' } },
+    });
+    expect(out).toMatchObject({
+      scheduleMode: 'dated',
+      slotPropertyId: 'p1',
+      dayPropertyId: 'p2',
+      colorPropertyId: 'p3',
+      showWeekend: true,
+      slotTimes: { o1: { start: '08:00', end: '08:45' }, o3: { start: '22:00' } },
+    });
+    expect(sanitizeViewConfig({ scheduleMode: 'monthly' }).scheduleMode).toBeUndefined();
+  });
 });

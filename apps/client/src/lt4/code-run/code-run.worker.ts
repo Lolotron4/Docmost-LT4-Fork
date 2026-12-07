@@ -1,0 +1,320 @@
+// LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
+/**
+ * Web Worker für den ausführbaren Code-Block. Führt Python (Pyodide) oder
+ * JavaScript aus, getrennt von der Seite: Endlosschleifen frieren die Seite
+ * nicht ein, und "Stopp" beendet einfach den Worker. Ausgaben werden in
+ * kleinen Paketen an die Seite geschickt, damit sie live erscheinen.
+ * Bewusst ohne Importe (der Worker soll klein bleiben).
+ */
+
+export {};
+
+type RunMsg = {
+  type: "run";
+  id: number;
+  language: "python" | "javascript";
+  code: string;
+  stdin: string[];
+  seed: number;
+  pyodide: { path: string; cdn: string };
+};
+type PreloadMsg = { type: "preload"; pyodide: { path: string; cdn: string } };
+
+const ctx = self as any;
+let currentId = 0;
+let buffer: { stream: "stdout" | "stderr"; text: string } | null = null;
+let lastFlush = 0;
+
+function post(msg: any) {
+  ctx.postMessage(msg);
+}
+
+function flush() {
+  if (buffer && buffer.text) post({ type: "out", id: currentId, stream: buffer.stream, text: buffer.text });
+  buffer = null;
+  lastFlush = Date.now();
+}
+
+function out(stream: "stdout" | "stderr", text: string) {
+  if (!text) return;
+  if (buffer && buffer.stream !== stream) flush();
+  if (!buffer) buffer = { stream, text: "" };
+  buffer.text += text;
+  if (buffer.text.length > 4096 || Date.now() - lastFlush > 40) flush();
+}
+
+function status(text: string) {
+  flush();
+  post({ type: "status", id: currentId, text });
+}
+
+/* ---------------------------------------------------------------- Python */
+
+let pyPromise: Promise<any> | null = null;
+let decoder = new TextDecoder();
+let errDecoder = new TextDecoder();
+let pyInput: { lines: string[]; idx: number; need: boolean } = { lines: [], idx: 0, need: false };
+
+function absolute(url: string) {
+  return new URL(url, ctx.location.href).href;
+}
+
+function loadPy(cfg: { path: string; cdn: string }) {
+  if (!pyPromise) {
+    pyPromise = (async () => {
+      const indexURL = absolute(cfg.path);
+      const mod = await import(/* @vite-ignore */ `${indexURL}pyodide.mjs`);
+      const py = await mod.loadPyodide({ indexURL, packageBaseUrl: cfg.cdn });
+      py.setStdout({
+        write: (buf: Uint8Array) => {
+          out("stdout", decoder.decode(buf, { stream: true }));
+          return buf.length;
+        },
+      });
+      py.setStderr({
+        write: (buf: Uint8Array) => {
+          out("stderr", errDecoder.decode(buf, { stream: true }));
+          return buf.length;
+        },
+      });
+      py.setStdin({
+        stdin: () => {
+          if (pyInput.idx < pyInput.lines.length) {
+            const v = pyInput.lines[pyInput.idx++];
+            out("stdout", `${v}\n`);
+            return v;
+          }
+          pyInput.need = true;
+          return null;
+        },
+      });
+      ctx.lt4EmitImage = (b64: string) => {
+        flush();
+        post({ type: "image", id: currentId, src: `data:image/png;base64,${b64}` });
+      };
+      return py;
+    })();
+    pyPromise.catch(() => {
+      pyPromise = null;
+    });
+  }
+  return pyPromise;
+}
+
+const STD_LIB_HINT = new Set([
+  "math", "random", "time", "datetime", "string", "re", "json", "sys", "os", "collections",
+  "itertools", "functools", "statistics", "fractions", "decimal", "turtle", "typing",
+  "dataclasses", "copy", "heapq", "bisect", "textwrap", "calendar", "operator", "abc", "enum",
+]);
+
+const MPL_SETUP = `
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as _lt4_plt
+
+def _lt4_emit_figures():
+    import io, base64
+    from js import lt4EmitImage
+    for n in _lt4_plt.get_fignums():
+        fig = _lt4_plt.figure(n)
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=100, bbox_inches="tight")
+        lt4EmitImage(base64.b64encode(buf.getvalue()).decode())
+    _lt4_plt.close("all")
+
+def _lt4_show(*args, **kwargs):
+    _lt4_emit_figures()
+
+_lt4_plt.show = _lt4_show
+`;
+
+async function runPython(msg: RunMsg) {
+  if (!pyPromise) status("loading-python");
+  const py = await loadPy(msg.pyodide);
+  decoder = new TextDecoder();
+  errDecoder = new TextDecoder();
+  pyInput = { lines: msg.stdin, idx: 0, need: false };
+
+  // Zusatzpakete (numpy, matplotlib, …) vom CDN nachladen
+  let imports: string[] = [];
+  try {
+    const found = py.pyodide_py.code.find_imports(msg.code);
+    imports = Array.from(found.toJs?.() ?? []);
+    found.destroy?.();
+  } catch {
+    /* Syntaxfehler: meldet gleich der eigentliche Lauf */
+  }
+  const extra = imports.filter((m) => !STD_LIB_HINT.has(m));
+  if (extra.length) {
+    status(`loading-packages:${extra.join(", ")}`);
+    try {
+      await py.loadPackagesFromImports(msg.code, { messageCallback: () => undefined, errorCallback: () => undefined });
+    } catch (e: any) {
+      post({ type: "done", id: msg.id, ok: false, kind: "packages", error: String(e?.message ?? e) });
+      return;
+    }
+  }
+  const usesMpl = imports.includes("matplotlib");
+  if (usesMpl && py.loadedPackages?.matplotlib) {
+    await py.runPythonAsync(MPL_SETUP, { globals: py.globals });
+  }
+  status("running");
+
+  const globals = py.globals.get("dict")();
+  globals.set("__name__", "__main__");
+  const started = performance.now();
+  let error: any = null;
+  try {
+    await py.runPythonAsync(`import random as _r\n_r.seed(${msg.seed})\ndel _r`, { globals });
+    await py.runPythonAsync(msg.code, { globals, filename: "main.py" });
+  } catch (e) {
+    error = e;
+  }
+  try {
+    await py.runPythonAsync("import sys\nsys.stdout.flush()\nsys.stderr.flush()", { globals: py.globals });
+    if (usesMpl && py.loadedPackages?.matplotlib) await py.runPythonAsync("_lt4_emit_figures()", { globals: py.globals });
+  } catch {
+    /* egal */
+  }
+  out("stdout", decoder.decode());
+  flush();
+  globals.destroy?.();
+  const ms = performance.now() - started;
+  if (error) {
+    if (pyInput.need && error.type === "EOFError") {
+      post({ type: "done", id: msg.id, ok: false, kind: "input", ms });
+    } else {
+      post({ type: "done", id: msg.id, ok: false, kind: "error", error: String(error.message ?? error), errorType: error.type, ms });
+    }
+    return;
+  }
+  post({ type: "done", id: msg.id, ok: true, ms });
+}
+
+/* ------------------------------------------------------------ JavaScript */
+
+class NeedInput extends Error {}
+
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function inspect(v: any, depth = 0, seen = new WeakSet()): string {
+  if (typeof v === "string") return depth ? JSON.stringify(v) : v;
+  if (v === null) return "null";
+  if (v === undefined) return "undefined";
+  if (typeof v === "function") return `[Function ${v.name || "anonym"}]`;
+  if (typeof v === "bigint") return `${v}n`;
+  if (typeof v !== "object") return String(v);
+  if (v instanceof Error) return `${v.name}: ${v.message}`;
+  if (seen.has(v)) return "[Zirkulär]";
+  if (depth > 3) return Array.isArray(v) ? "[…]" : "{…}";
+  seen.add(v);
+  if (Array.isArray(v)) return `[ ${v.map((x) => inspect(x, depth + 1, seen)).join(", ")} ]`;
+  if (v instanceof Map) return `Map(${v.size}) { ${[...v].map(([k, x]) => `${inspect(k, depth + 1, seen)} => ${inspect(x, depth + 1, seen)}`).join(", ")} }`;
+  if (v instanceof Set) return `Set(${v.size}) { ${[...v].map((x) => inspect(x, depth + 1, seen)).join(", ")} }`;
+  if (v instanceof Date) return v.toISOString();
+  const entries = Object.keys(v).map((k) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)}: ${inspect(v[k], depth + 1, seen)}`);
+  return entries.length ? `{ ${entries.join(", ")} }` : "{}";
+}
+
+const fmt = (args: any[]) => args.map((a) => inspect(a)).join(" ");
+
+/** Wie viele Zeilen setzt der Browser vor den Funktionsrumpf? */
+const JS_LINE_OFFSET = (() => {
+  try {
+    new Function("console", "prompt", "alert", "throw new Error('x')\n//# sourceURL=main.js")();
+  } catch (e: any) {
+    const m = /main\.js:(\d+)/.exec(String(e?.stack ?? ""));
+    if (m) return Number(m[1]) - 1;
+  }
+  return 2;
+})();
+
+async function runJs(msg: RunMsg) {
+  status("running");
+  const lines = msg.stdin;
+  let idx = 0;
+  let need = false;
+  const realRandom = Math.random;
+  Math.random = seeded(msg.seed);
+  const consoleObj = {
+    log: (...a: any[]) => out("stdout", `${fmt(a)}\n`),
+    info: (...a: any[]) => out("stdout", `${fmt(a)}\n`),
+    debug: (...a: any[]) => out("stdout", `${fmt(a)}\n`),
+    warn: (...a: any[]) => out("stderr", `${fmt(a)}\n`),
+    error: (...a: any[]) => out("stderr", `${fmt(a)}\n`),
+    table: (d: any) => out("stdout", `${inspect(d)}\n`),
+    clear: () => undefined,
+  };
+  const prompt = (q?: any) => {
+    if (q !== undefined && q !== null && String(q)) out("stdout", `${String(q)} `);
+    if (idx < lines.length) {
+      const v = lines[idx++];
+      out("stdout", `${v}\n`);
+      return v;
+    }
+    need = true;
+    throw new NeedInput("input");
+  };
+  const alert = (m?: any) => out("stdout", `${m === undefined ? "" : inspect(m)}\n`);
+  const started = performance.now();
+  try {
+    // Fester Funktionsrumpf statt eval: console/prompt/alert sind Parameter
+    const fn = new Function("console", "prompt", "alert", `return (async () => {\n${msg.code}\n})();\n//# sourceURL=main.js`);
+    await fn(consoleObj, prompt, alert);
+    flush();
+    post({ type: "done", id: msg.id, ok: true, ms: performance.now() - started });
+  } catch (e: any) {
+    flush();
+    const ms = performance.now() - started;
+    if (need || e instanceof NeedInput) {
+      post({ type: "done", id: msg.id, ok: false, kind: "input", ms });
+    } else {
+      const m = /main\.js:(\d+)/.exec(String(e?.stack ?? ""));
+      // +1: Zeile "return (async () => {" vor dem Code
+      const line = m ? Number(m[1]) - JS_LINE_OFFSET - 1 : null;
+      post({
+        type: "done",
+        id: msg.id,
+        ok: false,
+        kind: "error",
+        error: e instanceof Error ? `${e.name}: ${e.message}` : `Uncaught ${inspect(e)}`,
+        errorType: e instanceof Error ? e.name : "Error",
+        line: line && line >= 1 ? line : null,
+        ms,
+      });
+    }
+  } finally {
+    Math.random = realRandom;
+  }
+}
+
+ctx.onmessage = async (ev: MessageEvent<RunMsg | PreloadMsg>) => {
+  const msg = ev.data;
+  if (msg.type === "preload") {
+    loadPy(msg.pyodide).then(
+      () => post({ type: "ready" }),
+      () => undefined,
+    );
+    return;
+  }
+  if (msg.type !== "run") return;
+  currentId = msg.id;
+  buffer = null;
+  lastFlush = Date.now();
+  try {
+    if (msg.language === "python") await runPython(msg);
+    else await runJs(msg);
+  } catch (e: any) {
+    flush();
+    post({ type: "done", id: msg.id, ok: false, kind: "load", error: String(e?.message ?? e) });
+  }
+};

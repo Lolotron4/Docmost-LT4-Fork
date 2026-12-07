@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import * as path from "path";
+import { lt4Pyodide } from "../client/lt4-pyodide-plugin";
 
 const root = import.meta.dirname;
 
@@ -24,7 +25,7 @@ function localBaseService(): Plugin {
 
 // LT4-Docs Client (Tauri). Läuft im System-WebView, Port fest für `tauri dev`.
 export default defineConfig({
-  plugins: [localBaseService(), react()],
+  plugins: [localBaseService(), react(), lt4Pyodide()],
   clearScreen: false,
   server: { port: 1420, strictPort: true },
   envPrefix: ["VITE_", "TAURI_"],

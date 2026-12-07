@@ -34,6 +34,7 @@ Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 - **Zwei-Faktor-Anmeldung** (TOTP, Backup-Codes, Geräte verwalten, 2FA-Pflicht)
 - **SSO** per OIDC (Discord, Google, Microsoft, eigene Anbieter), **LDAP-Login** und **SCIM 2.0** ([Anleitung](docs/lt4/scim.md))
 - **Bases**: Datenbanken mit Tabelle, **Kanban** und **Kalender** (mit Uhrzeiten), Formel-Spalte, auch eingebettet in Seiten
+- **Stundenplan und Dienstplan**: Wochenplan-Ansicht der Bases (Tage × Stunden oder Schichten), mit Vorlagen `/stundenplan` und `/dienstplan` ([Anleitung](docs/lt4/stundenplan.md))
 - **KI-Schreibassistent** (Claude, ChatGPT, Gemini) mit Freigabe für Gruppen/Personen
 - **MCP-Schnittstelle** für KI-Werkzeuge ([Anleitung](docs/lt4/mcp.md)) und **API-Schlüssel**
 - **Vorlagen** mit Variablen, **persönliche Bereiche**, **Bereich sperren** (Teilen/Export)
@@ -68,6 +69,8 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 | Umfragen | Abstimmungen und Terminumfragen, auf Wunsch anonym | [umfragen.md](docs/lt4/umfragen.md) |
 | Timer | Gemeinsamer Countdown für Arbeitsphasen | [timer.md](docs/lt4/timer.md) |
 | Funktionen zeichnen | Funktionsplotter mit Schiebereglern, besonderen Punkten, Wertetabelle und Aufgabe „Funktionsterm bestimmen“ | [funktionen.md](docs/lt4/funktionen.md) |
+| Geometrie | Konstruieren wie mit Zirkel und Lineal: Punkte, Strecken, Kreise, Vielecke, Winkel, Senkrechte, Spiegelungen; Punkte ziehen, Schritt-für-Schritt-Wiedergabe | [geometrie.md](docs/lt4/geometrie.md) |
+| Code ausführen | Python (auch mit numpy und matplotlib) und JavaScript direkt im Browser, mit eigener Kopie für Schülerinnen und Schüler, Eingaben, Fehlerhinweisen und Aufgabe „erwartete Ausgabe“ | [code-ausfuehren.md](docs/lt4/code-ausfuehren.md) |
 | Rechenaufgaben | Feste Aufgaben oder Zufallszahlen (jede Person eigene Zahlen), automatische Prüfung | [rechenaufgaben.md](docs/lt4/rechenaufgaben.md) |
 | Whiteboard | Gemeinsames Live-Zeichnen | [whiteboard.md](docs/lt4/whiteboard.md) |
 

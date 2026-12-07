@@ -68,6 +68,25 @@ function isEmptyDoc(content: unknown): boolean {
   );
 }
 
+/** Vorlage Stundenplan: 8 Schulstunden à 45 Minuten. */
+const TIMETABLE_SLOTS: { name: string; color: string; time: { start: string; end: string } }[] = [
+  ['08:00', '08:45'],
+  ['08:50', '09:35'],
+  ['09:55', '10:40'],
+  ['10:45', '11:30'],
+  ['11:50', '12:35'],
+  ['12:40', '13:25'],
+  ['14:00', '14:45'],
+  ['14:50', '15:35'],
+].map(([start, end], i) => ({ name: `${i + 1}.`, color: 'gray', time: { start, end } }));
+
+/** Vorlage Dienstplan: drei Schichten. */
+const ROSTER_SLOTS = (L: (de: string, en: string) => string) => [
+  { name: L('Früh', 'Early'), color: 'yellow', time: { start: '06:00', end: '14:00' } },
+  { name: L('Spät', 'Late'), color: 'orange', time: { start: '14:00', end: '22:00' } },
+  { name: L('Nacht', 'Night'), color: 'violet', time: { start: '22:00', end: '06:00' } },
+];
+
 @Injectable()
 export class BaseService {
   constructor(
@@ -147,11 +166,42 @@ export class BaseService {
     const base = { pageId: page.id, workspaceId: page.workspaceId };
 
     const props: { id: string; name: string; type: PropertyType; typeOptions?: unknown; isPrimary?: boolean }[] = [
-      { id: shortId('p'), name: L('Name', 'Name'), type: 'text', isPrimary: true },
+      {
+        id: shortId('p'),
+        name: template === 'timetable' ? L('Fach', 'Subject') : template === 'roster' ? L('Person', 'Person') : 'Name',
+        type: 'text',
+        isPrimary: true,
+      },
     ];
     let statusId: string | null = null;
     let dateId: string | null = null;
-    if (template === 'kanban') {
+    let schedule: Record<string, unknown> | null = null;
+    if (template === 'timetable' || template === 'roster') {
+      const slots = template === 'timetable' ? TIMETABLE_SLOTS : ROSTER_SLOTS(L);
+      const slotOptions = slots.map((s) => ({ id: shortId('o'), name: s.name, color: s.color }));
+      const slotTimes = Object.fromEntries(slotOptions.map((o, i) => [o.id, slots[i].time]));
+      const slotPropId = shortId('p');
+      if (template === 'timetable') {
+        const dayPropId = shortId('p');
+        const days = de ? ['Mo', 'Di', 'Mi', 'Do', 'Fr'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+        props.push({
+          id: dayPropId,
+          name: L('Tag', 'Day'),
+          type: 'select',
+          typeOptions: { options: days.map((name) => ({ id: shortId('o'), name, color: 'gray' })) },
+        });
+        props.push({ id: slotPropId, name: L('Stunde', 'Lesson'), type: 'select', typeOptions: { options: slotOptions } });
+        props.push({ id: shortId('p'), name: L('Raum', 'Room'), type: 'text' });
+        props.push({ id: shortId('p'), name: L('Lehrkraft', 'Teacher'), type: 'text' });
+        schedule = { scheduleMode: 'weekly', dayPropertyId: dayPropId, slotPropertyId: slotPropId, slotTimes };
+      } else {
+        dateId = shortId('p');
+        props.push({ id: dateId, name: L('Datum', 'Date'), type: 'date' });
+        props.push({ id: slotPropId, name: L('Schicht', 'Shift'), type: 'select', typeOptions: { options: slotOptions } });
+        props.push({ id: shortId('p'), name: L('Aufgabe', 'Task'), type: 'text' });
+        schedule = { scheduleMode: 'dated', datePropertyId: dateId, slotPropertyId: slotPropId, slotTimes, showWeekend: true };
+      }
+    } else if (template === 'kanban') {
       statusId = shortId('p');
       props.push({
         id: statusId,
@@ -193,7 +243,13 @@ export class BaseService {
     }
 
     const views: { name: string; type: ViewType; config: Record<string, unknown> }[] = [];
-    if (template === 'kanban') {
+    if (schedule) {
+      views.push({
+        name: template === 'timetable' ? L('Stundenplan', 'Timetable') : L('Dienstplan', 'Duty roster'),
+        type: 'schedule',
+        config: schedule,
+      });
+    } else if (template === 'kanban') {
       views.push({ name: L('Board', 'Board'), type: 'kanban', config: { groupByPropertyId: statusId } });
     } else if (template === 'calendar') {
       views.push({ name: L('Kalender', 'Calendar'), type: 'calendar', config: { datePropertyId: dateId } });

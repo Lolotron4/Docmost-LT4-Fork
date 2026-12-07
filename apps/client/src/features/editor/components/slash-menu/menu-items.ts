@@ -5,6 +5,8 @@ import {
   IconCheckbox,
   IconUserCheck,
   IconCode,
+  IconBrandPython,
+  IconBrandJavascript,
   IconH1,
   IconH2,
   IconH3,
@@ -21,6 +23,9 @@ import {
   IconLayoutColumns,
   IconArrowsSort,
   IconHourglassHigh,
+  IconTriangle,
+  IconCircle,
+  IconFlipVertical,
   IconChartLine,
   IconTarget,
   IconCalendarTime,
@@ -33,7 +38,6 @@ import {
   IconCalculator,
   IconMathXDivideY2,
   IconPercentage,
-  IconTriangle,
   IconMathSymbols,
   IconMovie,
   IconMusic,
@@ -47,6 +51,8 @@ import {
   IconPageBreak,
   IconCalendar,
   IconCalendarMonth,
+  IconCalendarWeek,
+  IconCalendarUser,
   IconClock,
   IconClockHour3,
   IconAppWindow,
@@ -65,7 +71,7 @@ import {
   CommandProps,
   SlashMenuGroupedItemsType,
 } from "@/features/editor/components/slash-menu/types";
-import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, mathTaskPreset } from "@docmost/editor-ext";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, geometryPreset, mathTaskPreset } from "@docmost/editor-ext";
 import type { Editor } from "@tiptap/core";
 import { uploadImageAction } from "@/features/editor/components/image/upload-image-action.tsx";
 import { uploadVideoAction } from "@/features/editor/components/video/upload-video-action.tsx";
@@ -349,6 +355,23 @@ const CommandGroups: SlashMenuGroupedItemsType = {
         editor.chain().focus().deleteRange(range).insertTimer({ mode: "duration" }).run(),
     },
     {
+      // LT4: Ausführbarer Code-Block (Python per Pyodide im Browser)
+      title: "Run Python code",
+      description: "Python code that readers can run and change in the browser.",
+      searchTerms: ["python", "code", "ausführen", "programmieren", "informatik", "run", "pyodide", "script", "skript", "programm", "coding"],
+      icon: IconBrandPython,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "python" }).run(),
+    },
+    {
+      title: "Run JavaScript code",
+      description: "JavaScript code that readers can run and change in the browser.",
+      searchTerms: ["javascript", "js", "code", "ausführen", "programmieren", "informatik", "run", "script", "skript", "programm", "coding"],
+      icon: IconBrandJavascript,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "javascript" }).run(),
+    },
+    {
       // LT4: Funktionen zeichnen (wie ein Funktionsplotter)
       title: "Function graph",
       description: "Plot functions with sliders, special points and a value table.",
@@ -416,6 +439,39 @@ const CommandGroups: SlashMenuGroupedItemsType = {
             task: { ...DEFAULT_PLOT_TASK, prompt: "Lies den Graphen ab und gib den Funktionsterm ein." },
           })
           .run(),
+    },
+    {
+      // LT4: Geometrie (Konstruktionen wie mit Zirkel und Lineal)
+      title: "Geometry",
+      description: "Construct points, segments, circles, polygons and angles.",
+      searchTerms: ["geometrie", "geometry", "konstruktion", "konstruieren", "zirkel", "lineal", "strecke", "vieleck", "mathe", "geogebra"],
+      icon: IconTriangle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertGeometry().run(),
+    },
+    {
+      title: "Triangle with sides and angles",
+      description: "Drag the corners – side lengths and angles update.",
+      searchTerms: ["dreieck", "triangle", "winkelsumme", "seiten", "winkel", "geometrie"],
+      icon: IconTriangle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertGeometry(geometryPreset("triangle")).run(),
+    },
+    {
+      title: "Thales' theorem",
+      description: "Point on a semicircle – the angle is always 90°.",
+      searchTerms: ["thales", "thaleskreis", "halbkreis", "rechter winkel", "geometrie"],
+      icon: IconCircle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertGeometry(geometryPreset("thales")).run(),
+    },
+    {
+      title: "Line reflection",
+      description: "A triangle and its mirror image in a line.",
+      searchTerms: ["spiegelung", "achsenspiegelung", "achsensymmetrie", "spiegeln", "reflection", "geometrie"],
+      icon: IconFlipVertical,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertGeometry(geometryPreset("reflection")).run(),
     },
     {
       // LT4: Rechenaufgaben mit Zufallszahlen (jede Person eigene Zahlen)
@@ -707,6 +763,26 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       requiresBases: true,
       command: ({ editor, range }: CommandProps) => {
         insertBaseEmbedBlock(editor, { range, template: "calendar" });
+      },
+    },
+    {
+      title: "Timetable",
+      description: "Weekly grid of days and lessons, same every week",
+      searchTerms: ["timetable", "stundenplan", "school", "schule", "week", "woche", "lessons", "database"],
+      icon: IconCalendarWeek,
+      requiresBases: true,
+      command: ({ editor, range }: CommandProps) => {
+        insertBaseEmbedBlock(editor, { range, template: "timetable" });
+      },
+    },
+    {
+      title: "Duty roster",
+      description: "Shifts per day, browse by week",
+      searchTerms: ["roster", "dienstplan", "schichtplan", "shift", "schicht", "team", "week", "database"],
+      icon: IconCalendarUser,
+      requiresBases: true,
+      command: ({ editor, range }: CommandProps) => {
+        insertBaseEmbedBlock(editor, { range, template: "roster" });
       },
     },
     {

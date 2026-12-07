@@ -307,7 +307,9 @@ function LoadedEditor({ page, doc }: { page: PageMeta; doc: PmDoc }) {
       if (!editor) return;
       const template = (ev as CustomEvent).detail ?? "table";
       try {
-        const title = template === "kanban" ? "Kanban-Board" : template === "calendar" ? "Kalender" : "Tabelle";
+        const title =
+          ({ kanban: "Kanban-Board", calendar: "Kalender", timetable: "Stundenplan", roster: "Dienstplan" } as Record<string, string>)[template] ??
+          "Tabelle";
         const base = await store.createBase(page.spaceId, page.id, template, title);
         (editor.chain().focus() as any).insertBaseEmbed({ pageId: base.id }).run();
       } catch (e) {
