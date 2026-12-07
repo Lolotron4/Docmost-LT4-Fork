@@ -427,6 +427,14 @@ const CommandGroups: SlashMenuGroupedItemsType = {
         editor.chain().focus().deleteRange(range).insertMathTask().run(),
     },
     {
+      title: "Fixed calculation tasks",
+      description: "Same tasks for everyone, e.g. 24 · 15. Checked automatically.",
+      searchTerms: ["rechenaufgaben", "feste aufgaben", "vorgegeben", "rechnen", "mathe", "aufgabe", "übung", "arithmetic"],
+      icon: IconListNumbers,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMathTask(mathTaskPreset("fixed") as any).run(),
+    },
+    {
       title: "Mental arithmetic: plus and minus",
       description: "Two-digit addition and subtraction with random numbers.",
       searchTerms: ["kopfrechnen", "plus", "minus", "addition", "subtraktion", "rechenaufgaben", "zufallszahlen"],

@@ -27,6 +27,7 @@ import {
   checkMathAnswer,
   formatMathSolution,
   mathTaskConfig,
+  mathTaskHasRandom,
   mathTaskItems,
 } from "@docmost/editor-ext";
 import MathTaskEditModal from "./mathtask-edit-modal";
@@ -109,6 +110,7 @@ export default function MathTaskBlock(props: Props) {
   const anyAnswer = Object.values(task.answers.values).some((v) => v.trim());
   const failed = items.some((it) => it.conditionFailed);
   const multiRound = cfg.rounds > 1 && cfg.questions.length > 1;
+  const hasRandom = mathTaskHasRandom(cfg);
   const wide = items.some((it) => it.text.length > 40);
 
   return (
@@ -128,6 +130,7 @@ export default function MathTaskBlock(props: Props) {
           {task.headerExtras}
           {editing && (
             <>
+              {hasRandom && (
               <Tooltip label={t("Try other numbers")} withArrow>
                 <ActionIcon
                   variant="subtle"
@@ -138,6 +141,7 @@ export default function MathTaskBlock(props: Props) {
                   <IconDice5 size={18} />
                 </ActionIcon>
               </Tooltip>
+              )}
               <Tooltip label={t("Edit")} withArrow>
                 <ActionIcon variant="subtle" color="gray" onClick={() => setEditOpen(true)} aria-label={t("Edit")}>
                   <IconPencil size={18} />
@@ -155,9 +159,11 @@ export default function MathTaskBlock(props: Props) {
       )}
       {editing && (
         <Text size="xs" c="dimmed" mb={6}>
-          {previewVariant
-            ? t("Preview with other numbers. Readers each get their own numbers.")
-            : t("Your numbers with solutions. Readers each get their own numbers.")}
+          {!hasRandom
+            ? t("Fixed tasks with solutions. Everyone sees the same tasks.")
+            : previewVariant
+              ? t("Preview with other numbers. Readers each get their own numbers.")
+              : t("Your numbers with solutions. Readers each get their own numbers.")}
         </Text>
       )}
       {task.notice}
@@ -215,7 +221,7 @@ export default function MathTaskBlock(props: Props) {
                 {showSolution ? t("Hide solution") : t("Show solution")}
               </Button>
             )}
-            {attrs.allowNewNumbers && !task.readOnly && !task.solutionOnly && (
+            {attrs.allowNewNumbers && hasRandom && !task.readOnly && !task.solutionOnly && (
               <Button size="xs" variant="default" leftSection={<IconRefresh size={14} />} onClick={task.newNumbers}>
                 {t("New numbers")}
               </Button>

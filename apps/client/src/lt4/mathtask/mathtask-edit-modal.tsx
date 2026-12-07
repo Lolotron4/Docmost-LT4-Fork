@@ -24,7 +24,7 @@ import {
   TextInput,
   Tooltip,
 } from "@mantine/core";
-import { IconArrowDown, IconArrowUp, IconDice5, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconDice5, IconListNumbers, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -42,7 +42,9 @@ import {
   formulaError,
   mathConditions,
   mathTaskConfig,
+  mathTaskHasRandom,
   mathTaskItems,
+  parseFixedTasks,
   normalizeMathQuestions,
   normalizeMathSaveMode,
   normalizeMathVars,
@@ -81,6 +83,22 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
   const [allowSolution, setAllowSolution] = useState(!!attrs.allowSolution);
   const [allowNewNumbers, setAllowNewNumbers] = useState(!!attrs.allowNewNumbers);
   const [previewSeed, setPreviewSeed] = useState(0);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkText, setBulkText] = useState("");
+  const [bulkErrors, setBulkErrors] = useState<string[]>([]);
+
+  const addBulk = () => {
+    const { questions: parsed, errors } = parseFixedTasks(bulkText);
+    setBulkErrors(errors);
+    if (!parsed.length) return;
+    setQuestions((l) => {
+      // Leere Startaufgabe ersetzen
+      const kept = l.filter((q) => q.text.trim() || q.answer.trim());
+      return [...kept, ...parsed].slice(0, MATHTASK_MAX_QUESTIONS);
+    });
+    setBulkText(errors.join("\n"));
+    if (!errors.length) setBulkOpen(false);
+  };
 
   const groups = useQuery({
     queryKey: ["lt4-cloze-groups"],
@@ -115,6 +133,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
     if (names.indexOf(name) !== i) return t("Name used twice");
     if (v.kind === "formula") return formulaError(v.formula, names.slice(0, i)) ? t("Formula: {{msg}}", { msg: formulaError(v.formula, names.slice(0, i)) }) : null;
     if (v.kind === "list" && !v.list.trim()) return t("Enter values");
+    if (v.kind === "fixed" && !Number.isFinite(Number(String(v.formula).replace(",", ".")))) return t("Enter a number");
     if (v.kind === "range" && v.max < v.min) return t("From must be smaller than to");
     return null;
   });
@@ -155,6 +174,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
     setVariables((l) => [...l, defaultMathVar(free)]);
   };
 
+  const hasRandom = mathTaskHasRandom({ variables });
   const hasErrors = varErrors.some(Boolean) || questionErrors.some(Boolean) || condErrors.length > 0;
 
   return (
@@ -170,7 +190,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
           <Tabs.Panel value="questions" pt="sm">
             <Stack gap="sm">
               <Text size="xs" c="dimmed">
-                {t("Write the task with placeholders in curly braces, e.g. {a} · {b} = . Calculations work too: {a · b}. The solution is a formula with the same letters.")}
+                {t("Fixed task: just type it, e.g. 12 · 7 = with solution 84 (or 12 · 7). Random numbers: placeholders in curly braces, e.g. {a} · {b} = with solution a · b, letters under Random numbers.")}
               </Text>
               {questions.map((q, i) => (
                 <div key={q.id} className={classes.questionCard}>
@@ -261,7 +281,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                   </Group>
                 </div>
               ))}
-              <Group>
+              <Group gap="xs">
                 <Button
                   size="xs"
                   variant="light"
@@ -271,14 +291,47 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                 >
                   {t("Add task")}
                 </Button>
+                <Button
+                  size="xs"
+                  variant="default"
+                  leftSection={<IconListNumbers size={14} />}
+                  disabled={questions.length >= MATHTASK_MAX_QUESTIONS}
+                  onClick={() => setBulkOpen((o) => !o)}
+                >
+                  {t("Add several fixed tasks")}
+                </Button>
               </Group>
+              {bulkOpen && (
+                <div className={classes.preview}>
+                  <Textarea
+                    label={t("Fixed tasks, one per line")}
+                    description={t("12 · 7 (solution is calculated) · 12 · 7 = 84 · word problem with solution after a bar: How many legs do 3 dogs have? | 12")}
+                    placeholder={"125 + 378\n24 · 15 = 360\n3,5 kg + 1200 g in kg | 4,7 kg"}
+                    autosize
+                    minRows={4}
+                    classNames={{ input: classes.mono }}
+                    value={bulkText}
+                    onChange={(e) => setBulkText(e.currentTarget.value)}
+                  />
+                  {bulkErrors.length > 0 && (
+                    <Text size="xs" c="red" mt={4}>
+                      {t("Not understood (still in the field): {{lines}}", { lines: bulkErrors.join(" · ") })}
+                    </Text>
+                  )}
+                  <Group justify="flex-end" mt="xs">
+                    <Button size="xs" onClick={addBulk} disabled={!bulkText.trim()}>
+                      {t("Add tasks")}
+                    </Button>
+                  </Group>
+                </div>
+              )}
             </Stack>
           </Tabs.Panel>
 
           <Tabs.Panel value="numbers" pt="sm">
             <Stack gap="sm">
               <Text size="xs" c="dimmed">
-                {t("Each letter gets a random number per person. Formulas can use letters defined above, e.g. c = a · b for division tasks without remainder.")}
+                {t("Each letter gets a random number per person, or a fixed value that is the same for everyone. Formulas can use letters defined above, e.g. c = a · b for division tasks without remainder.")}
               </Text>
               {variables.map((v, i) => (
                 <div key={v.id}>
@@ -301,6 +354,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                       data={[
                         { value: "range", label: t("Number range") },
                         { value: "list", label: t("List of values") },
+                        { value: "fixed", label: t("Fixed value") },
                         { value: "formula", label: t("Formula") },
                       ]}
                     />
@@ -336,6 +390,14 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                           onChange={(e) => setVar(v.id, { exclude: e.currentTarget.value })}
                         />
                       </SimpleGrid>
+                    ) : v.kind === "fixed" ? (
+                      <TextInput
+                        size="xs"
+                        label={i === 0 ? t("Value") : undefined}
+                        placeholder="12"
+                        value={v.formula}
+                        onChange={(e) => setVar(v.id, { formula: e.currentTarget.value })}
+                      />
                     ) : v.kind === "list" ? (
                       <TextInput
                         size="xs"
@@ -405,6 +467,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                   max={MATHTASK_MAX_ROUNDS}
                   value={rounds}
                   onChange={(v) => setRounds(normalizeRounds(v))}
+                  error={rounds > 1 && !hasRandom ? t("Without random numbers all rounds are the same.") : undefined}
                 />
               </SimpleGrid>
               <Textarea
@@ -463,6 +526,7 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
                   <Switch label={t("May check their answers")} checked={allowCheck} onChange={(e) => setAllowCheck(e.currentTarget.checked)} />
                   <Switch label={t("May show the solution")} checked={allowSolution} onChange={(e) => setAllowSolution(e.currentTarget.checked)} />
                   <Switch
+                    disabled={!hasRandom}
                     label={t("May get new numbers")}
                     description={t("Clears the answers. Good for practice, not for tests.")}
                     checked={allowNewNumbers}
@@ -480,7 +544,13 @@ export default function MathTaskEditModal({ opened, attrs: saved, onClose, onSav
               {t("Preview")}
             </Text>
             <Tooltip label={t("Try other numbers")} withArrow>
-              <ActionIcon variant="subtle" color="gray" onClick={() => setPreviewSeed((s) => s + 1)} aria-label={t("Try other numbers")}>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                disabled={!hasRandom}
+                onClick={() => setPreviewSeed((s) => s + 1)}
+                aria-label={t("Try other numbers")}
+              >
                 <IconDice5 size={18} />
               </ActionIcon>
             </Tooltip>

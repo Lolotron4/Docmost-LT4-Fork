@@ -4153,5 +4153,19 @@
   "e.g. Calculate in your head and enter the results.": "z. B. Rechne im Kopf und trage die Ergebnisse ein.",
   "e.g. cm, €": "z. B. cm, €",
   "e.g. {a} · {b} =": "z. B. {a} · {b} =",
-  "{{count}} points in total": "{{count}} Punkte insgesamt"
+  "{{count}} points in total": "{{count}} Punkte insgesamt",
+  "Enter a number": "Zahl eingeben",
+  "Fixed task: just type it, e.g. 12 · 7 = with solution 84 (or 12 · 7). Random numbers: placeholders in curly braces, e.g. {a} · {b} = with solution a · b, letters under Random numbers.": "Feste Aufgabe: einfach eintippen, z. B. 12 · 7 = mit Lösung 84 (oder 12 · 7). Zufallszahlen: Platzhalter in geschweiften Klammern, z. B. {a} · {b} = mit Lösung a · b, Buchstaben unter Zufallszahlen.",
+  "Add several fixed tasks": "Mehrere feste Aufgaben einfügen",
+  "Fixed tasks, one per line": "Feste Aufgaben, eine pro Zeile",
+  "12 · 7 (solution is calculated) · 12 · 7 = 84 · word problem with solution after a bar: How many legs do 3 dogs have? | 12": "12 · 7 (Lösung wird ausgerechnet) · 12 · 7 = 84 · Textaufgabe mit Lösung nach dem Strich: Wie viele Beine haben 3 Hunde? | 12",
+  "Not understood (still in the field): {{lines}}": "Nicht verstanden (steht noch im Feld): {{lines}}",
+  "Add tasks": "Aufgaben hinzufügen",
+  "Fixed value": "Fester Wert",
+  "Each letter gets a random number per person, or a fixed value that is the same for everyone. Formulas can use letters defined above, e.g. c = a · b for division tasks without remainder.": "Jeder Buchstabe bekommt pro Person eine Zufallszahl oder einen festen Wert, der für alle gleich ist. Formeln dürfen Buchstaben von weiter oben nutzen, z. B. c = a · b für Teilen ohne Rest.",
+  "Without random numbers all rounds are the same.": "Ohne Zufallszahlen sind alle Durchgänge gleich.",
+  "Fixed tasks with solutions. Everyone sees the same tasks.": "Feste Aufgaben mit Lösungen. Alle sehen dieselben Aufgaben.",
+  "Hover over a result to see the task (with this person's numbers) and the solution.": "Fahre über ein Ergebnis, um die Aufgabe (mit den Zahlen dieser Person) und die Lösung zu sehen.",
+  "Fixed calculation tasks": "Feste Rechenaufgaben",
+  "Same tasks for everyone, e.g. 24 · 15. Checked automatically.": "Für alle gleiche Aufgaben, z. B. 24 · 15. Automatisch geprüft."
 }

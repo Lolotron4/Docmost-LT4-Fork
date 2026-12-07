@@ -168,6 +168,8 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertPlot({ title: "Funktionsterm bestimmen", functions: [{ id: Math.random().toString(36).slice(2, 10), expr: "f(x) = 0,5x - 1", color: "#1c7ed6", task: true }], settings: { ...DEFAULT_PLOT_SETTINGS, roots: false, extrema: false, intersections: false }, task: { ...DEFAULT_PLOT_TASK, prompt: "Lies den Graphen ab und gib den Funktionsterm ein." } }).run() },
   { title: "Rechenaufgaben", description: "Aufgaben mit Zufallszahlen, automatisch geprüft", keywords: ["rechenaufgaben", "rechnen", "zufallszahlen", "zufall", "mathe", "aufgabe", "übung", "kopfrechnen"], icon: IconCalculator,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask().run() },
+  { title: "Feste Rechenaufgaben", description: "Für alle gleiche Aufgaben, z. B. 24 · 15", keywords: ["rechenaufgaben", "feste aufgaben", "vorgegeben", "rechnen", "mathe", "aufgabe"], icon: IconCalculator,
+    run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("fixed")).run() },
   { title: "Kopfrechnen: Plus und Minus", description: "Zweistellige Aufgaben mit Zufallszahlen", keywords: ["kopfrechnen", "plus", "minus", "addition", "subtraktion", "rechenaufgaben"], icon: IconMathSymbols,
     run: (e, r) => (e.chain().focus().deleteRange(r) as any).insertMathTask(mathTaskPreset("addsub")).run() },
   { title: "Einmaleins", description: "Zehn Malaufgaben, neue Zahlen auf Knopfdruck", keywords: ["einmaleins", "1x1", "mal", "multiplikation", "rechenaufgaben"], icon: IconCalculator,

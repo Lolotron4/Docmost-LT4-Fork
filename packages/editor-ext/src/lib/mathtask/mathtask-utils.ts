@@ -10,7 +10,7 @@
  */
 import { compilePlotNode, formatPlotNumber, parsePlotExpression } from '../plot/plot-math';
 
-export type MathVarKind = 'range' | 'list' | 'formula';
+export type MathVarKind = 'range' | 'list' | 'formula' | 'fixed';
 
 export type MathVar = {
   id: string;
@@ -25,7 +25,7 @@ export type MathVar = {
   exclude: string;
   /** Liste: Werte, getrennt mit Semikolon ("2; 3; 5; 7") */
   list: string;
-  /** Formel aus vorherigen Variablen ("a · b") */
+  /** Formel aus vorherigen Variablen ("a · b") bzw. fester Wert ("12") */
   formula: string;
 };
 
@@ -103,7 +103,7 @@ export function normalizeMathVars(raw: unknown): MathVar[] {
     .map((v) => ({
       id: String(v.id || createMathTaskId()),
       name: String(v.name ?? '').trim(),
-      kind: (['range', 'list', 'formula'].includes(v.kind) ? v.kind : 'range') as MathVarKind,
+      kind: (['range', 'list', 'formula', 'fixed'].includes(v.kind) ? v.kind : 'range') as MathVarKind,
       min: num(v.min, 1),
       max: num(v.max, 10),
       step: Math.abs(num(v.step, 1)) || 1,
@@ -274,7 +274,7 @@ export function evalCondition(src: string, vars: Record<string, number>): boolea
 }
 
 function drawVar(v: MathVar, rnd: () => number, vars: Record<string, number>): number {
-  if (v.kind === 'formula') return evalFormula(v.formula, vars);
+  if (v.kind === 'formula' || v.kind === 'fixed') return evalFormula(v.formula, vars);
   if (v.kind === 'list') {
     const list = parseNumberList(v.list);
     if (!list.length) return NaN;
@@ -398,6 +398,53 @@ export function mathTaskConfig(attrs: MathTaskAttrsLike): MathTaskConfig {
     questions: normalizeMathQuestions(attrs.questions).filter((q) => q.answer.trim()),
     rounds: normalizeRounds(attrs.rounds),
   };
+}
+
+/** Gibt es überhaupt Zufall? (Sonst sehen alle dieselben, festen Aufgaben.) */
+export function mathTaskHasRandom(cfg: Pick<MathTaskConfig, 'variables'>): boolean {
+  return cfg.variables.some((v) => VAR_NAME_RE.test(v.name) && (v.kind === 'range' || v.kind === 'list'));
+}
+
+/**
+ * Feste Aufgaben aus Text, eine pro Zeile:
+ *   "12 · 7"            -> Aufgabe "12 · 7 =", Lösung wird ausgerechnet
+ *   "12 · 7 = 84"       -> Lösung 84 (Kontrolle der Lehrkraft)
+ *   "Wie viel …? | 7"   -> Textaufgabe mit Lösung nach dem Strich
+ * Liefert Aufgaben und die Zeilen, die nicht verstanden wurden.
+ */
+export function parseFixedTasks(src: string): { questions: MathQuestion[]; errors: string[] } {
+  const questions: MathQuestion[] = [];
+  const errors: string[] = [];
+  for (const raw of String(src || '').split(/\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    let text: string;
+    let answer: string;
+    let unit = '';
+    const bar = line.lastIndexOf('|');
+    if (bar >= 0) {
+      text = line.slice(0, bar).trim();
+      answer = line.slice(bar + 1).trim();
+    } else {
+      const eq = line.lastIndexOf('=');
+      const left = (eq >= 0 ? line.slice(0, eq) : line).trim();
+      const right = eq >= 0 ? line.slice(eq + 1).trim() : '';
+      text = `${left} =`;
+      answer = right || left;
+    }
+    // Einheit hinter der Lösung ("12 cm") abtrennen
+    const m = /^(.*?[0-9)])\s*([A-Za-zÄÖÜäöüß€%²³]+[²³]?)$/.exec(answer);
+    if (m && !Number.isFinite(evalFormula(answer, {})) && Number.isFinite(evalFormula(m[1], {}))) {
+      answer = m[1].trim();
+      unit = m[2];
+    }
+    if (!text || !Number.isFinite(evalFormula(answer, {}))) {
+      errors.push(line);
+      continue;
+    }
+    questions.push({ id: createMathTaskId(), text, answer, unit, decimals: null, tolerance: 0 });
+  }
+  return { questions, errors };
 }
 
 /** Startwert-Schlüssel: gleiche Zahlen für alle, die eine Antwort teilen. */
@@ -547,11 +594,20 @@ const q = (text: string, answer: string, patch: Partial<MathQuestion> = {}): Mat
   ...patch,
 });
 
-export type MathTaskPreset = 'addsub' | 'times' | 'division' | 'percent' | 'pythagoras';
+export type MathTaskPreset = 'fixed' | 'addsub' | 'times' | 'division' | 'percent' | 'pythagoras';
 
 /** Fertige Aufgaben (neue IDs bei jedem Aufruf). */
 export function mathTaskPreset(kind: MathTaskPreset): Record<string, unknown> {
   switch (kind) {
+    case 'fixed':
+      return {
+        title: 'Rechenaufgaben',
+        prompt: 'Rechne die Aufgaben und trage die Ergebnisse ein.',
+        variables: [],
+        conditions: '',
+        questions: parseFixedTasks('125 + 378\n1000 − 456\n24 · 15\n144 : 12').questions,
+        rounds: 1,
+      };
     case 'addsub':
       return {
         title: 'Kopfrechnen: Plus und Minus',

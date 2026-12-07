@@ -11,6 +11,8 @@ import {
   mathTaskPreset,
   mathTaskToPlainText,
   mathTaskTotal,
+  mathTaskHasRandom,
+  parseFixedTasks,
   parseMathInput,
   scoreMathTask,
   type MathVar,
@@ -140,6 +142,36 @@ describe('LT4 Rechenaufgaben: Prüfen und Bewerten', () => {
     const v0 = mathTaskItems(mathTaskConfig(a), 'u:anna', 0).map((i) => i.text);
     const v2 = mathTaskItems(mathTaskConfig(a), 'u:anna', 2).map((i) => i.text);
     expect(v0).not.toEqual(v2);
+  });
+});
+
+describe('LT4 Rechenaufgaben: feste Aufgaben', () => {
+  it('liest feste Aufgaben aus Text', () => {
+    const { questions, errors } = parseFixedTasks('24 · 15\n12 · 7 = 84\nWie viele Beine haben 3 Hunde? | 12\n3,5 + 1,2 = 4,7 kg\nQuatsch | abc\n\n');
+    expect(errors).toEqual(['Quatsch | abc']);
+    expect(questions.map((q) => [q.text, q.answer, q.unit])).toEqual([
+      ['24 · 15 =', '24 · 15', ''],
+      ['12 · 7 =', '84', ''],
+      ['Wie viele Beine haben 3 Hunde?', '12', ''],
+      ['3,5 + 1,2 =', '4,7', 'kg'],
+    ]);
+  });
+
+  it('gibt allen dieselben Aufgaben und bewertet sie', () => {
+    const a = { mathTaskId: 'f', ...(mathTaskPreset('fixed') as any) };
+    const cfg = mathTaskConfig(a);
+    expect(mathTaskHasRandom(cfg)).toBe(false);
+    const anna = mathTaskItems(cfg, 'u:anna');
+    expect(anna.map((i) => i.text)).toEqual(mathTaskItems(cfg, 'u:ben').map((i) => i.text));
+    expect(anna[2].solution).toBe(360);
+    const enc = encodeMathAnswers({ variant: 0, values: { [anna[2].key]: '360' } });
+    expect(scoreMathTask(a, enc, 'u:ben')).toMatchObject({ correct: 1, filled: 1, total: 4 });
+  });
+
+  it('kennt feste Werte für Buchstaben', () => {
+    const d = drawMathValues([v('a', { kind: 'fixed', formula: '12' }), v('b', { min: 2, max: 3 })], [], 's');
+    expect(d.values.a).toBe(12);
+    expect(mathTaskHasRandom({ variables: [v('a', { kind: 'fixed', formula: '12' })] })).toBe(false);
   });
 });
 

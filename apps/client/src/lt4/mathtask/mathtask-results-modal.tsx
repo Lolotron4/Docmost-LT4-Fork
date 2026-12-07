@@ -95,7 +95,7 @@ export default function MathTaskResultsModal({ opened, pageId, blockId, attrs, o
       {data && (
         <Stack gap="sm">
           <Text size="xs" c="dimmed">
-            {t("Everyone has their own numbers. Hover over a result to see the task and the solution.")}
+            {t("Hover over a result to see the task (with this person's numbers) and the solution.")}
           </Text>
           {data.rows.length === 0 ? (
             <Text size="sm" c="dimmed">

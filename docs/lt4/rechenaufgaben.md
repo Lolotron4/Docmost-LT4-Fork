@@ -1,6 +1,7 @@
-# Rechenaufgaben mit Zufallszahlen
+# Rechenaufgaben (fest oder mit Zufallszahlen)
 
-Der Block **Rechenaufgaben** erzeugt Aufgaben mit Zufallszahlen. Jede Person
+Der Block **Rechenaufgaben** enthält feste Aufgaben (für alle gleich) und/oder
+Aufgaben mit Zufallszahlen. Jede Person
 bekommt **eigene Zahlen**, die aber dauerhaft gleich bleiben (auch nach dem
 Neuladen und auf einem anderen Gerät). Abschreiben beim Nachbarn hilft also
 nicht. Die Ergebnisse werden automatisch geprüft und zählen in der
@@ -11,6 +12,7 @@ nicht. Die Ergebnisse werden automatisch geprüft und zählen in der
 Im Editor `/rechen` tippen (auch über *Einfügen > Rechenaufgaben*):
 
 - **Rechenaufgaben** – Startblock mit einer Plus-Aufgabe, die Einstellungen öffnen sich sofort.
+- **Feste Rechenaufgaben** – vier vorgegebene Aufgaben ohne Zufall, für alle gleich.
 - **Kopfrechnen: Plus und Minus** – zweistellige Aufgaben, keine negativen Ergebnisse.
 - **Einmaleins** – zehn Malaufgaben, Lesende dürfen sich neue Zahlen holen.
 - **Teilen ohne Rest** – Divisionsaufgaben, die immer aufgehen.
@@ -23,6 +25,14 @@ Im Editor `/rechen` tippen (auch über *Einfügen > Rechenaufgaben*):
 
 ### Aufgaben
 
+- **Feste Aufgabe**: einfach eintippen, z. B. Aufgabentext `24 · 15 =` und
+  Lösung `360` (oder `24 · 15`, dann rechnet der Block selbst).
+- **Mehrere feste Aufgaben einfügen**: eine Aufgabe pro Zeile:
+  - `24 · 15` – Lösung wird ausgerechnet,
+  - `12 · 7 = 84` – Lösung steht hinter dem Gleichheitszeichen,
+  - `Wie viele Beine haben 3 Hunde? | 12` – Textaufgabe, Lösung nach dem Strich
+    (Einheit dahinter erlaubt: `… | 3,25 kg`).
+- Feste und zufällige Aufgaben lassen sich in einem Block mischen.
 - **Aufgabentext** mit Platzhaltern in geschweiften Klammern: `{a} · {b} =`.
   Auch Rechnungen gehen: `Ein Rechteck ist {a} cm lang und {b} cm breit.`
   oder `{a · b}`.
@@ -44,6 +54,7 @@ Jeder Buchstabe (`a`, `b`, `n`, `a_1` …) bekommt pro Person eine Zahl:
 | --- | --- |
 | Zahlenbereich | von 10 bis 99, Schrittweite 1 (oder 0,5 / 10 …), außer `0` |
 | Liste von Werten | `5; 10; 15; 20; 25` |
+| Fester Wert | `12` – für alle gleich |
 | Formel | `b · c` aus weiter oben stehenden Buchstaben |
 
 **Bedingungen** stehen eine pro Zeile, z. B. `a > b` (keine negativen
