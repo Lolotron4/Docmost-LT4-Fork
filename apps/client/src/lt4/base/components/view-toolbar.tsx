@@ -17,6 +17,7 @@ import {
 import {
   IconArrowsSort,
   IconCalendarMonth,
+  IconCalendarWeek,
   IconEye,
   IconFilter,
   IconLayoutKanban,
@@ -45,12 +46,14 @@ const VIEW_ICONS: Record<ViewType, typeof IconTable> = {
   table: IconTable,
   kanban: IconLayoutKanban,
   calendar: IconCalendarMonth,
+  schedule: IconCalendarWeek,
 };
 
 const VIEW_LABELS: Record<ViewType, string> = {
   table: "Table",
   kanban: "Board",
   calendar: "Calendar",
+  schedule: "Weekly schedule",
 };
 
 interface Props {
@@ -219,6 +222,7 @@ function ViewMenu({
             />
           </div>
         )}
+        {view.type === "schedule" && <ScheduleViewSettings base={base} view={view} actions={actions} />}
         {base.views.length > 1 && (
           <Menu.Item
             color="red"
@@ -456,5 +460,75 @@ function PropertiesButton({
         </Stack>
       </Popover.Dropdown>
     </Popover>
+  );
+}
+
+/** Einstellungen der Wochenplan-Ansicht im Ansichtsmenü. */
+function ScheduleViewSettings({ base, view, actions }: { base: IBase; view: IBaseView; actions: BaseActions }) {
+  const { t } = useTranslation();
+  const selects = base.properties.filter((p) => p.type === "select");
+  const set = (patch: Partial<IViewConfig>) => actions.updateView(view.id, { config: { ...view.config, ...patch } });
+  const dated = view.config.scheduleMode === "dated";
+  const props = (list: typeof selects) => list.map((p) => ({ value: p.id, label: p.name }));
+  return (
+    <Stack gap={6} style={{ padding: "0 6px 6px" }}>
+      <Select
+        size="xs"
+        label={t("Mode")}
+        comboboxProps={{ withinPortal: false }}
+        data={[
+          { value: "weekly", label: t("Same every week") },
+          { value: "dated", label: t("With dates") },
+        ]}
+        value={dated ? "dated" : "weekly"}
+        onChange={(v) => v && set({ scheduleMode: v as "weekly" | "dated" })}
+        allowDeselect={false}
+      />
+      {dated ? (
+        <Select
+          size="xs"
+          label={t("Date property")}
+          comboboxProps={{ withinPortal: false }}
+          data={props(base.properties.filter((p) => p.type === "date"))}
+          value={view.config.datePropertyId ?? null}
+          onChange={(v) => v && set({ datePropertyId: v })}
+        />
+      ) : (
+        <Select
+          size="xs"
+          label={t("Day property")}
+          comboboxProps={{ withinPortal: false }}
+          data={props(selects.filter((p) => p.id !== view.config.slotPropertyId))}
+          value={view.config.dayPropertyId ?? null}
+          onChange={(v) => v && set({ dayPropertyId: v })}
+        />
+      )}
+      <Select
+        size="xs"
+        label={t("Rows (lessons or shifts)")}
+        comboboxProps={{ withinPortal: false }}
+        data={props(selects.filter((p) => dated || p.id !== view.config.dayPropertyId))}
+        value={view.config.slotPropertyId ?? null}
+        onChange={(v) => v && set({ slotPropertyId: v })}
+      />
+      <Select
+        size="xs"
+        label={t("Color by")}
+        placeholder={t("Title (automatic)")}
+        comboboxProps={{ withinPortal: false }}
+        data={props(selects)}
+        value={view.config.colorPropertyId ?? null}
+        onChange={(v) => set({ colorPropertyId: v ?? undefined })}
+        clearable
+      />
+      {dated && (
+        <Checkbox
+          size="xs"
+          label={t("Show weekend")}
+          checked={!!view.config.showWeekend}
+          onChange={(e) => set({ showWeekend: e.currentTarget.checked })}
+        />
+      )}
+    </Stack>
   );
 }

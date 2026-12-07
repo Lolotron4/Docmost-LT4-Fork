@@ -24,6 +24,17 @@ describe("Datenbanken im Client", () => {
     expect(b.views[0]).toMatchObject({ type: "calendar", config: { datePropertyId: date.id } });
   });
 
+  it("Stundenplan- und Dienstplan-Vorlage richten den Wochenplan ein", () => {
+    const tt = templateBase("timetable");
+    const day = tt.properties.find((p) => p.name === "Tag")!;
+    const slot = tt.properties.find((p) => p.name === "Stunde")!;
+    expect(tt.views[0]).toMatchObject({ type: "schedule", config: { scheduleMode: "weekly", dayPropertyId: day.id, slotPropertyId: slot.id } });
+    expect(Object.keys(tt.views[0].config.slotTimes ?? {})).toHaveLength(8);
+    const ro = templateBase("roster");
+    expect(ro.views[0]).toMatchObject({ type: "schedule", name: "Dienstplan", config: { scheduleMode: "dated" } });
+    expect(normalizeBase(JSON.parse(JSON.stringify(ro))).views[0].type).toBe("schedule");
+  });
+
   it("prüft Zellwerte wie der Server", () => {
     expect(sanitizeCell("number", null, "3,5")).toBe(3.5);
     expect(sanitizeCell("date", { includeTime: false }, "28.11.2026")).toEqual({ start: "2026-11-28" });
