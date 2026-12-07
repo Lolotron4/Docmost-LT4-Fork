@@ -2799,5 +2799,22 @@
   "With dates": "With dates",
   "With dates (duty roster)": "With dates (duty roster)",
   "{{count}} entries without day or slot": "{{count}} entries without day or slot",
-  "{{count}} entries without day or slot_one": "1 entry without day or slot"
+  "{{count}} entries without day or slot_one": "1 entry without day or slot",
+  "The live presentation has ended.": "The live presentation has ended.",
+  "At heading 1": "At heading 1",
+  "At heading 1 and 2": "At heading 1 and 2",
+  "Only at dividers": "Only at dividers",
+  "Live · {{count}} following": "Live · {{count}} following",
+  "Following {{name}}": "Following {{name}}",
+  "New slide at": "New slide at",
+  "{{name}} is already presenting live": "{{name}} is already presenting live",
+  "Stop live presentation": "Stop live presentation",
+  "Present live: others on this page can follow": "Present live: others on this page can follow",
+  "Live": "Live",
+  "Present live": "Present live",
+  "Stop following": "Stop following",
+  "Follow {{name}}": "Follow {{name}}",
+  "Following": "Following",
+  "Follow": "Follow",
+  "{{name}} is presenting this page live": "{{name}} is presenting this page live"
 }
