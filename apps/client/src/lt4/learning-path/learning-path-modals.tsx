@@ -264,7 +264,7 @@ function SettingsModal({ pageId, onClose }: { pageId: string; onClose: () => voi
                       </Table.Td>
                       <Table.Td>
                         <Text size="xs" c="dimmed">
-                          {s.tasks ? t("{{count}} tasks · {{points}} P.", { count: s.tasks, points: s.maxPoints }) : t("none")}
+                          {s.tasks ? t("Tasks: {{count}} · {{points}} P.", { count: s.tasks, points: s.maxPoints }) : t("none")}
                         </Text>
                       </Table.Td>
                       <Table.Td>

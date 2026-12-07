@@ -4449,7 +4449,7 @@
   "Default condition for the next step": "Standardbedingung für den nächsten Schritt",
   "Counts the points of the task blocks (cloze, quiz, matching, free text, math tasks …) that are saved per person or group. Without tasks, “Marked as done” applies.": "Gezählt werden die Punkte der Aufgabenblöcke (Lückentext, Auswahlfragen, Zuordnen, Freitext, Rechenaufgaben …), die pro Person oder Gruppe speichern. Ohne Aufgaben gilt „Als erledigt markiert“.",
   "This page has no sub-pages yet. Create one sub-page per step – you can also save the learning path now and add steps later.": "Diese Seite hat noch keine Unterseiten. Lege pro Schritt eine Unterseite an – du kannst den Lernpfad auch jetzt speichern und die Schritte später ergänzen.",
-  "{{count}} tasks · {{points}} P.": "{{count}} Aufgaben · {{points}} P.",
+  "Tasks: {{count}} · {{points}} P.": "Aufgaben: {{count}} · {{points}} P.",
   "Always open (first step)": "Immer offen (erster Schritt)",
   "Also applies to people who can edit": "Gilt auch für Personen mit Schreibrecht",
   "Turn on if learners may edit in this space. Then only space admins, workspace admins and the creator of the learning path see all steps.": "Einschalten, wenn Lernende in diesem Bereich bearbeiten dürfen. Dann sehen nur Bereichs-Admins, Workspace-Admins und wer den Lernpfad angelegt hat alle Schritte.",

@@ -89,35 +89,36 @@ export interface ILearningPathProgress {
 
 export const LEARNING_PATH_LOCKED = "LT4_LEARNING_PATH_LOCKED";
 
+async function post<T>(url: string, body?: unknown): Promise<T> {
+  const req = await api.post<T>(url, body);
+  return req.data;
+}
+
 export const getLearningPathPageState = (pageId: string) =>
-  api.post<ILearningPathPageState>("/learning-paths/page-state", { pageId }) as unknown as Promise<ILearningPathPageState>;
+  post<ILearningPathPageState>("/learning-paths/page-state", { pageId });
 
 export const getLearningPathSpaceState = (spaceId: string) =>
-  api.post("/learning-paths/space-state", { spaceId }) as unknown as Promise<{
-    locked: string[];
-    passed: string[];
-    parents: string[];
-  }>;
+  post<{ locked: string[]; passed: string[]; parents: string[] }>("/learning-paths/space-state", { spaceId });
 
 export const getLearningPathConfig = (pageId: string) =>
-  api.post("/learning-paths/config", { pageId }) as unknown as Promise<ILearningPathConfig>;
+  post<ILearningPathConfig>("/learning-paths/config", { pageId });
 
 export const saveLearningPath = (data: { pageId: string; enabled?: boolean; settings: ILearningPathSettings }) =>
-  api.post("/learning-paths/save", data) as unknown as Promise<ILearningPathConfig>;
+  post<ILearningPathConfig>("/learning-paths/save", data);
 
-export const deleteLearningPath = (pageId: string) => api.post("/learning-paths/delete", { pageId });
+export const deleteLearningPath = (pageId: string) => post<{ ok: boolean }>("/learning-paths/delete", { pageId });
 
 export const setLearningPathDone = (pageId: string, done: boolean) =>
-  api.post("/learning-paths/done", { pageId, done }) as unknown as Promise<ILearningPathPageState>;
+  post<ILearningPathPageState>("/learning-paths/done", { pageId, done });
 
 export const getLearningPathProgress = (pathId: string) =>
-  api.post("/learning-paths/progress", { pathId }) as unknown as Promise<ILearningPathProgress>;
+  post<ILearningPathProgress>("/learning-paths/progress", { pathId });
 
 export const setLearningPathUnlock = (data: { pathId: string; pageId: string; userId: string; unlocked: boolean }) =>
-  api.post("/learning-paths/unlock", data);
+  post<{ ok: boolean }>("/learning-paths/unlock", data);
 
 export const resetLearningPath = (data: { pathId: string; userId?: string }) =>
-  api.post("/learning-paths/reset", data);
+  post<{ ok: boolean }>("/learning-paths/reset", data);
 
 export const PAGE_STATE_KEY = "lt4-learning-path-page";
 export const SPACE_STATE_KEY = "lt4-learning-path-space";
