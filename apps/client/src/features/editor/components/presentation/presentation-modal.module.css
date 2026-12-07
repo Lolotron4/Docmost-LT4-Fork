@@ -157,3 +157,60 @@
   pointer-events: none;
   visibility: hidden;
 }
+
+/* LT4: ein Editor für alle Folien, Blöcke außerhalb der Folie ausblenden */
+.slideEditor {
+  display: contents;
+}
+
+.slideEditorHidden {
+  display: none;
+}
+
+.stage :global(.lt4-slide-hidden) {
+  display: none !important;
+}
+
+.liveBadge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  background-color: light-dark(var(--mantine-color-red-0), color-mix(in srgb, var(--mantine-color-red-9) 35%, transparent));
+  color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-2));
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--mantine-color-red-6);
+  animation: lt4LivePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes lt4LivePulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.remoteLaser {
+  position: fixed;
+  top: -8px;
+  left: -8px;
+  z-index: 20;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--mantine-color-red-5) 70%, transparent);
+  box-shadow: 0 0 12px 5px color-mix(in srgb, var(--mantine-color-red-5) 35%, transparent);
+  pointer-events: none;
+  transition: transform 60ms linear;
+}

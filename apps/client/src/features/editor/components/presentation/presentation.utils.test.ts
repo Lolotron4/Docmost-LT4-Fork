@@ -148,6 +148,22 @@ describe("paginateBlocks", () => {
     expect(indexes(paginateBlocks(blocks, 1000))).toEqual([[0], [1, 2]]);
   });
 
+  // LT4: Trennung wählbar
+  it("starts a new slide at H1 and H2 in h2 mode", () => {
+    const blocks = stacked([50, 50, 50, 50], 0);
+    blocks[1] = { ...blocks[1], type: "heading", headingLevel: 1 };
+    blocks[2] = { ...blocks[2], type: "heading", headingLevel: 2 };
+    blocks[3] = { ...blocks[3], type: "heading", headingLevel: 3 };
+    expect(indexes(paginateBlocks(blocks, 1000, "h2"))).toEqual([[0], [1], [2, 3]]);
+  });
+
+  it("splits only at dividers in hr mode", () => {
+    const blocks = stacked([50, 50, 10, 50], 0);
+    blocks[1] = { ...blocks[1], type: "heading", headingLevel: 1 };
+    blocks[2].type = "horizontalRule";
+    expect(indexes(paginateBlocks(blocks, 1000, "hr"))).toEqual([[0, 1], [3]]);
+  });
+
   it("ends the slide after a table or base", () => {
     const blocks = stacked([50, 50, 50, 50], 0);
     blocks[1].type = "table";
