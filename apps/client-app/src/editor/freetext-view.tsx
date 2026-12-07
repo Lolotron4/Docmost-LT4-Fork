@@ -104,6 +104,7 @@ export default function FreetextView({ node, editor, updateAttributes, selected 
       {editOpen && (
         <FreetextEditModal opened attrs={attrs} onClose={() => setEditOpen(false)}
           saveModeHint="Gilt auf dem Server. In der App bleibt die Antwort immer nur auf diesem Gerät."
+          peerHint="Peer-Feedback gibt es nur auf dem Server; die Einstellung wird beim Hochladen übernommen."
           onSave={(a) => { updateAttributes(a); setEditOpen(false); }} />
       )}
     </NodeViewWrapper>

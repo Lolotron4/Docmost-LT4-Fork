@@ -43,6 +43,8 @@ import { PollController } from './poll/poll.controller';
 import { PollService } from './poll/poll.service';
 import { FreetextController } from './freetext/freetext.controller';
 import { FreetextService } from './freetext/freetext.service';
+import { PeerReviewController } from './peer-review/peer-review.controller';
+import { PeerReviewService } from './peer-review/peer-review.service';
 import { FlashcardsController } from './flashcards/flashcards.controller';
 import { FlashcardsService } from './flashcards/flashcards.service';
 import { GradesController } from './grades/grades.controller';
@@ -87,8 +89,8 @@ import { ScimAuthGuard } from './scim/scim-auth.guard';
 
 @Module({
   imports: [TokenModule, AuthModule, PageModule, AttachmentModule, SpaceModule, PageAccessModule, NotificationModule, Lt4IntegrationsModule, Lt4McpModule, CollaborationModule, WorkspaceModule, GroupModule],
-  controllers: [PagePermissionController, MfaController, JoinCodeController, SessionNameController, SsoController, BaseController, AiController, TemplateController, PersonalSpaceController, AnnouncementController, ApiKeyController, DocxExportController, PageVerificationController, ReadConfirmationController, AuditLogController, SecuritySettingsController, AttachmentSearchController, LdapController, RoleController, AssignmentController, PageStatsController, WebhookController, BackupController, TaskController, ScimController, ScimSettingsController, ClozeController, FreetextController, GradesController, FlashcardsController, PollController],
-  providers: [PagePermissionService, MfaService, JoinCodeService, SsoProviderService, SsoAuthService, BaseService, AiService, TemplateService, TemplateAccessService, PersonalSpaceService, AnnouncementService, ApiKeyService, DocxExportService, PageVerificationService, PageVerificationSchedulerService, ReadConfirmationService, ImportImageStoreService, DocxImportService, PdfImportService, AttachmentIndexService, LdapService, RoleService, AssignmentService, PageStatsService, WebhookService, WebhookDispatcherService, BackupService, TaskService, TaskReminderService, ScimService, ScimTokenService, ScimAuthGuard, StorageCheckService, ClozeService, FreetextService, FreetextGradeSource, GradeSourceRegistry, ClozeGradeSource, GradesService, FlashcardsService, PollService],
+  controllers: [PagePermissionController, MfaController, JoinCodeController, SessionNameController, SsoController, BaseController, AiController, TemplateController, PersonalSpaceController, AnnouncementController, ApiKeyController, DocxExportController, PageVerificationController, ReadConfirmationController, AuditLogController, SecuritySettingsController, AttachmentSearchController, LdapController, RoleController, AssignmentController, PageStatsController, WebhookController, BackupController, TaskController, ScimController, ScimSettingsController, ClozeController, FreetextController, PeerReviewController, GradesController, FlashcardsController, PollController],
+  providers: [PagePermissionService, MfaService, JoinCodeService, SsoProviderService, SsoAuthService, BaseService, AiService, TemplateService, TemplateAccessService, PersonalSpaceService, AnnouncementService, ApiKeyService, DocxExportService, PageVerificationService, PageVerificationSchedulerService, ReadConfirmationService, ImportImageStoreService, DocxImportService, PdfImportService, AttachmentIndexService, LdapService, RoleService, AssignmentService, PageStatsService, WebhookService, WebhookDispatcherService, BackupService, TaskService, TaskReminderService, ScimService, ScimTokenService, ScimAuthGuard, StorageCheckService, ClozeService, FreetextService, PeerReviewService, FreetextGradeSource, GradeSourceRegistry, ClozeGradeSource, GradesService, FlashcardsService, PollService],
   exports: [MfaService, TemplateAccessService, GradeSourceRegistry],
 })
 export class Lt4Module {}
