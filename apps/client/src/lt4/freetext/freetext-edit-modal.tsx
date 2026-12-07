@@ -5,16 +5,21 @@
  */
 import { useState } from "react";
 import {
+  ActionIcon,
   Button,
+  Divider,
   Group,
   Modal,
   MultiSelect,
   NumberInput,
   Select,
   Stack,
+  Switch,
+  Text,
   TextInput,
   Textarea,
 } from "@mantine/core";
+import { IconPlus, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -23,6 +28,16 @@ import {
   type FreetextSolutionMode,
   FREETEXT_MAX_POINTS,
   normalizeFreetextPoints,
+  createPeerCriterionId,
+  defaultPeerCriteria,
+  normalizePeerCount,
+  normalizePeerCriteria,
+  normalizePeerVisibility,
+  PEER_MAX_COUNT,
+  PEER_MAX_CRITERIA,
+  PEER_MAX_CRITERION_LENGTH,
+  type PeerCriterion,
+  type PeerVisibility,
 } from "@docmost/editor-ext";
 
 type GroupRef = { id: string; name: string };
@@ -36,6 +51,8 @@ type Props = {
   loadGroups?: () => Promise<GroupRef[]>;
   /** Hinweis unter "Antworten speichern" (z. B. in der App) */
   saveModeHint?: string;
+  /** Hinweis beim Peer-Feedback (z. B. "nur auf dem Server" in der App) */
+  peerHint?: string;
 };
 
 const toInt = (v: string | number, max: number) => {
@@ -43,7 +60,7 @@ const toInt = (v: string | number, max: number) => {
   return Math.min(Math.max(n, 0), max);
 };
 
-export default function FreetextEditModal({ opened, attrs, onClose, onSave, loadGroups, saveModeHint }: Props) {
+export default function FreetextEditModal({ opened, attrs, onClose, onSave, loadGroups, saveModeHint, peerHint }: Props) {
   const { t } = useTranslation();
   const [title, setTitle] = useState(attrs.title || "");
   const [question, setQuestion] = useState(attrs.question || "");
@@ -54,6 +71,14 @@ export default function FreetextEditModal({ opened, attrs, onClose, onSave, load
   const [solutionMode, setSolutionMode] = useState<FreetextSolutionMode>(attrs.solutionMode || "afterGrading");
   const [saveMode, setSaveMode] = useState<FreetextSaveMode>(attrs.saveMode === "group" ? "group" : "person");
   const [groupIds, setGroupIds] = useState<string[]>(Array.isArray(attrs.groupIds) ? attrs.groupIds : []);
+  const [peerEnabled, setPeerEnabled] = useState<boolean>(!!attrs.peerEnabled);
+  const [peerCount, setPeerCount] = useState<number>(normalizePeerCount(attrs.peerCount));
+  const [peerCriteria, setPeerCriteria] = useState<PeerCriterion[]>(() => {
+    const list = normalizePeerCriteria(attrs.peerCriteria);
+    return list.length || attrs.peerEnabled ? list : [];
+  });
+  const [peerAnonymous, setPeerAnonymous] = useState<boolean>(attrs.peerAnonymous !== false);
+  const [peerVisibility, setPeerVisibility] = useState<PeerVisibility>(normalizePeerVisibility(attrs.peerVisibility));
   const groups = useQuery({
     queryKey: ["lt4-cloze-groups"],
     queryFn: () => loadGroups!(),
@@ -77,6 +102,13 @@ export default function FreetextEditModal({ opened, attrs, onClose, onSave, load
       solutionMode,
       saveMode,
       groupIds: saveMode === "group" ? groupIds : [],
+      peerEnabled,
+      peerCount: normalizePeerCount(peerCount),
+      peerCriteria: normalizePeerCriteria(
+        peerCriteria.map((c) => ({ ...c, label: c.label.trim() })),
+      ),
+      peerAnonymous,
+      peerVisibility,
     });
   };
 
@@ -180,6 +212,95 @@ export default function FreetextEditModal({ opened, attrs, onClose, onSave, load
             clearable
             comboboxProps={{ withinPortal: true }}
           />
+        )}
+        <Divider label={t("Peer feedback")} labelPosition="left" mt="xs" />
+        <Switch
+          label={t("Learners review each other's answers")}
+          description={
+            peerHint ??
+            t("After handing in, you distribute the answers. Everyone rates other answers by criteria and gives tips. You see all reviews.")
+          }
+          checked={peerEnabled}
+          onChange={(e) => {
+            const on = e.currentTarget.checked;
+            setPeerEnabled(on);
+            if (on && peerCriteria.length === 0) setPeerCriteria(defaultPeerCriteria());
+          }}
+        />
+        {peerEnabled && (
+          <Stack gap="sm" pl="md">
+            <Group grow align="flex-start">
+              <NumberInput
+                label={saveMode === "group" ? t("Answers per group") : t("Answers per person")}
+                description={t("How many answers of others each one reviews")}
+                min={1}
+                max={PEER_MAX_COUNT}
+                value={peerCount}
+                onChange={(v) => setPeerCount(normalizePeerCount(v))}
+              />
+              <Select
+                label={t("Authors see the feedback")}
+                value={peerVisibility}
+                onChange={(v) => v && setPeerVisibility(v as PeerVisibility)}
+                allowDeselect={false}
+                comboboxProps={{ withinPortal: true }}
+                data={[
+                  { value: "afterOwn", label: t("After finishing their own reviews") },
+                  { value: "immediately", label: t("Immediately") },
+                  { value: "released", label: t("After you release it") },
+                ]}
+              />
+            </Group>
+            <Switch
+              label={t("Anonymous")}
+              description={t("Learners do not see whose answer they review or who reviewed them. You always see the names.")}
+              checked={peerAnonymous}
+              onChange={(e) => setPeerAnonymous(e.currentTarget.checked)}
+            />
+            <div>
+              <Text size="sm" fw={500}>
+                {t("Criteria (1–5 stars each)")}
+              </Text>
+              <Text size="xs" c="dimmed" mb={6}>
+                {t("Without criteria, learners only write what is good and a tip.")}
+              </Text>
+              <Stack gap={6}>
+                {peerCriteria.map((c, i) => (
+                  <Group key={c.id} gap={6} wrap="nowrap">
+                    <TextInput
+                      style={{ flex: 1 }}
+                      size="xs"
+                      value={c.label}
+                      maxLength={PEER_MAX_CRITERION_LENGTH}
+                      placeholder={t("e.g. Arguments are convincing")}
+                      onChange={(e) => {
+                        const label = e.currentTarget.value;
+                        setPeerCriteria((list) => list.map((x, j) => (j === i ? { ...x, label } : x)));
+                      }}
+                    />
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label={t("Remove")}
+                      onClick={() => setPeerCriteria((list) => list.filter((_, j) => j !== i))}
+                    >
+                      <IconX size={14} />
+                    </ActionIcon>
+                  </Group>
+                ))}
+              </Stack>
+              <Button
+                mt={6}
+                size="xs"
+                variant="subtle"
+                leftSection={<IconPlus size={14} />}
+                disabled={peerCriteria.length >= PEER_MAX_CRITERIA}
+                onClick={() => setPeerCriteria((list) => [...list, { id: createPeerCriterionId(), label: "" }])}
+              >
+                {t("Add criterion")}
+              </Button>
+            </div>
+          </Stack>
         )}
         <Group justify="flex-end" mt="md">
           <Button variant="default" onClick={onClose}>

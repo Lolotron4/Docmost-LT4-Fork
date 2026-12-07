@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.25.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.13.0</p>
+    <p><b>LT4-Docs v1.26.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.14.0</p>
 </div>
 <br />
 
@@ -65,6 +65,7 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 | Auswahlfragen | Single und Multiple Choice | [auswahlfragen.md](docs/lt4/auswahlfragen.md) |
 | Zuordnen | Paare und Reihenfolgen per Drag & Drop | [zuordnen.md](docs/lt4/zuordnen.md) |
 | Freitext | Offene Antworten mit Feedback und Punkten | [freitext.md](docs/lt4/freitext.md) |
+| Peer-Feedback | Lernende bewerten Freitext-Antworten gegenseitig nach Kriterien, auf Wunsch anonym; die Lehrkraft verteilt und sieht alles | [peer-feedback.md](docs/lt4/peer-feedback.md) |
 | Lernkarten | Karteikarten mit Wiederholung nach Lernstand | [lernkarten.md](docs/lt4/lernkarten.md) |
 | Umfragen | Abstimmungen und Terminumfragen, auf Wunsch anonym | [umfragen.md](docs/lt4/umfragen.md) |
 | Timer | Gemeinsamer Countdown für Arbeitsphasen | [timer.md](docs/lt4/timer.md) |

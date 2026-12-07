@@ -72,6 +72,15 @@ export function NotificationItem({
         return notification.data?.kind === "returned"
           ? "<bold>{{name}}</bold> returned your answer for revision"
           : "<bold>{{name}}</bold> graded your answer";
+      case "lt4.peer_review":
+        if (notification.data?.kind === "assigned") {
+          return notification.actor
+            ? "<bold>{{name}}</bold> asked you to review answers of others"
+            : "You were asked to review answers of others";
+        }
+        return notification.actor && !notification.data?.anonymous
+          ? "<bold>{{name}}</bold> gave you peer feedback"
+          : "You received peer feedback";
       case "lt4.task_assigned":
         return notification.actor
           ? "<bold>{{name}}</bold> assigned a task to you"
@@ -166,10 +175,13 @@ export function NotificationItem({
   };
   // LT4: Freitext-Bewertung – Aufgabe und Punkte unter der Meldung
   const getFreetextDetail = (): string | null => {
-    if (notification.type !== "lt4.freetext_feedback") return null;
+    if (notification.type !== "lt4.freetext_feedback" && notification.type !== "lt4.peer_review") return null;
     const d = notification.data ?? {};
     const parts: string[] = [];
     if (typeof d.title === "string" && d.title) parts.push(d.title);
+    if (notification.type === "lt4.peer_review" && d.kind === "assigned" && typeof d.count === "number") {
+      parts.push(t("{{count}} answers to review", { count: d.count }));
+    }
     if (typeof d.points === "number" && typeof d.maxPoints === "number") {
       parts.push(
         t("{{points}} of {{max}} points", {

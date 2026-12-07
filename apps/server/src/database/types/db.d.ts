@@ -917,6 +917,35 @@ export interface Lt4FreetextAnswers {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Lt4PeerReviews {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  freetextId: string;
+  reviewerKey: string;
+  targetKey: string;
+  answerSnapshot: Generated<string>;
+  status: Generated<string>;
+  ratings: Generated<Json>;
+  praise: string | null;
+  tip: string | null;
+  hidden: Generated<boolean>;
+  userId: string | null;
+  assignedById: string | null;
+  submittedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
+export interface Lt4PeerReviewBlocks {
+  pageId: string;
+  freetextId: string;
+  workspaceId: string;
+  distributedAt: Timestamp | null;
+  releasedAt: Timestamp | null;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4FlashcardProgress {
   id: Generated<string>;
   workspaceId: string;
@@ -1059,6 +1088,8 @@ export interface DB {
   lt4ClozeAnswers: Lt4ClozeAnswers;
   lt4PollVotes: Lt4PollVotes;
   lt4FreetextAnswers: Lt4FreetextAnswers;
+  lt4PeerReviews: Lt4PeerReviews;
+  lt4PeerReviewBlocks: Lt4PeerReviewBlocks;
   lt4FlashcardProgress: Lt4FlashcardProgress;
   aiChats: AiChats;
   aiChatMessages: AiChatMessages;
