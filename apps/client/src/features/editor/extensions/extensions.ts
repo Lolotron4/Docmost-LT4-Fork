@@ -80,6 +80,7 @@ import {
   Matching,
   Timer,
   Plot,
+  CodeRun,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -120,6 +121,7 @@ import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
 import TimerView from "@/lt4/timer/timer-view";
 import PlotView from "@/lt4/plot/plot-view";
+import CodeRunView from "@/lt4/code-run/code-run-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -499,6 +501,10 @@ export const mainExtensions = [
   // LT4: Funktionen zeichnen (Mathe) inkl. Aufgabenmodus
   Plot.configure({
     view: PlotView,
+  }),
+  // LT4: Ausführbarer Code (Python/JavaScript im Browser)
+  CodeRun.configure({
+    view: CodeRunView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,

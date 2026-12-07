@@ -38,6 +38,7 @@ import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashca
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 import { timerToPlainText } from '../timer/timer-utils';
 import { plotToPlainText } from '../plot/plot-utils';
+import { CODE_RUN_LANGUAGE_LABEL, normalizeCodeRunLanguage } from '../code-run/code-run-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -401,6 +402,18 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   plot(state, node) {
     state.text(plotToPlainText(node.attrs as any), { bold: true });
     state.closeBlock(node);
+  },
+  // LT4: Ausführbarer Code als Überschrift + Code in Festbreitenschrift
+  codeRun(state, node) {
+    const a = node.attrs as any;
+    const lang = CODE_RUN_LANGUAGE_LABEL[normalizeCodeRunLanguage(a.language)];
+    state.text(`▶ ${a.title ? `${a.title} (${lang})` : lang}`, { bold: true });
+    state.closeBlock(node);
+    const lines = String(a.code ?? '').replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
+    lines.forEach((line) => {
+      if (line) state.text(line, { font: { name: 'Courier New' } } as any);
+      state.closeBlock(node);
+    });
   },
   // LT4: Timer als einfache Zeile (Dauer bzw. Zieltermin)
   timer(state, node) {

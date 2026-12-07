@@ -16,6 +16,7 @@ import {
   IconLayoutNavbar,
   IconMath,
   IconMathFunction,
+  IconBrandPython,
   IconRotate2,
   IconSitemap,
   IconSuperscript,
@@ -245,6 +246,12 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
           onClick={() => editor.chain().focus().insertPlot().run()}
         >
           {t("Function graph")}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<IconBrandPython size={16} />}
+          onClick={() => editor.chain().focus().insertCodeRun({ language: "python" }).run()}
+        >
+          {t("Run Python code")}
         </Menu.Item>
 
         <Menu.Divider />

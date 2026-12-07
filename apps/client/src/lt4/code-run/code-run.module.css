@@ -1,0 +1,269 @@
+/* LT4-Fork: Ausführbarer Code-Block */
+.wrapper {
+  margin: 1rem 0;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+}
+
+.wrapper:fullscreen {
+  overflow: auto;
+  border-radius: 0;
+  padding: 20px 28px;
+  --lt4-code-fs: 18px;
+}
+
+.selected {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+.header {
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.headerIcon {
+  color: var(--mantine-primary-color-filled);
+  flex-shrink: 0;
+}
+
+.instruction {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+  white-space: pre-wrap;
+}
+
+/* ---------------------------------------------------------- Code-Feld */
+
+.editor {
+  --lt4-code-fs: 14px;
+  --lt4-code-lh: 1.55em;
+  --lt4-code-pad: 10px;
+  display: flex;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  font-family: "JetBrainsMono", var(--mantine-font-family-monospace);
+  font-size: var(--lt4-code-fs);
+  line-height: var(--lt4-code-lh);
+  overflow: hidden;
+}
+
+.wrapper:fullscreen .editor {
+  --lt4-code-fs: 18px;
+}
+
+.editor:focus-within {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.gutter {
+  flex-shrink: 0;
+  padding: var(--lt4-code-pad) 8px var(--lt4-code-pad) 10px;
+  text-align: right;
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+  border-right: 1px solid var(--mantine-color-default-border);
+  min-width: 2.6em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gutterError {
+  color: var(--mantine-color-red-6);
+  font-weight: 700;
+}
+
+.editorScroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.editorStack {
+  display: grid;
+  min-width: 100%;
+  width: max-content;
+  position: relative;
+}
+
+.editor .editorStack pre.highlight,
+.editor .editorStack .textarea {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: var(--lt4-code-pad) 12px;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-family: inherit;
+  font-size: var(--lt4-code-fs);
+  line-height: var(--lt4-code-lh);
+  letter-spacing: normal;
+  tab-size: 4;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.editor .editorStack pre.highlight {
+  background: transparent;
+  pointer-events: none;
+  position: relative;
+}
+
+.editor .editorStack pre.highlight code {
+  font: inherit;
+  font-size: inherit;
+  padding: 0;
+  background: none;
+}
+
+.editor .editorStack .textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--mantine-color-text);
+  outline: none;
+}
+
+.editor .editorStack .textarea::selection {
+  background: light-dark(rgba(34, 139, 230, 0.25), rgba(77, 171, 247, 0.35));
+  color: transparent;
+}
+
+.errorLineMark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--lt4-code-lh);
+  background: light-dark(rgba(250, 82, 82, 0.14), rgba(250, 82, 82, 0.22));
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------- Eingaben */
+
+.inputBox {
+  margin-top: 8px;
+}
+
+.inputBox textarea {
+  font-family: "JetBrainsMono", var(--mantine-font-family-monospace);
+}
+
+/* ---------------------------------------------------------- Ausgabe */
+
+.console {
+  margin-top: 10px;
+  border-radius: var(--mantine-radius-sm);
+  background: #1e1f24;
+  color: #e9ecef;
+  font-family: "JetBrainsMono", var(--mantine-font-family-monospace);
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.wrapper:fullscreen .console {
+  font-size: 17px;
+}
+
+.consoleHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: #2b2d33;
+  color: #adb5bd;
+  font-family: var(--mantine-font-family);
+  font-size: 12px;
+}
+
+.consoleBody {
+  padding: 8px 12px;
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.wrapper:fullscreen .consoleBody {
+  max-height: none;
+}
+
+.stderr {
+  color: #ff8787;
+}
+
+.placeholder {
+  color: #868e96;
+  font-style: italic;
+  font-family: var(--mantine-font-family);
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  margin: 6px 0;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.inlineInput {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inlineInput input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #74c0fc;
+  color: #a5d8ff;
+  font: inherit;
+  outline: none;
+  min-width: 12ch;
+  padding: 0 2px;
+}
+
+.cursorBlink {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: #74c0fc;
+  animation: lt4CodeBlink 1s steps(2, start) infinite;
+}
+
+@keyframes lt4CodeBlink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.hint {
+  margin-top: 8px;
+}
+
+.check {
+  margin-top: 8px;
+}
+
+.expected {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+  font-family: "JetBrainsMono", var(--mantine-font-family-monospace);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
