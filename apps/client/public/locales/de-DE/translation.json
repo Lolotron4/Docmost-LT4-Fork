@@ -4577,5 +4577,20 @@
   "Fixed tasks. Everyone sees the same tasks.": "Feste Aufgaben. Alle sehen dieselben Aufgaben.",
   "Your numbers. Readers each get their own numbers.": "Deine Zahlen. Lesende bekommen jeweils eigene Zahlen.",
   "Readers do not see the solutions.": "Lesende sehen die Lösungen nicht.",
-  "Show the solutions with the eye.": "Lösungen über das Auge einblenden."
+  "Show the solutions with the eye.": "Lösungen über das Auge einblenden.",
+  "Timeline": "Zeitleiste",
+  "Year": "Jahr",
+  "Choose a date property for the timeline. A date range (start and end) becomes a bar, a single date a milestone.": "Wähle eine Datums-Spalte für die Zeitleiste. Ein Zeitraum (Beginn und Ende) wird zum Balken, ein einzelnes Datum zum Meilenstein.",
+  "Drag bars to move them, drag their edges to change start or end. Drag the dot at the end of a bar onto another entry to add a dependency.": "Balken ziehen zum Verschieben, Ränder ziehen für Beginn oder Ende. Den Punkt am Ende eines Balkens auf einen anderen Eintrag ziehen, um eine Abhängigkeit anzulegen.",
+  "End of the date range": "Ende des Zeitraums",
+  "Group color": "Farbe der Gruppe",
+  "Move dependent entries along": "Abhängige Einträge mitverschieben",
+  "No entries yet.": "Noch keine Einträge.",
+  "No grouping": "Keine Gruppierung",
+  "Remove dependency": "Abhängigkeit entfernen",
+  "Show in timeline": "In der Zeitleiste zeigen",
+  "Undo (Ctrl+Z)": "Rückgängig (Strg+Z)",
+  "{{count}} dependencies in conflict": "{{count}} Abhängigkeiten im Konflikt",
+  "{{count}} entries without date – drag in their row to plan them": "{{count}} Einträge ohne Datum – in ihrer Zeile ziehen, um sie einzuplanen",
+  "Project plan with periods, milestones and dependencies": "Projektplan mit Zeiträumen, Meilensteinen und Abhängigkeiten"
 }

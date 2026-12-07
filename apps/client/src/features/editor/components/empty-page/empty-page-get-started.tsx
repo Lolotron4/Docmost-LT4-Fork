@@ -7,6 +7,7 @@ import {
   IconLayoutKanban,
   IconCalendar,
   IconCalendarUser,
+  IconTimeline,
   IconCalendarWeek,
   IconForms,
   IconTemplate,
@@ -153,6 +154,15 @@ export function EmptyPageGetStarted({
             color: "grape",
             onClick: () =>
               convertMutation.mutate({ pageId, template: "roster" }),
+            disabled: convertMutation.isPending,
+          },
+          {
+            key: "timeline",
+            label: t("Timeline"),
+            icon: IconTimeline,
+            color: "cyan",
+            onClick: () =>
+              convertMutation.mutate({ pageId, template: "timeline" }),
             disabled: convertMutation.isPending,
           },
           ...(isBetaBaseForms()

@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.26.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.14.0</p>
+    <p><b>LT4-Docs v1.27.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.15.0</p>
 </div>
 <br />
 
@@ -35,6 +35,7 @@ Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 - **SSO** per OIDC (Discord, Google, Microsoft, eigene Anbieter), **LDAP-Login** und **SCIM 2.0** ([Anleitung](docs/lt4/scim.md))
 - **Bases**: Datenbanken mit Tabelle, **Kanban** und **Kalender** (mit Uhrzeiten), Formel-Spalte, auch eingebettet in Seiten
 - **Stundenplan und Dienstplan**: Wochenplan-Ansicht der Bases (Tage × Stunden oder Schichten), mit Vorlagen `/stundenplan` und `/dienstplan` ([Anleitung](docs/lt4/stundenplan.md))
+- **Zeitleiste (Projektplan)**: Bases-Ansicht mit Balken, Meilensteinen, Abhängigkeiten, Gruppen und Zoom, Vorlage `/zeitleiste` ([Anleitung](docs/lt4/zeitleiste.md))
 - **KI-Schreibassistent** (Claude, ChatGPT, Gemini) mit Freigabe für Gruppen/Personen
 - **MCP-Schnittstelle** für KI-Werkzeuge ([Anleitung](docs/lt4/mcp.md)) und **API-Schlüssel**
 - **Vorlagen** mit Variablen, **persönliche Bereiche**, **Bereich sperren** (Teilen/Export)

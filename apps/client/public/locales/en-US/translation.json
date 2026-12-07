@@ -2898,5 +2898,20 @@
   "Follow {{name}}": "Follow {{name}}",
   "Following": "Following",
   "Follow": "Follow",
-  "{{name}} is presenting this page live": "{{name}} is presenting this page live"
+  "{{name}} is presenting this page live": "{{name}} is presenting this page live",
+  "Timeline": "Timeline",
+  "Year": "Year",
+  "Choose a date property for the timeline. A date range (start and end) becomes a bar, a single date a milestone.": "Choose a date property for the timeline. A date range (start and end) becomes a bar, a single date a milestone.",
+  "Drag bars to move them, drag their edges to change start or end. Drag the dot at the end of a bar onto another entry to add a dependency.": "Drag bars to move them, drag their edges to change start or end. Drag the dot at the end of a bar onto another entry to add a dependency.",
+  "End of the date range": "End of the date range",
+  "Group color": "Group color",
+  "Move dependent entries along": "Move dependent entries along",
+  "No entries yet.": "No entries yet.",
+  "No grouping": "No grouping",
+  "Remove dependency": "Remove dependency",
+  "Show in timeline": "Show in timeline",
+  "Undo (Ctrl+Z)": "Undo (Ctrl+Z)",
+  "{{count}} dependencies in conflict": "{{count}} dependencies in conflict",
+  "{{count}} entries without date – drag in their row to plan them": "{{count}} entries without date – drag in their row to plan them",
+  "Project plan with periods, milestones and dependencies": "Project plan with periods, milestones and dependencies"
 }

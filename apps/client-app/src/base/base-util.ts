@@ -230,9 +230,37 @@ export function sanitizeViewConfig(input: unknown): IViewConfig {
     }
     out.propertyWidths = widths;
   }
-  for (const key of ["groupByPropertyId", "datePropertyId"]) {
+  for (const key of ["groupByPropertyId", "datePropertyId", "dayPropertyId", "slotPropertyId", "colorPropertyId", "endPropertyId"]) {
     if (typeof c[key] === "string") out[key] = str(c[key]);
   }
+  // Wochenplan (fehlte bisher in der App: Einstellungen gingen beim Speichern verloren)
+  if (c.scheduleMode === "weekly" || c.scheduleMode === "dated") out.scheduleMode = c.scheduleMode;
+  if (typeof c.showWeekend === "boolean") out.showWeekend = c.showWeekend;
+  if (c.slotTimes && typeof c.slotTimes === "object" && !Array.isArray(c.slotTimes)) {
+    const time = /^([01]\d|2[0-3]):[0-5]\d$/;
+    const times: Record<string, { start: string; end?: string }> = {};
+    for (const [k, v] of Object.entries(c.slotTimes as Record<string, any>).slice(0, 200)) {
+      if (!v || !time.test(v.start)) continue;
+      times[k.slice(0, 40)] = time.test(v.end) ? { start: v.start, end: v.end } : { start: v.start };
+    }
+    out.slotTimes = times;
+  }
+  // Zeitleiste
+  if (Array.isArray(c.dependencies)) {
+    const seen = new Set<string>();
+    out.dependencies = c.dependencies
+      .map((d: any) => ({ from: str(d?.from, 80), to: str(d?.to, 80) }))
+      .filter((d: any) => {
+        if (!d.from || !d.to || d.from === d.to) return false;
+        const k = `${d.from}>${d.to}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
+      .slice(0, 1000);
+  }
+  if (typeof c.shiftDependents === "boolean") out.shiftDependents = c.shiftDependents;
+  if (["day", "week", "month", "year"].includes(c.timelineScale)) out.timelineScale = c.timelineScale;
   if (Array.isArray(c.hiddenGroups)) {
     out.hiddenGroups = c.hiddenGroups.map((v: unknown) => str(v)).filter(Boolean).slice(0, 200);
   }

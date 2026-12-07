@@ -1,5 +1,5 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
-export type BaseTemplate = "table" | "kanban" | "calendar" | "form" | "timetable" | "roster";
+export type BaseTemplate = "table" | "kanban" | "calendar" | "form" | "timetable" | "roster" | "timeline";
 
 export type PropertyType =
   | "text"
@@ -22,7 +22,16 @@ export const PROPERTY_TYPES: PropertyType[] = [
   "formula",
 ];
 
-export type ViewType = "table" | "kanban" | "calendar" | "schedule";
+export type ViewType = "table" | "kanban" | "calendar" | "schedule" | "timeline";
+
+/** Zeitleiste: Maßstab (Breite eines Tages) */
+export type TimelineScale = "day" | "week" | "month" | "year";
+
+/** Zeitleiste: "to" beginnt erst, wenn "from" fertig ist. */
+export interface ITimelineLink {
+  from: string;
+  to: string;
+}
 
 export const OPTION_COLORS = [
   "gray",
@@ -97,6 +106,14 @@ export interface IViewConfig {
   colorPropertyId?: string;
   /** Wochenplan (dated): Samstag und Sonntag zeigen */
   showWeekend?: boolean;
+  /** Zeitleiste: eigene Ende-Spalte (sonst Ende des Zeitraums in datePropertyId) */
+  endPropertyId?: string;
+  /** Zeitleiste: Abhängigkeiten zwischen Einträgen */
+  dependencies?: ITimelineLink[];
+  /** Zeitleiste: Nachfolger beim Verschieben automatisch mitschieben */
+  shiftDependents?: boolean;
+  /** Zeitleiste: Standard-Maßstab */
+  timelineScale?: TimelineScale;
 }
 
 export interface ISlotTime {

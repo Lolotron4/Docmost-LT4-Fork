@@ -584,6 +584,7 @@ const TEMPLATE_EXCLUDED_SLASH_ITEMS = new Set([
   "Calendar",
   "Timetable",
   "Duty roster",
+  "Timeline",
   "Form",
   "SharePoint file"
 ]);

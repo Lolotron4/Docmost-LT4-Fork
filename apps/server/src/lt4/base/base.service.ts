@@ -216,6 +216,23 @@ export class BaseService {
         },
       });
       props.push({ id: shortId('p'), name: L('Zuständig', 'Assignee'), type: 'text' });
+    } else if (template === 'timeline') {
+      dateId = shortId('p');
+      statusId = shortId('p');
+      props.push({ id: dateId, name: L('Zeitraum', 'Period'), type: 'date' });
+      props.push({
+        id: statusId,
+        name: 'Status',
+        type: 'select',
+        typeOptions: {
+          options: [
+            { id: shortId('o'), name: L('Geplant', 'Planned'), color: 'gray' },
+            { id: shortId('o'), name: L('In Arbeit', 'In progress'), color: 'blue' },
+            { id: shortId('o'), name: L('Erledigt', 'Done'), color: 'green' },
+          ],
+        },
+      });
+      props.push({ id: shortId('p'), name: L('Zuständig', 'Assignee'), type: 'text' });
     } else if (template === 'calendar') {
       dateId = shortId('p');
       props.push({ id: dateId, name: L('Datum', 'Date'), type: 'date' });
@@ -253,6 +270,12 @@ export class BaseService {
       views.push({ name: L('Board', 'Board'), type: 'kanban', config: { groupByPropertyId: statusId } });
     } else if (template === 'calendar') {
       views.push({ name: L('Kalender', 'Calendar'), type: 'calendar', config: { datePropertyId: dateId } });
+    } else if (template === 'timeline') {
+      views.push({
+        name: L('Zeitleiste', 'Timeline'),
+        type: 'timeline',
+        config: { datePropertyId: dateId, colorPropertyId: statusId },
+      });
     }
     views.push({ name: L('Tabelle', 'Table'), type: 'table', config: {} });
 
@@ -265,7 +288,7 @@ export class BaseService {
         .execute();
     }
 
-    if (template === 'table' || template === 'form') {
+    if (template === 'table' || template === 'form' || template === 'timeline') {
       pos = null;
       for (let i = 0; i < 3; i++) {
         pos = generateJitteredKeyBetween(pos, null);
