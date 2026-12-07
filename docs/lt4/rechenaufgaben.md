@@ -84,8 +84,11 @@ zieht andere Beispielzahlen.
 
 - Lernende tippen ihre Ergebnisse ein (Enter = prüfen). Nach *Prüfen* werden
   richtige Zeilen grün, falsche rot markiert, dazu „x von y richtig“.
-- Im Bearbeitungsmodus sieht die Lehrkraft ihre eigenen Zahlen samt Lösungen.
-  Der Würfel in der Kopfzeile zeigt andere Beispielzahlen.
+- Lesende sehen die Lösungen nie von selbst, nur über *Lösung zeigen*, wenn
+  das erlaubt ist.
+- Im Bearbeitungsmodus sieht die Lehrkraft ihre eigenen Zahlen. Die Lösungen
+  sind ausgeblendet (z. B. zum Zeigen am Beamer) und lassen sich über das
+  **Auge** in der Kopfzeile einblenden. Der Würfel zeigt andere Beispielzahlen.
 - Über das **Diagramm-Symbol** sehen Schreibberechtigte alle Ergebnisse: pro
   Person (bzw. Gruppe) die Eingaben mit richtig/falsch. Beim Überfahren
   erscheinen die Aufgabe mit den Zahlen dieser Person und die Lösung.
