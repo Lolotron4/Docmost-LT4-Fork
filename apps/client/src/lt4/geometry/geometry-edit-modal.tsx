@@ -80,6 +80,7 @@ export default function GeometryEditModal({ opened, attrs: saved, onClose, onSav
           <TextInput
             label={t("Unit")}
             description={t("e.g. cm – shown with lengths and areas")}
+            inputWrapperOrder={["label", "input", "description", "error"]}
             value={settings.unit}
             maxLength={10}
             onChange={(e) => set("unit", e.currentTarget.value)}
