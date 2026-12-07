@@ -6,6 +6,8 @@ import {
   IconTable,
   IconLayoutKanban,
   IconCalendar,
+  IconCalendarUser,
+  IconCalendarWeek,
   IconForms,
   IconTemplate,
 } from "@tabler/icons-react";
@@ -133,6 +135,24 @@ export function EmptyPageGetStarted({
             color: "orange",
             onClick: () =>
               convertMutation.mutate({ pageId, template: "calendar" }),
+            disabled: convertMutation.isPending,
+          },
+          {
+            key: "timetable",
+            label: t("Timetable"),
+            icon: IconCalendarWeek,
+            color: "teal",
+            onClick: () =>
+              convertMutation.mutate({ pageId, template: "timetable" }),
+            disabled: convertMutation.isPending,
+          },
+          {
+            key: "roster",
+            label: t("Duty roster"),
+            icon: IconCalendarUser,
+            color: "grape",
+            onClick: () =>
+              convertMutation.mutate({ pageId, template: "roster" }),
             disabled: convertMutation.isPending,
           },
           ...(isBetaBaseForms()

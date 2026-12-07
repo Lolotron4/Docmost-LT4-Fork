@@ -13,6 +13,7 @@ import type {
   ViewType,
 } from "../../../client/src/lt4/base/types/base.types";
 import { shortId } from "./base-util";
+import { presetSlots, WEEKDAY_OPTION_NAMES } from "../../../client/src/lt4/base/schedule.utils";
 
 export interface LocalBase {
   format: "lt4-base";
@@ -56,7 +57,7 @@ export function normalizeBase(raw: any): LocalBase {
   }
   out.properties.sort((a, b) => (a.isPrimary !== b.isPrimary ? (a.isPrimary ? -1 : 1) : cmp(a, b)));
   out.views = (Array.isArray(raw.views) ? raw.views : [])
-    .filter((v: any) => v && typeof v.id === "string" && ["table", "kanban", "calendar"].includes(v.type))
+    .filter((v: any) => v && typeof v.id === "string" && ["table", "kanban", "calendar", "schedule"].includes(v.type))
     .map((v: any) => ({ id: v.id, name: String(v.name ?? "Tabelle"), type: v.type, position: String(v.position ?? "a0"), config: v.config ?? {} }))
     .sort(cmp);
   if (!out.views.length) out.views.push({ id: crypto.randomUUID(), name: "Tabelle", type: "table", position: "a0", config: {} });
@@ -135,11 +136,43 @@ export function templateBase(template: BaseTemplate = "table"): LocalBase {
   const base = emptyBase();
   const ts = new Date().toISOString();
   const props: Omit<IBaseProperty, "position">[] = [
-    { id: shortId("p"), name: "Name", type: "text", typeOptions: null, isPrimary: true },
+    {
+      id: shortId("p"),
+      name: template === "timetable" ? "Fach" : template === "roster" ? "Person" : "Name",
+      type: "text",
+      typeOptions: null,
+      isPrimary: true,
+    },
   ];
   let statusId: string | null = null;
   let dateId: string | null = null;
-  if (template === "kanban") {
+  let schedule: IBaseView["config"] | null = null;
+  if (template === "timetable" || template === "roster") {
+    const slots = presetSlots(template === "timetable" ? "school" : "shifts", () => shortId("o"), (i) =>
+      template === "roster" ? (["yellow", "orange", "violet"][i] ?? "gray") : "gray",
+    );
+    const slotId = shortId("p");
+    if (template === "timetable") {
+      const dayId = shortId("p");
+      props.push({
+        id: dayId,
+        name: "Tag",
+        type: "select",
+        isPrimary: false,
+        typeOptions: { options: WEEKDAY_OPTION_NAMES.slice(0, 5).map((name) => ({ id: shortId("o"), name, color: "gray" })) },
+      });
+      props.push({ id: slotId, name: "Stunde", type: "select", isPrimary: false, typeOptions: { options: slots.options } });
+      props.push({ id: shortId("p"), name: "Raum", type: "text", typeOptions: null, isPrimary: false });
+      props.push({ id: shortId("p"), name: "Lehrkraft", type: "text", typeOptions: null, isPrimary: false });
+      schedule = { scheduleMode: "weekly", dayPropertyId: dayId, slotPropertyId: slotId, slotTimes: slots.slotTimes };
+    } else {
+      dateId = shortId("p");
+      props.push({ id: dateId, name: "Datum", type: "date", typeOptions: { includeTime: false }, isPrimary: false });
+      props.push({ id: slotId, name: "Schicht", type: "select", isPrimary: false, typeOptions: { options: slots.options } });
+      props.push({ id: shortId("p"), name: "Aufgabe", type: "text", typeOptions: null, isPrimary: false });
+      schedule = { scheduleMode: "dated", datePropertyId: dateId, slotPropertyId: slotId, slotTimes: slots.slotTimes, showWeekend: true };
+    }
+  } else if (template === "kanban") {
     statusId = shortId("p");
     props.push({
       id: statusId,
@@ -169,7 +202,8 @@ export function templateBase(template: BaseTemplate = "table"): LocalBase {
     base.properties.push({ ...p, position: pos });
   }
   const views: { name: string; type: ViewType; config: IBaseView["config"] }[] = [];
-  if (template === "kanban") views.push({ name: "Board", type: "kanban", config: { groupByPropertyId: statusId! } });
+  if (schedule) views.push({ name: template === "timetable" ? "Stundenplan" : "Dienstplan", type: "schedule", config: schedule });
+  else if (template === "kanban") views.push({ name: "Board", type: "kanban", config: { groupByPropertyId: statusId! } });
   else if (template === "calendar") views.push({ name: "Kalender", type: "calendar", config: { datePropertyId: dateId! } });
   views.push({ name: "Tabelle", type: "table", config: {} });
   pos = null;
