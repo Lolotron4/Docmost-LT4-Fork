@@ -365,20 +365,9 @@ export function layoutMindmap(
     if (layout === 'right') {
       placeKidsH(root, rootBox, 1, kids);
     } else {
-      // Im Uhrzeigersinn: erste Hälfte rechts (oben nach unten), Rest links (unten nach oben),
-      // Aufteilung nach Höhe, damit beide Seiten ähnlich groß sind.
-      const heights = kids.map((k) => extent.get(k.topic.id) ?? 0);
-      const all = heights.reduce((a, b) => a + b, 0);
-      let acc = 0;
-      let split = kids.length;
-      for (let i = 0; i < kids.length; i++) {
-        if (i > 0 && acc + heights[i] / 2 > all / 2) {
-          split = i;
-          break;
-        }
-        acc += heights[i];
-      }
-      if (kids.length > 1 && split >= kids.length) split = kids.length - 1;
+      // Im Uhrzeigersinn: erste Hälfte der Hauptäste rechts (oben nach unten),
+      // der Rest links (unten nach oben)
+      const split = Math.ceil(kids.length / 2);
       placeKidsH(root, rootBox, 1, kids.slice(0, split));
       placeKidsH(root, rootBox, -1, kids.slice(split).reverse());
     }

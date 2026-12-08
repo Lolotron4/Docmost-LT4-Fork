@@ -57,7 +57,7 @@ Das Zahnrad öffnet die Einstellungen:
 
 Über den Download-Knopf: **Als PNG** oder **Als SVG herunterladen** (immer komplett ausgeklappt) und **Als Gliederung kopieren** (eingerückter Text für Word, E-Mail oder Chat).
 
-In Word-, HTML- und Markdown-Exporten der Seite erscheint die Mindmap als eingerückte Liste. Öffentliche Freigaben und der Seitenverlauf zeigen die Mindmap als Bild-Ansicht (nur lesen).
+In Word-, HTML- und Markdown-Exporten der Seite erscheint die Mindmap als eingerückte Liste. Öffentliche Freigaben und der Seitenverlauf zeigen die Mindmap zum Ansehen (verschieben, zoomen, einklappen, aber nicht ändern).
 
 ## Wo die Mindmap gespeichert wird
 

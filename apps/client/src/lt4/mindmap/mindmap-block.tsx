@@ -238,7 +238,12 @@ export default function MindmapBlock(props: MindmapBlockProps) {
   }, [res, ensureVisible]);
 
   // ---------- Änderungen ----------
-  const focusArea = () => areaRef.current?.focus({ preventScroll: true });
+  const focusArea = () => {
+    // Nicht das Textfeld eines gerade neu angelegten Punktes verdrängen
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.tagName === "TEXTAREA" && areaRef.current?.contains(active)) return;
+    areaRef.current?.focus({ preventScroll: true });
+  };
 
   const startEdit = useCallback(
     (id: string, initial?: string, isNew = false) => {
@@ -428,7 +433,7 @@ export default function MindmapBlock(props: MindmapBlockProps) {
     [editingId, draft, store, tree],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!editingId) return;
     const ta = textareaRef.current;
     if (!ta) return;
@@ -811,7 +816,7 @@ export default function MindmapBlock(props: MindmapBlockProps) {
                 rx={4}
                 fill={peerList[0].color}
               />
-              <text x={6} y={12.5} fontSize={11} fontWeight={600} fill="#fff">
+              <text x={6} y={12.5} fontSize={11} fontWeight={600} fill={readableOn(peerList[0].color)}>
                 {peerLabel(peerList, t)}
               </text>
             </g>
@@ -1148,4 +1153,13 @@ function peerLabel(list: MindmapPeer[], t: (k: string) => string) {
 function truncate(s: string, n: number) {
   const one = s.replace(/\s+/g, " ").trim();
   return one.length > n ? `${one.slice(0, n - 1)}…` : one;
+}
+
+/** Schwarz oder Weiß, je nachdem was auf der Farbe besser lesbar ist */
+function readableOn(color: string) {
+  const m = /^#?([0-9a-f]{6})/i.exec(color);
+  if (!m) return "#fff";
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? "#1a1b1e" : "#fff";
 }
