@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.27.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.15.0</p>
+    <p><b>LT4-Docs v1.28.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.16.0</p>
 </div>
 <br />
 
@@ -57,6 +57,7 @@ Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 - **Themes** und freier Farbwähler im Editor
 - **Offline-Lesen und App-Installation (PWA)** ([Anleitung](docs/lt4/offline-pwa.md))
 - **Präsentationsmodus live**: Seite als Folien zeigen, Umfragen und Timer laufen mit, Lehrkraft präsentiert und alle folgen auf ihren Geräten, inkl. Laserpointer ([Anleitung](docs/lt4/praesentation.md))
+- **Vorlesen**: ganze Seite oder markierten Text von der Sprachausgabe des Browsers vorlesen lassen, mit Mitlese-Markierung, Geschwindigkeit und Stimmenwahl ([Anleitung](docs/lt4/vorlesen-sprachaufnahme.md))
 - **Minecraft-Server-Status** als Block: zeigt live, ob ein Java- oder Bedrock-Server läuft, wer spielt, MOTD und Version, auch auf öffentlichen Links ([Anleitung](docs/lt4/minecraft-status.md))
 
 ### Lern- und Übungsblöcke für den Unterricht
@@ -69,6 +70,7 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 | Auswahlfragen | Single und Multiple Choice | [auswahlfragen.md](docs/lt4/auswahlfragen.md) |
 | Zuordnen | Paare und Reihenfolgen per Drag & Drop | [zuordnen.md](docs/lt4/zuordnen.md) |
 | Freitext | Offene Antworten mit Feedback und Punkten | [freitext.md](docs/lt4/freitext.md) |
+| Sprachaufnahme | Mündliche Antworten (z. B. Aussprache, Vortrag) direkt im Browser aufnehmen und abgeben; Text zum Nachsprechen mit Vorlesen; Lehrkraft hört an, gibt Feedback und Punkte | [vorlesen-sprachaufnahme.md](docs/lt4/vorlesen-sprachaufnahme.md) |
 | Peer-Feedback | Lernende bewerten Freitext-Antworten gegenseitig nach Kriterien, auf Wunsch anonym; die Lehrkraft verteilt und sieht alles | [peer-feedback.md](docs/lt4/peer-feedback.md) |
 | Lernkarten | Karteikarten mit Wiederholung nach Lernstand | [lernkarten.md](docs/lt4/lernkarten.md) |
 | Umfragen | Abstimmungen und Terminumfragen, auf Wunsch anonym | [umfragen.md](docs/lt4/umfragen.md) |

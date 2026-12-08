@@ -42,6 +42,8 @@ import {
   IconStrikethrough,
   IconTable,
   IconUnderline,
+  IconVolume,
+  IconPlayerStopFilled,
 } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
 import { buildExtensions } from "./extensions";
@@ -51,6 +53,10 @@ import { loadDoc, saveDoc, useStore } from "../lib/store";
 import { WHITEBOARD_PAGE_KEY } from "./whiteboard-view";
 import type { PageMeta, PmDoc } from "../lib/types";
 import { errorText } from "../lib/native";
+import ReadAloudBar from "../../../client/src/lt4/read-aloud/read-aloud-bar";
+import { attachReadAloudHighlight } from "../../../client/src/lt4/read-aloud/read-aloud-highlight";
+import { readAloudEditor } from "../../../client/src/lt4/read-aloud/read-aloud";
+import { readAloud, ttsSupported, useReadAloud } from "../../../client/src/lt4/read-aloud/speech";
 
 const SWATCHES = [
   "#000000", "#868e96", "#e03131", "#e8590c", "#f08c00", "#2f9e44",
@@ -146,6 +152,26 @@ function ColorButton({
   );
 }
 
+// LT4: Seite (oder markierten Text) vorlesen – Sprachausgabe des Systems
+function ReadAloudButton({ editor, title }: { editor: Editor; title?: string }) {
+  const s = useReadAloud();
+  if (!ttsSupported()) return null;
+  const active = s.status !== "idle";
+  return (
+    <Btn
+      label={active ? "Vorlesen beenden" : "Vorlesen (Auswahl oder ganze Seite)"}
+      icon={active ? IconPlayerStopFilled : IconVolume}
+      active={active}
+      onClick={() => {
+        if (active) return readAloud.stop();
+        const sel = !editor.state.selection.empty;
+        const r = readAloudEditor(editor, { title, selectionOnly: sel, uiLang: "de-DE" });
+        if (r === "empty") notifications.show({ message: "Hier gibt es keinen Text zum Vorlesen." });
+      }}
+    />
+  );
+}
+
 function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => void }) {
   const s = useEditorState({
     editor,
@@ -179,6 +205,7 @@ function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => void }) {
     <Group gap={2} wrap="wrap" className="lt4-toolbar lt4-toolbar-pad">
       <Btn label="Rückgängig" icon={IconArrowBackUp} onClick={() => c().undo().run()} disabled={!s.canUndo} />
       <Btn label="Wiederholen" icon={IconArrowForwardUp} onClick={() => c().redo().run()} disabled={!s.canRedo} />
+      <ReadAloudButton editor={editor} />
       <Divider orientation="vertical" mx={4} />
       <Btn label="Überschrift 1" icon={IconH1} active={s.h1} onClick={() => c().toggleHeading({ level: 1 }).run()} />
       <Btn label="Überschrift 2" icon={IconH2} active={s.h2} onClick={() => c().toggleHeading({ level: 2 }).run()} />
@@ -340,6 +367,16 @@ function LoadedEditor({ page, doc }: { page: PageMeta; doc: PmDoc }) {
     }
   };
 
+  // LT4: Markierung beim Vorlesen; Seitenwechsel beendet das Vorlesen
+  useEffect(() => {
+    if (!editor) return;
+    const detach = attachReadAloudHighlight(editor);
+    return () => {
+      detach();
+      readAloud.stop();
+    };
+  }, [editor]);
+
   if (!editor) return null;
   return (
     <Stack gap="xs" className="lt4-editor">
@@ -378,6 +415,7 @@ function LoadedEditor({ page, doc }: { page: PageMeta; doc: PmDoc }) {
         <ColumnsMenu editor={editor} container={wrap} />
         <TableMenu editor={editor} container={wrap} />
       </div>
+      <ReadAloudBar />
     </Stack>
   );
 }

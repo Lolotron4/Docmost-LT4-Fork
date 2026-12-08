@@ -20,6 +20,7 @@ import {
   Whiteboard,
   Poll,
   Freetext,
+  VoiceAnswer,
   Flashcards,
   Matching,
   Timer,
@@ -68,6 +69,7 @@ import QuizView from "./quiz-view";
 import WhiteboardView from "./whiteboard-view";
 import PollView from "./poll-view";
 import FreetextView from "./freetext-view";
+import VoiceView from "./voice-view";
 import FlashcardsView from "./flashcards-view";
 import MatchingView from "./matching-view";
 import TimerView from "./timer-view";
@@ -129,6 +131,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Whiteboard.configure({ view: WhiteboardView }),
     Poll.configure({ view: PollView }),
     Freetext.configure({ view: FreetextView }),
+    VoiceAnswer.configure({ view: VoiceView }),
     Flashcards.configure({ view: FlashcardsView }),
     Matching.configure({ view: MatchingView }),
     Timer.configure({ view: TimerView }),
