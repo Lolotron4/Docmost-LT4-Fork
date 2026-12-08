@@ -35,6 +35,7 @@ import {
   pollVisibleOptions,
 } from '../poll/poll-utils';
 import { formatFreetextPoints, freetextMaxPoints } from '../freetext/freetext-utils';
+import { voiceToPlainText } from '../voice-answer/voice-answer-utils';
 import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
 import { timerToPlainText } from '../timer/timer-utils';
@@ -400,6 +401,14 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
       state.text('____________________________________________________________');
       state.closeBlock(node);
     }
+  },
+  // LT4: Sprachaufnahme als Arbeitsblatt (Aufgabe + Text, ohne Erwartungshorizont)
+  voiceAnswer(state, node) {
+    const lines = voiceToPlainText(node.attrs as any).split('\n');
+    lines.forEach((line, i) => {
+      if (line) state.text(line, i === 0 ? { bold: true } : undefined);
+      state.closeBlock(node);
+    });
   },
   // LT4: Lernkarten als Liste "Vorderseite – Rückseite"
   flashcards(state, node) {

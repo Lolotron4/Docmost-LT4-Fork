@@ -90,6 +90,8 @@ export function useBlockLabel() {
         return t("Matching");
       case "freetext":
         return t("Free text answer");
+      case "voiceAnswer":
+        return t("Voice recording");
       case "plot":
         return t("Functions");
       case "mathtask":

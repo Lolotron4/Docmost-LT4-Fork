@@ -32,6 +32,7 @@ import {
 import { LinkSelector } from "@/features/editor/components/bubble-menu/link-selector.tsx";
 import { useTranslation } from "react-i18next";
 import { useAiAssistantAllowed } from "@/lt4/ai/hooks/use-ai-allowed";
+import { ReadAloudSelectionButton } from "@/lt4/read-aloud/read-aloud-controls";
 import {
   showAiMenuAtom,
   showLinkMenuAtom,
@@ -271,6 +272,9 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
         )}
 
         <LinkSelector />
+
+        {/* LT4: markierten Text vorlesen */}
+        <ReadAloudSelectionButton editor={props.editor} radius="6px" />
 
         <Tooltip label={t(selectionAction)} withArrow withinPortal={false}>
           <ActionIcon
