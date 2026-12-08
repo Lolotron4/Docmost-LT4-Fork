@@ -19,6 +19,7 @@ import {
   Quiz,
   Whiteboard,
   Poll,
+  Seating,
   Freetext,
   Flashcards,
   Matching,
@@ -67,6 +68,7 @@ import ClozeView from "./cloze-view";
 import QuizView from "./quiz-view";
 import WhiteboardView from "./whiteboard-view";
 import PollView from "./poll-view";
+import SeatingView from "./seating-view";
 import FreetextView from "./freetext-view";
 import FlashcardsView from "./flashcards-view";
 import MatchingView from "./matching-view";
@@ -128,6 +130,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Quiz.configure({ view: QuizView }),
     Whiteboard.configure({ view: WhiteboardView }),
     Poll.configure({ view: PollView }),
+    Seating.configure({ view: SeatingView }),
     Freetext.configure({ view: FreetextView }),
     Flashcards.configure({ view: FlashcardsView }),
     Matching.configure({ view: MatchingView }),

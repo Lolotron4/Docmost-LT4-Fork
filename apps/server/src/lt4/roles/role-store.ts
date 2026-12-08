@@ -32,6 +32,7 @@ export const LT4_PERMISSIONS = [
   'api', // API-Schlüssel aller Personen verwalten
   'audit', // Audit-Log lesen
   'page_stats', // Seitenstatistik aller Seiten mit Namen der Lesenden sehen
+  'attendance', // Anwesenheit in allen Sitzplänen sehen und eintragen (sonst nur auf Seiten, die man bearbeiten darf)
   'grades', // Notenübersicht aller Bereiche sehen (sonst nur Seiten, die man bearbeiten darf)
   'webhooks', // Webhooks (Discord & Co.) einrichten
   'backups', // Sicherungen erstellen, herunterladen und wiederherstellen

@@ -77,6 +77,7 @@ import {
   Quiz,
   Whiteboard,
   Poll,
+  Seating,
   Freetext,
   Flashcards,
   Matching,
@@ -121,6 +122,7 @@ import ClozeView from "@/lt4/cloze/cloze-view";
 import QuizView from "@/lt4/quiz/quiz-view";
 import WhiteboardView from "@/lt4/whiteboard/whiteboard-view";
 import PollView from "@/lt4/poll/poll-view";
+import SeatingView from "@/lt4/seating/seating-view";
 import FreetextView from "@/lt4/freetext/freetext-view";
 import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
@@ -499,6 +501,10 @@ export const mainExtensions = [
   // LT4: Umfragen und Abstimmungen
   Poll.configure({
     view: PollView,
+  }),
+  // LT4: Sitzplan & Anwesenheit
+  Seating.configure({
+    view: SeatingView,
   }),
   // LT4: Freitext-Antworten mit Feedback und Punkten
   Freetext.configure({

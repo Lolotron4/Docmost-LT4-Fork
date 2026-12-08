@@ -16,6 +16,8 @@ import {
   IconCircleDot,
   IconSquareCheck,
   IconChartBar,
+  IconArmchair,
+  IconDice5,
   IconCalendarStats,
   IconWriting,
   IconCards,
@@ -295,6 +297,23 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconChartBar,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertPoll({ kind: "single" }).run(),
+    },
+    {
+      // LT4: Sitzplan & Anwesenheit
+      title: "Seating plan",
+      description: "Seating plan to drag, attendance list and random groups.",
+      searchTerms: ["sitzplan", "seating", "anwesenheit", "attendance", "klassenbuch", "fehlzeiten", "klasse", "sitzordnung", "anwesenheitsliste"],
+      icon: IconArmchair,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertSeating().run(),
+    },
+    {
+      title: "Random groups",
+      description: "Split people into random groups or draw a random person.",
+      searchTerms: ["zufallsgruppen", "gruppen", "gruppeneinteilung", "zufall", "random", "groups", "auslosen", "losen", "teams"],
+      icon: IconDice5,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertSeating({ title: "Gruppen", tab: "groups" }).run(),
     },
     {
       title: "Date poll",

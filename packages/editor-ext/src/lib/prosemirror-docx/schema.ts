@@ -34,6 +34,7 @@ import {
   pollOptionLabel,
   pollVisibleOptions,
 } from '../poll/poll-utils';
+import { normalizeSeatingAttrs, seatingToPlainText } from '../seating/seating-utils';
 import { formatFreetextPoints, freetextMaxPoints } from '../freetext/freetext-utils';
 import { flashcardUsableCards, normalizeFlashcards } from '../flashcards/flashcards-utils';
 import { matchingTask, matchingToPlainLines } from '../matching/matching-utils';
@@ -365,6 +366,14 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
         state.text(`☐ ${quizLetter(j)}) ${o.text}`);
         state.closeBlock(node);
       });
+    });
+  },
+  // LT4: Sitzplan als Textzeilen (ohne Anwesenheit)
+  seating(state, node) {
+    const lines = seatingToPlainText(normalizeSeatingAttrs(node.attrs)).split('\n');
+    lines.forEach((line, i) => {
+      state.text(line, i === 0 ? { bold: true } : undefined);
+      state.closeBlock(node);
     });
   },
   // LT4: Umfrage als Liste der Optionen (ohne Stimmen)
