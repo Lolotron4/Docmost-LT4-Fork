@@ -6,7 +6,7 @@ import {
   pushCategoryOf,
   renderPushText,
 } from './push-text';
-import { isAllowedPushEndpoint, normalizePairCode } from './push.service';
+import { isAllowedPushEndpoint, normalizePairCode, proxyFor } from './push.service';
 
 describe('LT4 Push', () => {
   it('normalisiert Einstellungen mit Standardwerten', () => {
@@ -78,5 +78,13 @@ describe('LT4 Push', () => {
   it('normalisiert Kopplungscodes', () => {
     expect(normalizePairCode('abcd-ef23')).toBe('ABCDEF23');
     expect(normalizePairCode(' AB CD EF 23 ')).toBe('ABCDEF23');
+  });
+
+  it('nutzt den Proxy nur außerhalb von NO_PROXY', () => {
+    const env = { HTTPS_PROXY: 'http://proxy:3128', NO_PROXY: 'localhost,.intern.de' } as any;
+    expect(proxyFor('https://fcm.googleapis.com/x', env)).toBe('http://proxy:3128');
+    expect(proxyFor('https://localhost:8443/x', env)).toBeUndefined();
+    expect(proxyFor('https://push.intern.de/x', env)).toBeUndefined();
+    expect(proxyFor('https://fcm.googleapis.com/x', {} as any)).toBeUndefined();
   });
 });

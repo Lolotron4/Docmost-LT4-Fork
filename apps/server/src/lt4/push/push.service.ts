@@ -91,6 +91,24 @@ export function normalizePairCode(code: string): string {
   return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
+/** Proxy aus HTTPS_PROXY, außer der Host steht in NO_PROXY. */
+export function proxyFor(endpoint: string, env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const proxy = env.HTTPS_PROXY || env.https_proxy;
+  if (!proxy) return undefined;
+  let host = '';
+  try {
+    host = new URL(endpoint).hostname.toLowerCase();
+  } catch {
+    return proxy;
+  }
+  const noProxy = (env.NO_PROXY || env.no_proxy || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase().replace(/^\*?\./, ''))
+    .filter(Boolean);
+  if (noProxy.includes('*')) return undefined;
+  return noProxy.some((h) => host === h || host.endsWith(`.${h}`)) ? undefined : proxy;
+}
+
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
 const APP_POLL_SECONDS = 30;
@@ -425,17 +443,19 @@ export class PushService {
       this.pendingAppTests.delete(device.id);
     }
 
-    const since = device.cursorAt ? new Date(device.cursorAt) : new Date();
     const rows = await this.notificationQuery()
       .where('notifications.userId', '=', user.id)
-      .where('notifications.createdAt', '>', since)
+      .where(
+        'notifications.createdAt',
+        '>',
+        sql<Date>`COALESCE((SELECT cursor_at FROM lt4_push_devices WHERE id = ${device.id}), now())`,
+      )
       .orderBy('notifications.createdAt', 'asc')
       .limit(20)
       .execute();
 
-    let cursor = since;
+    const lastId = rows.length ? rows[rows.length - 1].id : null;
     if (this.isEnabled() && rows.length) {
-      cursor = new Date(rows[rows.length - 1].createdAt);
       const settings = this.settingsOf(user);
       const online = settings.skipWhenOnline ? await this.isOnline(user.id) : false;
       const accessible = await this.accessiblePages(user.id, rows);
@@ -449,7 +469,14 @@ export class PushService {
 
     await this.db
       .updateTable('lt4PushDevices')
-      .set({ cursorAt: cursor, lastUsedAt: new Date() })
+      .set({
+        // Zeitstempel direkt aus der DB übernehmen (Mikrosekunden), sonst käme die
+        // letzte Meldung wegen gerundeter JS-Zeit beim nächsten Abholen noch einmal.
+        cursorAt: lastId
+          ? sql`(SELECT created_at FROM notifications WHERE id = ${lastId})`
+          : sql`COALESCE(cursor_at, now())`,
+        lastUsedAt: new Date(),
+      })
       .where('id', '=', device.id)
       .execute();
     return { messages, pollSeconds: APP_POLL_SECONDS };
@@ -538,7 +565,7 @@ export class PushService {
     if (!device.endpoint || !device.p256dh || !device.auth) return false;
     try {
       const keys = await this.getVapidKeys();
-      const proxy = process.env.HTTPS_PROXY || process.env.https_proxy || undefined;
+      const proxy = proxyFor(device.endpoint);
       await webpush.sendNotification(
         { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
         JSON.stringify({

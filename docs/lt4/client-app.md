@@ -134,6 +134,13 @@ haben keinen Zugriff auf die lokalen Daten.
 
 Direktes Hochladen aus dem Client und ganze Bereiche offline speichern kommen in Phase 2 und 3.
 
+## Benachrichtigungen
+
+Unter **Einstellungen › Benachrichtigungen** lässt sich die App per Kopplungscode mit einem Konto
+auf einem LT4-Server verbinden (ab LT4-Docs v1.28.0). Neue Benachrichtigungen (Aufgaben, Feedback,
+Erwähnungen …) erscheinen dann als System-Meldung, solange die App läuft. Details:
+[Push-Benachrichtigungen](push.md).
+
 ## Technik
 
 - Code: `apps/client-app` (React + Mantine + Tiptap im Tauri-2-WebView), Rust-Teil in
