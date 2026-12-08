@@ -907,6 +907,32 @@ export interface Lt4LearningPathProgress {
   createdAt: Generated<Timestamp>;
 }
 
+// LT4-Fork: Push-Benachrichtigungen
+export interface Lt4PushVapid {
+  id: number;
+  publicKey: string;
+  privateKey: string;
+  createdAt: Generated<Timestamp>;
+}
+
+export interface Lt4PushDevices {
+  id: Generated<string>;
+  workspaceId: string;
+  userId: string;
+  kind: string;
+  label: string | null;
+  endpoint: string | null;
+  p256dh: string | null;
+  auth: string | null;
+  tokenHash: string | null;
+  pairCodeHash: string | null;
+  pairExpiresAt: Timestamp | null;
+  cursorAt: Timestamp | null;
+  failures: Generated<number>;
+  lastUsedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+}
+
 // LT4-Fork: Umfragen
 export interface Lt4PollVotes {
   id: Generated<string>;
@@ -1134,6 +1160,8 @@ export interface DB {
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
   lt4PollVotes: Lt4PollVotes;
+  lt4PushVapid: Lt4PushVapid;
+  lt4PushDevices: Lt4PushDevices;
   lt4LearningPaths: Lt4LearningPaths;
   lt4LearningPathProgress: Lt4LearningPathProgress;
   lt4FreetextAnswers: Lt4FreetextAnswers;

@@ -77,3 +77,38 @@ export const minecraft = {
       edition,
     }),
 };
+
+/** Push: ein mit einem LT4-Server gekoppeltes Konto (Token bleibt in Rust). */
+export interface PushServer {
+  id: string;
+  url: string;
+  label: string;
+  userName: string | null;
+  workspaceName: string | null;
+  enabled: boolean;
+  lastError: string | null;
+  lastOk: number;
+}
+
+export const push = {
+  list: () => invoke<PushServer[]>("push_list"),
+  pair: (url: string, code: string, label: string) =>
+    invoke<PushServer>("push_pair", { url, code, label }),
+  unpair: (id: string) => invoke<void>("push_unpair", { id }),
+  setEnabled: (id: string, enabled: boolean) =>
+    invoke<void>("push_set_enabled", { id, enabled }),
+  pollNow: () => invoke<PushServer[]>("push_poll_now"),
+};
+
+/** Name dieses Geräts für die Geräteliste im Web. */
+export function appDeviceLabel(): string {
+  const ua = navigator.userAgent || "";
+  const os = /Android/i.test(ua)
+    ? "Android"
+    : /Windows/i.test(ua)
+      ? "Windows"
+      : /Mac OS X|Macintosh/i.test(ua)
+        ? "macOS"
+        : "Linux";
+  return `LT4-Docs App · ${os}`;
+}

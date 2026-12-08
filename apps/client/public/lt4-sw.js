@@ -198,3 +198,92 @@ async function networkFirst(request, cacheName, isFile) {
     throw err;
   }
 }
+
+// ---------- Push-Benachrichtigungen (lt4/push) ----------
+// Der Server schickt verschlüsselt {title, body, url, tag}. Ein Klick öffnet die
+// Seite in einem offenen LT4-Docs-Fenster (oder einem neuen).
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "LT4-Docs";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      tag: data.tag || undefined,
+      icon: "/icons/app-icon-192x192.png",
+      badge: "/icons/favicon-32x32.png",
+      data: { url: data.url || "/home" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw = (event.notification.data && event.notification.data.url) || "/home";
+  let target;
+  try {
+    target = new URL(raw, self.location.origin);
+    if (target.origin !== self.location.origin) target = new URL("/home", self.location.origin);
+  } catch {
+    target = new URL("/home", self.location.origin);
+  }
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of windows) {
+        if (new URL(client.url).origin !== self.location.origin) continue;
+        try {
+          await client.focus();
+          if ("navigate" in client) await client.navigate(target.href);
+          return;
+        } catch {
+          // nächstes Fenster probieren
+        }
+      }
+      await self.clients.openWindow(target.href);
+    })(),
+  );
+});
+
+// Abo vom Browser erneuert (selten): neu beim Server anmelden, solange die Sitzung gilt.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const old = event.oldSubscription;
+        const key = old && old.options ? old.options.applicationServerKey : null;
+        if (!key) return;
+        const sub = await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: key,
+        });
+        const json = sub.toJSON();
+        await fetch("/api/lt4-push/subscribe", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            endpoint: json.endpoint,
+            p256dh: json.keys && json.keys.p256dh,
+            auth: json.keys && json.keys.auth,
+          }),
+        });
+        if (old) {
+          await fetch("/api/lt4-push/unsubscribe", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ endpoint: old.endpoint }),
+          });
+        }
+      } catch {
+        // dann bleibt es beim alten Abo / Person schaltet neu ein
+      }
+    })(),
+  );
+});
