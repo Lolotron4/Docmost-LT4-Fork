@@ -35,15 +35,28 @@ Sprache (vorher kommt eine Rückfrage).
 ## Blöcke (wie Scratch)
 
 - Blöcke aus den Kategorien links in den Arbeitsbereich ziehen: **Ereignisse** („Wenn ▶
-  angeklickt“, warten), **Bewegung**, **Stift**, **Sagen & Fragen**, **Steuerung**, **Operatoren**,
+  angeklickt“, warten), **Bewegung**, **Stift**, **Aussehen**, **Klang**, **Fühlen**, **Steuerung**, **Operatoren**,
   **Variablen**, **Listen** und **Eigene Blöcke** (Funktionen). Löschen: Block zurück in die Liste
   ziehen oder Entf.
 - Nach **Ausführen** erscheint die **Bühne** (480 × 360, Mitte = x 0 / y 0): Die Figur bewegt sich,
   dreht sich, zeichnet mit dem Stift und zeigt Sprechblasen. ▶ oben rechts spielt es nochmal ab.
   „sage“ schreibt zusätzlich in die Ausgabe, „frage … und warte“ fragt wie `input()` nach.
+- **Bewegung**: gehen, drehen, gehe zu x/y, gleite in … Sek. zu x/y, ändere/setze x bzw. y,
+  Zufallsposition, „pralle vom Rand ab“ (wie ein Ball), „wird Rand berührt?“ (unter Fühlen).
+- **Aussehen**: sage/denke (auch „für … Sekunden“, Denken als Gedankenblase), 9 eigene Kostüme
+  (Pfeil, Katze, Fisch, Rakete, Ball, Stern, Käfer, Herz, Roboter), „nächstes Kostüm“, Größe
+  ändern/setzen (5–500 %), zeige dich/verstecke dich, 6 Bühnenbilder (Weiß, Koordinatengitter,
+  Himmel, Wiese, Weltraum, Unterwasser), Kostümnummer und Größe als Werte. Pfeil, Rakete und Käfer
+  drehen sich mit der Richtung, Katze und Fisch schauen nur nach links oder rechts.
+- **Stift**: zusätzlich „hinterlasse Abdruck“ (malt die Figur auf die Bühne).
+- **Klang**: Töne (C4–C6 oder eine Zahl, 60 = mittleres C) für … Schläge, Pausen, Instrumente
+  (Klavier, Orgel, Gitarre, Flöte, Synthesizer, Bass), Tempo (Schläge pro Minute), Lautstärke und
+  Geräusche (Piep, Trommel, Klatschen, Glocke, Plopp, Sprung, Laser). Alles wird beim Abspielen der
+  Bühne im Browser erzeugt (WebAudio), es gibt keine Audiodateien. Ton und Pause dauern auf der
+  Bühne so lange wie angegeben.
 - **Tests**: erwartete Ausgabe (alles, was „sage“ ausgibt) und/oder Prüfcode in JavaScript.
-  Variablen heißen wie in den Blöcken; die Figur fragt man mit `lt4Stage.x()`, `lt4Stage.y()` und
-  `lt4Stage.direction()` ab, z. B. `assertEqual(lt4Stage.direction(), 90)`.
+  Variablen heißen wie in den Blöcken; die Figur fragt man mit `lt4Stage.x()`, `lt4Stage.y()`,
+  `lt4Stage.direction()`, `lt4Stage.size()`, `lt4Stage.costumeNumber()` und `lt4Stage.tempo()` ab, z. B. `assertEqual(lt4Stage.direction(), 90)`.
 - Gespeichert wird das Blockprogramm als Text (JSON) im Block; Suche und Word-Export zeigen die
   Beschriftungen der Blöcke.
 
