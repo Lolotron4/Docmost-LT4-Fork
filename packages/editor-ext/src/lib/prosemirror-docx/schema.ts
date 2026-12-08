@@ -44,6 +44,7 @@ import { plotToPlainText } from '../plot/plot-utils';
 import { geometryToPlainText } from '../geometry/geometry-utils';
 import { CODE_RUN_LANGUAGE_LABEL, normalizeCodeRunLanguage } from '../code-run/code-run-utils';
 import { mathTaskToPlainText } from '../mathtask/mathtask-utils';
+import { mindmapToLines } from '../mindmap/mindmap-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -440,6 +441,21 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   plot(state, node) {
     state.text(plotToPlainText(node.attrs as any), { bold: true });
     state.closeBlock(node);
+  },
+  // LT4: Mindmap als eingerückte Gliederung (Titel fett)
+  mindmap(state, node) {
+    const a = node.attrs as any;
+    const lines = mindmapToLines(a.topics ?? [], a.title || 'Mindmap');
+    if (a.title) {
+      state.text(a.title, { bold: true });
+      state.closeBlock(node);
+    }
+    lines.forEach((line, i) => {
+      const depth = i === 0 ? 0 : (line.length - line.trimStart().length) / 2 + 1;
+      const text = i === 0 ? line : line.trimStart().replace(/^- /, '');
+      state.text(`${'    '.repeat(depth)}${i === 0 ? '' : '• '}${text}`, i === 0 ? { bold: true } : undefined);
+      state.closeBlock(node);
+    });
   },
   // LT4: Geometrie-Block als Zeile mit den Objekten
   geometry(state, node) {

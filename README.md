@@ -79,6 +79,7 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 | Rechenaufgaben | Feste Aufgaben oder Zufallszahlen (jede Person eigene Zahlen), automatische Prüfung | [rechenaufgaben.md](docs/lt4/rechenaufgaben.md) |
 | Sitzplan & Anwesenheit | Sitzplan zum Ziehen, Anwesenheit pro Tag mit Auswertung und CSV, Zufallsgruppen und „zufällige Person“ | [sitzplan-anwesenheit.md](docs/lt4/sitzplan-anwesenheit.md) |
 | Whiteboard | Gemeinsames Live-Zeichnen | [whiteboard.md](docs/lt4/whiteboard.md) |
+| Mindmap | Gemeinsam live Ideen sammeln: Punkte per Tastatur oder Ziehen anlegen und ordnen, Farben, Einklappen, drei Anordnungen, Gliederung einfügen, Export als PNG/SVG | [mindmap.md](docs/lt4/mindmap.md) |
 
 **Lernpfade** schalten die Unterseiten einer Seite nacheinander frei: der nächste Schritt öffnet sich erst,
 wenn die Aufgaben davor geschafft sind (Mindestpunktzahl, alles bearbeitet oder „Erledigt“), mit Fortschritt

@@ -93,6 +93,7 @@ export function HistoryEditor({
           "video",
           "excalidraw",
           "whiteboard",
+          "mindmap",
           "drawio",
           "mermaid",
           "mathBlock",
