@@ -98,6 +98,8 @@ export class ShareController {
 
     return {
       ...shareData,
+      // LT4: Darstellung (Breitmodus, Seiteninfos)
+      lt4Display: await this.shareGuard.getDisplay(shareData.share.id),
       features: this.licenseCheckService.resolveFeatures(
         workspace.licenseKey,
         workspace.plan,
@@ -189,9 +191,8 @@ export class ShareController {
     await this.pageAccessService.validateCanEdit(page, user);
 
     // Prevent sharing restricted pages
-    const isRestricted = await this.pagePermissionRepo.hasRestrictedAncestor(
-      page.id,
-    );
+    // LT4: erlaubt, wenn die Seite für Gäste freigegeben ist (guest-access.ts)
+    const isRestricted = await this.shareService.isBlockedForGuests(page.id);
     if (isRestricted) {
       throw new BadRequestException('Cannot share a restricted page');
     }
@@ -320,6 +321,8 @@ export class ShareController {
 
     return {
       ...treeData,
+      // LT4: Darstellung (Breitmodus, Seiteninfos)
+      lt4Display: await this.shareGuard.getDisplay(treeData.share.id),
       features: this.licenseCheckService.resolveFeatures(
         workspace.licenseKey,
         workspace.plan,

@@ -52,3 +52,13 @@ export class ShareLinkPolicyDto {
   @IsBoolean()
   requirePassword: boolean;
 }
+
+export class ShareDisplayUpdateDto extends ShareGuardIdDto {
+  @IsOptional()
+  @IsBoolean()
+  fullWidth?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showPageInfo?: boolean;
+}

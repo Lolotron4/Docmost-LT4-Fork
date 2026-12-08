@@ -971,3 +971,9 @@
     padding: 0;
   }
 }
+
+/* LT4: Breitmodus für geteilte Seiten */
+.root[data-lt4-wide="true"] {
+  --docs-site-max: 100%;
+  --docs-content-max: 100%;
+}

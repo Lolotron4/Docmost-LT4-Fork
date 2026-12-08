@@ -35,6 +35,11 @@ import {
   ShareLinkOptions,
   useShareLinkPolicy,
 } from "@/lt4/share-guard/share-link-options.tsx";
+import {
+  ShareGuestAccessNotice,
+  useGuestBlocked,
+} from "@/lt4/share-guard/share-guest-access.tsx";
+import { ShareDisplayOptions } from "@/lt4/share-guard/share-display-options.tsx";
 
 interface ShareModalProps {
   readOnly: boolean;
@@ -60,6 +65,9 @@ export default function ShareModal({ readOnly }: ShareModalProps) {
   // LT4: Gastlinks mit Ablauf/Passwort
   const { data: sharePolicy } = useShareLinkPolicy();
   const [creatingGuarded, setCreatingGuarded] = useState(false);
+  // LT4: Seiten mit eigenen Rechten brauchen eine Gast-Freigabe
+  const guestBlocked = useGuestBlocked(pageId);
+  const pageKeys = [page?.id, page?.slugId].filter(Boolean) as string[];
   // pageIsShared means that the share exists and its level equals zero.
   const pageIsShared = share && share.level === 0;
   // if level is greater than zero, then it is a descendant page from a shared page
@@ -256,6 +264,7 @@ export default function ShareModal({ readOnly }: ShareModalProps) {
             </Anchor>
 
             {shareLink}
+            <ShareGuestAccessNotice pageId={pageId} pageKeys={pageKeys} />
           </>
         ) : (
           <>
@@ -273,10 +282,12 @@ export default function ShareModal({ readOnly }: ShareModalProps) {
               <Switch
                 onChange={handleChange}
                 checked={isPagePublic || creatingGuarded}
-                disabled={readOnly}
+                disabled={readOnly || (guestBlocked && !share)}
                 size="xs"
               />
             </Group>
+
+            <ShareGuestAccessNotice pageId={pageId} pageKeys={pageKeys} />
 
             {creatingGuarded && !share && sharePolicy && (
               <ShareCreateForm
@@ -323,6 +334,7 @@ export default function ShareModal({ readOnly }: ShareModalProps) {
                   />
                 </Group>
                 <ShareLinkOptions shareId={share.id} readOnly={readOnly} />
+                <ShareDisplayOptions shareId={share.id} readOnly={readOnly} />
               </>
             )}
           </>

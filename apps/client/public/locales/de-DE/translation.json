@@ -5216,5 +5216,15 @@
   "<bold>{{name}}</bold> returned your program for revision": "<bold>{{name}}</bold> hat dein Programm zur Überarbeitung zurückgegeben",
   "<bold>{{name}}</bold> checked your program": "<bold>{{name}}</bold> hat dein Programm geprüft",
   "Test message": "Meldung",
-  "Change the code and check it with “Run tests”. It is saved automatically.": "Ändere den Code und teste ihn mit „Tests prüfen“. Er wird automatisch gespeichert."
+  "Change the code and check it with “Run tests”. It is saved automatically.": "Ändere den Code und teste ihn mit „Tests prüfen“. Er wird automatisch gespeichert.",
+  "Normal width": "Normale Breite",
+  "Last edited {{date}}": "Zuletzt bearbeitet am {{date}}",
+  "Show page info": "Seiteninfos anzeigen",
+  "Created, last edited and word count below the title": "Erstellt, zuletzt bearbeitet und Wörterzahl unter dem Titel",
+  "Show the page in full width by default (guests can switch)": "Seite standardmäßig in voller Breite zeigen (Gäste können umschalten)",
+  "Guests of shared links": "Gäste geteilter Links",
+  "Can view this page via a public link": "Dürfen diese Seite über einen öffentlichen Link lesen",
+  "Cannot see this page, even if it is shared": "Sehen diese Seite nicht, auch wenn sie geteilt ist",
+  "This page has its own permissions. Guests only see it if you allow it.": "Diese Seite hat eigene Rechte. Gäste sehen sie nur, wenn du es erlaubst.",
+  "This page has its own permissions and is visible to guests.": "Diese Seite hat eigene Rechte und ist für Gäste freigegeben."
 }

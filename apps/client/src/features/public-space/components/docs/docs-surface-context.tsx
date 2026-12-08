@@ -12,6 +12,9 @@ export type DocsSurface = {
   showBranding: boolean;
   showEditPage: boolean;
   brandingRef?: string;
+  /** LT4: Breitmodus (nur geteilte Seiten), mit Umschalter in der Kopfzeile */
+  wide?: boolean;
+  onToggleWide?: () => void;
 };
 
 const DocsSurfaceContext = createContext<DocsSurface | null>(null);

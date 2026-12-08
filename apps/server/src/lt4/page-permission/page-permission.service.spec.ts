@@ -7,6 +7,12 @@ import {
 import { PagePermissionService } from './page-permission.service';
 import { PagePermissionRole } from '../../common/helpers/types/permission';
 
+// Gast-Freigabe fragt die DB direkt ab; hier nicht Teil des Tests
+jest.mock('../share-guard/guest-access', () => ({
+  hasGuestAccess: jest.fn(async () => false),
+  isBlockedForGuests: jest.fn(async () => false),
+}));
+
 const WORKSPACE = 'ws-1';
 const page = {
   id: 'page-1',

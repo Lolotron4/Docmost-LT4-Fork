@@ -2,6 +2,7 @@
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -46,4 +47,9 @@ export class PagePermissionTargetDto extends PagePermissionPageDto {
 export class UpdatePagePermissionRoleDto extends PagePermissionTargetDto {
   @IsEnum(PagePermissionRole)
   role: PagePermissionRole;
+}
+
+export class PageGuestAccessDto extends PagePermissionPageDto {
+  @IsBoolean()
+  enabled: boolean;
 }

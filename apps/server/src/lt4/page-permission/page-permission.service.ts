@@ -35,6 +35,10 @@ import {
   PagePermissionTargetDto,
   UpdatePagePermissionRoleDto,
 } from './page-permission.dto';
+import {
+  hasGuestAccess,
+  isBlockedForGuests,
+} from '../share-guard/guest-access';
 
 export interface PagePermissionInfo {
   pageId: string;
@@ -44,6 +48,10 @@ export interface PagePermissionInfo {
   inheritedFrom: { id: string; slugId: string; title: string | null } | null;
   /** Der aktuelle Nutzer darf die Rechte dieser Seite verwalten. */
   canManage: boolean;
+  /** Seite hat selbst eine Gast-Freigabe (für geteilte Links). */
+  guestAccess: boolean;
+  /** Gäste geteilter Links sehen die Seite nicht (Einschränkung ohne Freigabe). */
+  guestBlocked: boolean;
 }
 
 @Injectable()
@@ -89,7 +97,42 @@ export class PagePermissionService {
       isRestricted,
       inheritedFrom,
       canManage: await this.canManage(page, user),
+      guestAccess: await hasGuestAccess(this.db, page.id),
+      guestBlocked: await isBlockedForGuests(this.db, page.id),
     };
+  }
+
+  /**
+   * Gast-Freigabe: Seiten mit eigenen Rechten bleiben über geteilte Links
+   * erreichbar. Deckt die Einschränkungen dieser Seite und ihrer Vorfahren ab,
+   * eigene Einschränkungen von Unterseiten brauchen eine eigene Freigabe.
+   */
+  async setGuestAccess(
+    pageId: string,
+    enabled: boolean,
+    user: User,
+    workspaceId: string,
+  ) {
+    const page = await this.loadPage(pageId, workspaceId);
+    await this.assertCanManage(page, user);
+    if (enabled) {
+      await this.db
+        .insertInto('lt4PageGuestAccess')
+        .values({
+          pageId: page.id,
+          workspaceId: page.workspaceId,
+          spaceId: page.spaceId,
+          creatorId: user.id,
+        })
+        .onConflict((oc) => oc.column('pageId').doNothing())
+        .execute();
+    } else {
+      await this.db
+        .deleteFrom('lt4PageGuestAccess')
+        .where('pageId', '=', page.id)
+        .execute();
+    }
+    return this.getInfo(page.id, user, workspaceId);
   }
 
   async listMembers(

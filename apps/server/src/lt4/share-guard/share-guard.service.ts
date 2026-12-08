@@ -53,6 +53,13 @@ export function normalizeShareLinkPolicy(raw: any): ShareLinkPolicy {
   };
 }
 
+export type ShareDisplay = {
+  /** Gäste sehen die Seite standardmäßig in voller Breite */
+  fullWidth: boolean;
+  /** Erstellt / zuletzt bearbeitet / Wörter unter dem Titel zeigen */
+  showPageInfo: boolean;
+};
+
 export type ShareSettings = {
   expiresAt: Date | null;
   passwordHash: string | null;
@@ -98,6 +105,45 @@ export class ShareGuardService {
       hasPassword: !!s?.passwordHash,
       expired: isExpired(s),
     };
+  }
+
+  // ------------------------------------------------------------ Darstellung
+
+  /**
+   * Darstellung einer geteilten Seite: Breitmodus als Standard und ob
+   * Seiteninfos (erstellt, zuletzt bearbeitet, Wörter) angezeigt werden.
+   */
+  async getDisplay(shareId: string): Promise<ShareDisplay> {
+    const row = await this.db
+      .selectFrom('lt4ShareSettings')
+      .select(['fullWidth', 'showPageInfo'])
+      .where('shareId', '=', shareId)
+      .executeTakeFirst();
+    return {
+      fullWidth: !!row?.fullWidth,
+      showPageInfo: !!row?.showPageInfo,
+    };
+  }
+
+  async updateDisplay(
+    share: { id: string; workspaceId: string },
+    changes: Partial<ShareDisplay>,
+  ): Promise<ShareDisplay> {
+    const set: Partial<ShareDisplay> = {};
+    if (typeof changes.fullWidth === 'boolean') set.fullWidth = changes.fullWidth;
+    if (typeof changes.showPageInfo === 'boolean') {
+      set.showPageInfo = changes.showPageInfo;
+    }
+    if (Object.keys(set).length > 0) {
+      await this.db
+        .insertInto('lt4ShareSettings')
+        .values({ shareId: share.id, workspaceId: share.workspaceId, ...set })
+        .onConflict((oc) =>
+          oc.column('shareId').doUpdateSet({ ...set, updatedAt: sql`now()` }),
+        )
+        .execute();
+    }
+    return this.getDisplay(share.id);
   }
 
   // ------------------------------------------------------------ Zugriff

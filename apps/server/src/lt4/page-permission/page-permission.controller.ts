@@ -15,6 +15,7 @@ import { PaginationOptions } from '@docmost/db/pagination/pagination-options';
 import { PagePermissionService } from './page-permission.service';
 import {
   AddPagePermissionsDto,
+  PageGuestAccessDto,
   PagePermissionPageDto,
   PagePermissionTargetDto,
   UpdatePagePermissionRoleDto,
@@ -93,6 +94,22 @@ export class PagePermissionController {
     @AuthWorkspace() workspace: Workspace,
   ) {
     return this.pagePermissionService.removeMember(dto, user, workspace.id);
+  }
+
+  /** LT4: Seite mit eigenen Rechten für Gäste geteilter Links freigeben. */
+  @HttpCode(HttpStatus.OK)
+  @Post('guest-access')
+  guestAccess(
+    @Body() dto: PageGuestAccessDto,
+    @AuthUser() user: User,
+    @AuthWorkspace() workspace: Workspace,
+  ) {
+    return this.pagePermissionService.setGuestAccess(
+      dto.pageId,
+      dto.enabled,
+      user,
+      workspace.id,
+    );
   }
 
   @HttpCode(HttpStatus.OK)

@@ -1,3 +1,7 @@
+import {
+  getGuestVisibleDescendants,
+  isBlockedForGuests,
+} from '../../lt4/share-guard/guest-access';
 import { filterLearningPathLocked } from '../../lt4/learning-path/learning-path-gate';
 import { filterExamLocked } from '../../lt4/exam/exam-gate';
 import { Injectable } from '@nestjs/common';
@@ -142,19 +146,17 @@ export class SearchService {
         return { items: [] };
       }
 
-      const isRestricted =
-        await this.pagePermissionRepo.hasRestrictedAncestor(share.pageId);
+      // LT4: Gast-Freigabe für Seiten mit eigenen Rechten (guest-access.ts)
+      const isRestricted = await isBlockedForGuests(this.db, share.pageId);
       if (isRestricted) {
         return { items: [] };
       }
 
       const pageIdsToSearch = [];
       if (share.includeSubPages) {
-        const pageList = await this.pageRepo.getPageAndDescendantsExcludingRestricted(
+        const pageList = await getGuestVisibleDescendants(
+          this.db,
           share.pageId,
-          {
-            includeContent: false,
-          },
         );
 
         pageIdsToSearch.push(...pageList.map((page) => page.id));
