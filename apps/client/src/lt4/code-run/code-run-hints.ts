@@ -31,8 +31,25 @@ const JS: Record<string, string> = {
   RangeError: "A value is outside the allowed range (or a function calls itself too often).",
 };
 
+const NATIVE: Record<string, string> = {
+  CompileError: "The compiler found an error. The first message usually names the line; check semicolons, brackets and types.",
+  LinkError: "A function is used but nowhere defined. Check the spelling of the name and whether main() exists.",
+  MemoryError: "The program accessed memory that does not belong to it, e.g. an array index outside the array or an uninitialised pointer.",
+  ZeroDivision: "You cannot divide by 0.",
+  StackOverflow: "A function calls itself too often. Is the stop condition missing?",
+  Abort: "The program stopped itself (e.g. abort(), a failed assert or an exception).",
+  ExitCode: "The program ended with an error code (a return value other than 0 in main or exit(…)).",
+  Panic: "The Rust program stopped with a panic, e.g. unwrap() on an error, an index outside the vector or a division by 0.",
+};
+
 export function errorHint(type: string, language: CodeRunLanguage, text: string): string | null {
-  if (language === "javascript") {
+  if (language === "c" || language === "cpp" || language === "rust") {
+    if (language === "cpp" && type === "CompileError" && /exceptions disabled/.test(text)) {
+      return "Exceptions (try/throw) are not available in browser C++. Return an error value instead.";
+    }
+    return NATIVE[type] ?? null;
+  }
+  if (language === "javascript" || language === "html" || language === "blocks") {
     if (type === "ReferenceError" && /\b(document|window)\b/.test(text)) {
       return "The program runs without a web page, so document and window are not available. Use console.log() for output.";
     }

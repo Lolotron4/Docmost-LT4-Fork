@@ -1,5 +1,8 @@
 # Code ausführen (Python und JavaScript)
 
+> Seit v1.30.0 kann der Block außerdem HTML/CSS, Blöcke (wie Scratch), C, C++ und Rust – siehe
+> [Weitere Sprachen im Code-Block](code-sprachen.md).
+
 Der Block **Code ausführen** bringt lauffähigen Code direkt auf die Seite, z. B. für den
 Informatikunterricht. Alle können auf **Ausführen** drücken und sehen die Ausgabe sofort darunter.
 Der Code läuft **im Browser der Person, die ausführt** – nie auf dem Server. Darum braucht es

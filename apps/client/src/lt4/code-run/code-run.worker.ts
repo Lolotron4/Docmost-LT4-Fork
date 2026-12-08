@@ -4,7 +4,8 @@
  * JavaScript aus, getrennt von der Seite: Endlosschleifen frieren die Seite
  * nicht ein, und "Stopp" beendet einfach den Worker. Ausgaben werden in
  * kleinen Paketen an die Seite geschickt, damit sie live erscheinen.
- * Bewusst ohne Importe (der Worker soll klein bleiben).
+ * Bewusst ohne feste Importe (der Worker soll klein bleiben); C/C++/Rust
+ * kommen als eigener Chunk erst bei Bedarf (code-run-native.ts).
  */
 
 export {};
@@ -12,13 +13,19 @@ export {};
 type RunMsg = {
   type: "run";
   id: number;
-  language: "python" | "javascript";
+  /** "blocks" kommt hier schon als JavaScript an (mit Bühne) */
+  language: "python" | "javascript" | "c" | "cpp" | "rust";
   code: string;
   stdin: string[];
   seed: number;
   /** Prüfcode eines Tests: läuft nach dem Programm im selben Namensraum */
   check?: string;
   pyodide: { path: string; cdn: string };
+  /** Blockprogramme: Figur auf der Bühne mitschreiben */
+  stage?: boolean;
+  /** Tests: nach der letzten Eingabe Dateiende (C/C++/Rust) */
+  eofAtEnd?: boolean;
+  compilers?: any;
 };
 type PreloadMsg = { type: "preload"; pyodide: { path: string; cdn: string } };
 
@@ -253,6 +260,165 @@ function inspect(v: any, depth = 0, seen = new WeakSet()): string {
 
 const fmt = (args: any[]) => args.map((a) => inspect(a)).join(" ");
 
+/** Bühne der Blockprogramme: Befehle werden gesammelt und danach abgespielt. */
+type StageOp = [string, ...any[]];
+/** Kostüme der Figur (Reihenfolge = Kostüm-Nummer 1, 2, …) – muss zu stage-view.tsx passen */
+const STAGE_COSTUMES = ["arrow", "cat", "fish", "rocket", "ball", "star", "bug", "heart", "robot"];
+const STAGE_W = 240;
+const STAGE_H = 180;
+
+function createStage() {
+  const ops: StageOp[] = [];
+  const st = { x: 0, y: 0, dir: 90, costume: 0, size: 100, visible: true, tempo: 60, volume: 100 };
+  const num = (v: any) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const push = (op: StageOp) => {
+    if (ops.length < 20000) ops.push(op);
+  };
+  const text = (t: any) => (t === undefined || t === null ? "" : inspect(t));
+  const norm = (d: number) => {
+    let r = d % 360;
+    if (r < 0) r += 360;
+    return r;
+  };
+  const beats = (b: any) => Math.max(0, Math.min(10, (num(b) * 60) / st.tempo));
+  const api = {
+    move(n: any) {
+      const r = ((90 - st.dir) * Math.PI) / 180;
+      st.x += Math.cos(r) * num(n);
+      st.y += Math.sin(r) * num(n);
+      push(["to", st.x, st.y]);
+    },
+    turn(deg: any) {
+      st.dir = norm(st.dir + num(deg));
+      push(["dir", st.dir]);
+    },
+    pointTo(deg: any) {
+      st.dir = norm(num(deg));
+      push(["dir", st.dir]);
+    },
+    goTo(x: any, y: any) {
+      st.x = num(x);
+      st.y = num(y);
+      push(["jump", st.x, st.y]);
+    },
+    glideTo(x: any, y: any, sec: any) {
+      st.x = num(x);
+      st.y = num(y);
+      push(["glide", st.x, st.y, Math.max(0, Math.min(10, num(sec)))]);
+    },
+    setX(x: any) {
+      st.x = num(x);
+      push(["jump", st.x, st.y]);
+    },
+    setY(y: any) {
+      st.y = num(y);
+      push(["jump", st.x, st.y]);
+    },
+    changeX(d: any) {
+      st.x += num(d);
+      push(["to", st.x, st.y]);
+    },
+    changeY(d: any) {
+      st.y += num(d);
+      push(["to", st.x, st.y]);
+    },
+    randomPos() {
+      st.x = Math.round(Math.random() * 2 * STAGE_W - STAGE_W);
+      st.y = Math.round(Math.random() * 2 * STAGE_H - STAGE_H);
+      push(["jump", st.x, st.y]);
+    },
+    touchingEdge: () => Math.abs(st.x) >= STAGE_W - 10 || Math.abs(st.y) >= STAGE_H - 10,
+    bounce() {
+      let hit = false;
+      if (Math.abs(st.x) >= STAGE_W - 10) {
+        st.dir = norm(-st.dir);
+        st.x = Math.sign(st.x) * (STAGE_W - 10);
+        hit = true;
+      }
+      if (Math.abs(st.y) >= STAGE_H - 10) {
+        st.dir = norm(180 - st.dir);
+        st.y = Math.sign(st.y) * (STAGE_H - 10);
+        hit = true;
+      }
+      if (hit) {
+        push(["jump", st.x, st.y]);
+        push(["dir", st.dir]);
+      }
+    },
+    penDown: () => push(["pen", 1]),
+    penUp: () => push(["pen", 0]),
+    color: (c: any) => push(["color", String(c)]),
+    width: (w: any) => push(["width", Math.max(1, Math.min(50, num(w)))]),
+    clear: () => push(["clear"]),
+    stamp: () => push(["stamp"]),
+    say: (t: any) => push(["say", text(t)]),
+    sayFor(t: any, sec: any) {
+      push(["say", text(t)]);
+      push(["wait", Math.max(0, Math.min(10, num(sec)))]);
+      push(["say", ""]);
+    },
+    think: (t: any) => push(["think", text(t)]),
+    wait: (s: any) => push(["wait", Math.max(0, Math.min(10, num(s)))]),
+    // Aussehen
+    costume(c: any) {
+      const i = typeof c === "number" || /^\d+$/.test(String(c)) ? num(c) - 1 : STAGE_COSTUMES.indexOf(String(c));
+      if (i >= 0) st.costume = i % STAGE_COSTUMES.length;
+      push(["costume", STAGE_COSTUMES[st.costume]]);
+    },
+    nextCostume() {
+      st.costume = (st.costume + 1) % STAGE_COSTUMES.length;
+      push(["costume", STAGE_COSTUMES[st.costume]]);
+    },
+    setSize(p: any) {
+      st.size = Math.max(5, Math.min(500, num(p)));
+      push(["size", st.size]);
+    },
+    changeSize(d: any) {
+      st.size = Math.max(5, Math.min(500, st.size + num(d)));
+      push(["size", st.size]);
+    },
+    show() {
+      st.visible = true;
+      push(["visible", 1]);
+    },
+    hide() {
+      st.visible = false;
+      push(["visible", 0]);
+    },
+    backdrop: (b: any) => push(["backdrop", String(b)]),
+    // Klang (wird beim Abspielen im Browser erzeugt)
+    note(n: any, b: any) {
+      const sec = beats(b);
+      push(["note", Math.max(24, Math.min(108, Math.round(num(n)))), sec]);
+      push(["wait", sec]);
+    },
+    rest: (b: any) => push(["wait", beats(b)]),
+    sound: (name: any) => push(["sound", String(name)]),
+    soundWait(name: any) {
+      push(["sound", String(name)]);
+      push(["wait", 0.5]);
+    },
+    instrument: (i: any) => push(["instrument", String(i)]),
+    setTempo(bpm: any) {
+      st.tempo = Math.max(20, Math.min(300, num(bpm) || 60));
+    },
+    setVolume(v: any) {
+      st.volume = Math.max(0, Math.min(100, num(v)));
+      push(["volume", st.volume]);
+    },
+    x: () => Math.round(st.x * 100) / 100,
+    y: () => Math.round(st.y * 100) / 100,
+    direction: () => st.dir,
+    costumeNumber: () => st.costume + 1,
+    size: () => st.size,
+    tempo: () => st.tempo,
+  };
+  return { api, ops };
+}
+
 /** Wie viele Zeilen setzt der Browser vor den Funktionsrumpf? */
 const JS_LINE_OFFSET = (() => {
   try {
@@ -313,6 +479,13 @@ async function runJs(msg: RunMsg) {
       throw new AssertionError(message || `Erwartet etwa ${inspect(expected, 1)}, erhalten ${inspect(actual, 1)}`);
     }
   };
+  const stage = msg.stage ? createStage() : null;
+  const sendStage = () => {
+    if (stage && stage.ops.length) {
+      flush();
+      post({ type: "stage", id: msg.id, ops: stage.ops });
+    }
+  };
   const codeLines = msg.code.split("\n").length;
   const hasCheck = !!(msg.check && msg.check.trim());
   const body = hasCheck ? `${msg.code}\n;\n${msg.check}` : msg.code;
@@ -326,13 +499,16 @@ async function runJs(msg: RunMsg) {
       "assert",
       "assertEqual",
       "assertClose",
+      "lt4Stage",
       `return (async () => {\n${body}\n})();\n//# sourceURL=main.js`,
     );
-    await fn(consoleObj, prompt, alert, assert, assertEqual, assertClose);
+    await fn(consoleObj, prompt, alert, assert, assertEqual, assertClose, stage?.api);
     flush();
+    sendStage();
     post({ type: "done", id: msg.id, ok: true, ms: performance.now() - started });
   } catch (e: any) {
     flush();
+    sendStage();
     const ms = performance.now() - started;
     if (need || e instanceof NeedInput) {
       post({ type: "done", id: msg.id, ok: false, kind: "input", ms });
@@ -360,6 +536,31 @@ async function runJs(msg: RunMsg) {
   }
 }
 
+/* ------------------------------------------------------ C, C++ und Rust */
+
+async function runCompiled(msg: RunMsg) {
+  const native = await import("./code-run-native");
+  const started = performance.now();
+  let runStart = 0;
+  const res = await native.runNative(
+    { language: msg.language as "c" | "cpp" | "rust", code: msg.code, stdin: msg.stdin, eofAtEnd: msg.eofAtEnd, compilers: msg.compilers },
+    {
+      out,
+      flush,
+      status: (text) => {
+        if (text === "running") runStart = performance.now();
+        status(text);
+      },
+    },
+  );
+  flush();
+  const ms = performance.now() - (runStart || started);
+  const r = res as any;
+  if (res.ok) post({ type: "done", id: msg.id, ok: true, ms });
+  else if (r.kind === "error") post({ type: "done", id: msg.id, ok: false, kind: "error", error: r.error, errorType: r.errorType, line: r.line, ms });
+  else post({ type: "done", id: msg.id, ok: false, kind: r.kind, error: r.error, ms });
+}
+
 ctx.onmessage = async (ev: MessageEvent<RunMsg | PreloadMsg>) => {
   const msg = ev.data;
   if (msg.type === "preload") {
@@ -375,6 +576,7 @@ ctx.onmessage = async (ev: MessageEvent<RunMsg | PreloadMsg>) => {
   lastFlush = Date.now();
   try {
     if (msg.language === "python") await runPython(msg);
+    else if (msg.language === "c" || msg.language === "cpp" || msg.language === "rust") await runCompiled(msg);
     else await runJs(msg);
   } catch (e: any) {
     flush();

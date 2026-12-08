@@ -6,8 +6,13 @@
  * startet einen neuen. Von Web und LT4-Docs-App genutzt (nur relative Importe).
  */
 import type { CodeRunLanguage } from "@docmost/editor-ext";
+import { runHtmlHidden } from "./html-runner";
 
 declare const __LT4_PYODIDE__: { path: string; cdn: string; version: string } | undefined;
+declare const __LT4_COMPILERS__: any;
+
+/** Wo Clang (C/C++) und Miri (Rust) liegen – siehe lt4-compilers-plugin.ts */
+export const COMPILERS_CONFIG: any = typeof __LT4_COMPILERS__ !== "undefined" ? __LT4_COMPILERS__ : null;
 
 export const PYODIDE_CONFIG: { path: string; cdn: string; version: string } =
   typeof __LT4_PYODIDE__ !== "undefined"
@@ -21,6 +26,8 @@ export type RunEvent =
   | { type: "status"; text: string }
   | { type: "out"; stream: "stdout" | "stderr"; text: string }
   | { type: "image"; src: string }
+  /** Blockprogramme: Befehle für die Bühne */
+  | { type: "stage"; ops: [string, ...any[]][] }
   | {
       type: "done";
       ok: boolean;
@@ -43,6 +50,8 @@ export type RunOptions = {
   timeLimitSec: number;
   /** Prüfcode eines Tests (Programmieraufgaben) */
   check?: string;
+  /** Tests: nach der letzten Eingabe Dateiende statt "wartet auf Eingabe" (C/C++/Rust) */
+  eofAtEnd?: boolean;
 };
 
 let worker: Worker | null = null;
@@ -112,6 +121,7 @@ export function stopActiveRun() {
  */
 export function runCode(opts: RunOptions, onEvent: (e: RunEvent) => void): { stop: () => void } {
   stopActiveRun();
+  if (opts.language === "html") return runHtml(opts, onEvent);
   const id = nextId++;
   const w = getWorker();
   let outputLen = 0;
@@ -150,11 +160,59 @@ export function runCode(opts: RunOptions, onEvent: (e: RunEvent) => void): { sto
   };
 
   active = { id, finish };
-  // Sicherheitsnetz, falls Python gar nicht lädt (z. B. Datei fehlt)
+  // Sicherheitsnetz, falls Python bzw. der Compiler gar nicht lädt (z. B. Datei fehlt)
+  const compiled = opts.language === "c" || opts.language === "cpp" || opts.language === "rust";
   timer = setTimeout(() => {
     if (active?.id === id && !started) active.finish({ type: "done", ok: false, kind: "load", error: "Zeitüberschreitung beim Laden" });
-  }, 120_000);
-  w.postMessage({ type: "run", id, ...opts, pyodide: PYODIDE_CONFIG });
+  }, compiled ? 900_000 : 120_000);
+  if (opts.language === "blocks") {
+    // Blöcke werden hier zu JavaScript, die Figur auf der Bühne zeichnet mit
+    import("./blocks/blocks-codegen")
+      .then((m) => m.blocksToJavaScript(opts.code))
+      .then(
+        (js) => {
+          if (active?.id !== id) return;
+          w.postMessage({ type: "run", id, ...opts, language: "javascript", code: js, stage: true, pyodide: PYODIDE_CONFIG });
+        },
+        (e) => {
+          if (active?.id === id) active.finish({ type: "done", ok: false, kind: "load", error: String(e?.message ?? e) });
+        },
+      );
+  } else {
+    w.postMessage({ type: "run", id, ...opts, pyodide: PYODIDE_CONFIG, compilers: COMPILERS_CONFIG });
+  }
+  return {
+    stop: () => {
+      if (active?.id === id) active.finish({ type: "done", ok: false, kind: "stopped" });
+    },
+  };
+}
+
+/** HTML: unsichtbarer Rahmen statt Worker (für Tests). */
+function runHtml(opts: RunOptions, onEvent: (e: RunEvent) => void): { stop: () => void } {
+  const id = nextId++;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let frame: { stop: () => void } | null = null;
+  const started = performance.now();
+  const finish = (e: RunEvent) => {
+    if (active?.id !== id) return;
+    if (e.type === "done") {
+      if (timer) clearTimeout(timer);
+      active = null;
+      frame?.stop();
+    }
+    onEvent(e);
+  };
+  active = { id, finish };
+  onEvent({ type: "status", text: "running" });
+  timer = setTimeout(() => finish({ type: "done", ok: false, kind: "timeout" }), Math.max(1, opts.timeLimitSec) * 1000);
+  frame = runHtmlHidden({ code: opts.code, stdin: opts.stdin, check: opts.check }, (e) => {
+    if (e.type === "out") finish(e);
+    else if (e.type === "done") {
+      const ms = performance.now() - started;
+      finish(e.ok ? { type: "done", ok: true, ms } : { ...e, type: "done", ok: false, ms });
+    }
+  });
   return {
     stop: () => {
       if (active?.id === id) active.finish({ type: "done", ok: false, kind: "stopped" });

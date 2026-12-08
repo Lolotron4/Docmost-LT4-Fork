@@ -7,6 +7,10 @@ import {
   IconCode,
   IconBrandPython,
   IconBrandJavascript,
+  IconBrandHtml5,
+  IconLetterC,
+  IconBrandCpp,
+  IconBrandRust,
   IconH1,
   IconH2,
   IconH3,
@@ -416,6 +420,47 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconBrandJavascript,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertCodeRun({ language: "javascript" }).run(),
+    },
+    {
+      // LT4 v1.30.0: weitere Sprachen im Code-Block (alles im Browser)
+      title: "HTML page with preview",
+      description: "HTML, CSS and JavaScript with a live preview of the page.",
+      searchTerms: ["html", "css", "webseite", "website", "web", "vorschau", "preview", "informatik", "seite", "code"],
+      icon: IconBrandHtml5,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "html" }).run(),
+    },
+    {
+      title: "Block programming",
+      description: "Program with blocks like in Scratch, with a sprite that moves and draws.",
+      searchTerms: ["blöcke", "blocks", "scratch", "blockly", "blockprogrammierung", "programmieren", "figur", "zeichnen", "grundschule", "informatik"],
+      icon: IconPuzzle,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "blocks" }).run(),
+    },
+    {
+      title: "Run C code",
+      description: "C code that is compiled and run in the browser.",
+      searchTerms: ["c", "code", "ausführen", "programmieren", "informatik", "compiler", "clang", "run"],
+      icon: IconLetterC,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "c" }).run(),
+    },
+    {
+      title: "Run C++ code",
+      description: "C++ code that is compiled and run in the browser.",
+      searchTerms: ["c++", "cpp", "code", "ausführen", "programmieren", "informatik", "compiler", "clang", "run"],
+      icon: IconBrandCpp,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "cpp" }).run(),
+    },
+    {
+      title: "Run Rust code",
+      description: "Rust code that runs in the browser (experimental, slower).",
+      searchTerms: ["rust", "code", "ausführen", "programmieren", "informatik", "run", "miri"],
+      icon: IconBrandRust,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCodeRun({ language: "rust" }).run(),
     },
     {
       // LT4: Funktionen zeichnen (wie ein Funktionsplotter)
