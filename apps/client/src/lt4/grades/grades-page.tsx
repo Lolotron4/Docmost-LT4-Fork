@@ -33,6 +33,7 @@ import {
   IconCalculator,
   IconFlask,
   IconAtom,
+  IconCode,
   IconSchool,
   IconUser,
   IconUsersGroup,
@@ -94,6 +95,8 @@ export function useBlockLabel() {
         return t("Free text answer");
       case "voiceAnswer":
         return t("Voice recording");
+      case "codeRun":
+        return t("Programming task");
       case "plot":
         return t("Functions");
       case "mathtask":
@@ -117,6 +120,7 @@ function BlockIcon({ type }: { type: string }) {
   if (type === "mathtask") return <IconCalculator size={14} stroke={1.6} />;
   if (type === "chemeq" || type === "molecule") return <IconFlask size={14} stroke={1.6} />;
   if (type === "physcalc") return <IconAtom size={14} stroke={1.6} />;
+  if (type === "codeRun") return <IconCode size={14} stroke={1.6} />;
   return <IconListCheck size={14} stroke={1.6} />;
 }
 

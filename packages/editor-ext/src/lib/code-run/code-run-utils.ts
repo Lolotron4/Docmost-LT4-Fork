@@ -23,12 +23,62 @@ export interface CodeRunSettings {
 
 export type CodeRunCompare = 'exact' | 'trim' | 'contains';
 
+/**
+ * Ein Testfall einer Programmieraufgabe. Bestanden, wenn das Programm (mit den
+ * Eingaben) ohne Fehler durchläuft, die Ausgabe passt (falls angegeben) und
+ * der Prüfcode (falls angegeben) keinen Fehler wirft.
+ */
+export interface CodeTest {
+  id: string;
+  /** Kurzer Name, z. B. "Negative Zahlen" */
+  name: string;
+  /** Eingaben für input()/prompt(), eine pro Zeile */
+  stdin: string;
+  /** Erwartete Ausgabe – leer = Ausgabe egal */
+  expectedOutput: string;
+  compare: CodeRunCompare;
+  /** Prüfcode, läuft nach dem Programm (z. B. assert quadrat(3) == 9) */
+  check: string;
+  points: number;
+}
+
+/** Was verschlüsselt in der Seite liegt (nur mit Schreibrecht lesbar). */
+export interface CodeTaskSecret {
+  tests: CodeTest[];
+  /** Musterlösung (nur für die Lehrkraft) */
+  solution: string;
+}
+
+/** Versteckte Tests: Inhalt verschlüsselt, nur Anzahl/Punkte lesbar. */
+export interface CodeTaskHidden {
+  count: number;
+  points: number;
+  /** Gibt es eine Musterlösung? */
+  hasSolution: boolean;
+  /** Verschlüsselt vom Server (AES-GCM), leer = nichts versteckt */
+  sealed: string;
+}
+
+export type CodeTaskSaveMode = 'person' | 'group';
+
 export interface CodeRunTask {
   /** Arbeitsauftrag über dem Code */
   instruction: string;
-  /** Erwartete Ausgabe – leer = kein Prüfen-Knopf */
+  /** Erwartete Ausgabe – leer = kein Prüfen-Knopf (einfache Aufgabe, ohne Tests) */
   expectedOutput: string;
   compare: CodeRunCompare;
+  /** Sichtbare Tests (Lernende können sie selbst laufen lassen) */
+  tests: CodeTest[];
+  hidden: CodeTaskHidden;
+  /** Abgabe einschalten (Punkte, Ergebnisübersicht, Notenübersicht) */
+  submit: boolean;
+  saveMode: CodeTaskSaveMode;
+  /** Nur bei saveMode "group": erlaubte Gruppen (leer = alle) */
+  groupIds: string[];
+  /** Lernende sehen bei sichtbaren Tests erwartete und eigene Ausgabe */
+  showDetails: boolean;
+  /** Zeitlimit pro Test in Sekunden */
+  testTimeLimitSec: number;
 }
 
 export const CODE_RUN_TIME_LIMITS = [5, 10, 30, 60, 120, 300];
@@ -40,11 +90,27 @@ export const DEFAULT_CODE_RUN_SETTINGS: CodeRunSettings = {
   hideCode: false,
 };
 
+export const EMPTY_CODE_TASK_HIDDEN: CodeTaskHidden = { count: 0, points: 0, hasSolution: false, sealed: '' };
+
+export const CODE_TEST_TIME_LIMITS = [2, 5, 10, 30, 60];
+
 export const DEFAULT_CODE_RUN_TASK: CodeRunTask = {
   instruction: '',
   expectedOutput: '',
   compare: 'trim',
+  tests: [],
+  hidden: { ...EMPTY_CODE_TASK_HIDDEN },
+  submit: false,
+  saveMode: 'person',
+  groupIds: [],
+  showDetails: true,
+  testTimeLimitSec: 10,
 };
+
+/** Höchstwerte, damit Seiten nicht riesig werden */
+export const CODE_TASK_MAX_TESTS = 50;
+export const CODE_TASK_MAX_CODE_LENGTH = 100_000;
+export const CODE_TASK_MAX_FEEDBACK_LENGTH = 5000;
 
 export const CODE_RUN_STARTER: Record<CodeRunLanguage, string> = {
   python: 'name = input("Wie heißt du? ")\nprint(f"Hallo {name}!")\n\nfor i in range(1, 6):\n    print(i, "zum Quadrat ist", i * i)\n',
@@ -82,15 +148,181 @@ export function normalizeCodeRunSettings(v: unknown): CodeRunSettings {
   };
 }
 
-export function normalizeCodeRunTask(v: unknown): CodeRunTask {
-  const o = (v && typeof v === 'object' ? v : {}) as Partial<CodeRunTask>;
-  const compare: CodeRunCompare =
-    o.compare === 'exact' || o.compare === 'contains' ? o.compare : 'trim';
+const normCompare = (v: unknown): CodeRunCompare => (v === 'exact' || v === 'contains' ? v : 'trim');
+
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+
+export function normalizeCodeTestPoints(v: unknown, def = 1): number {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return def;
+  return Math.min(100, Math.round(n * 2) / 2);
+}
+
+export function normalizeCodeTest(v: unknown, index = 0): CodeTest {
+  const o = (v && typeof v === 'object' ? v : {}) as Partial<CodeTest>;
   return {
-    instruction: typeof o.instruction === 'string' ? o.instruction : '',
-    expectedOutput: typeof o.expectedOutput === 'string' ? o.expectedOutput : '',
-    compare,
+    id: typeof o.id === 'string' && o.id ? o.id.slice(0, 64) : `t${index + 1}`,
+    name: str(o.name).slice(0, 200),
+    stdin: str(o.stdin),
+    expectedOutput: str(o.expectedOutput),
+    compare: normCompare(o.compare),
+    check: str(o.check),
+    points: normalizeCodeTestPoints(o.points),
   };
+}
+
+export function normalizeCodeTests(v: unknown): CodeTest[] {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set<string>();
+  return v.slice(0, CODE_TASK_MAX_TESTS).map((t, i) => {
+    const test = normalizeCodeTest(t, i);
+    // doppelte IDs (z. B. kopierte Tests) eindeutig machen
+    let id = test.id;
+    let n = 2;
+    while (seen.has(id)) id = `${test.id}-${n++}`;
+    seen.add(id);
+    return { ...test, id };
+  });
+}
+
+export function normalizeCodeTaskHidden(v: unknown): CodeTaskHidden {
+  const o = (v && typeof v === 'object' ? v : {}) as Partial<CodeTaskHidden>;
+  const sealed = str(o.sealed);
+  if (!sealed) return { ...EMPTY_CODE_TASK_HIDDEN, hasSolution: false };
+  const count = Math.max(0, Math.min(CODE_TASK_MAX_TESTS, Math.round(Number(o.count) || 0)));
+  const points = Math.max(0, Number(o.points) || 0);
+  return { count, points, hasSolution: o.hasSolution === true, sealed };
+}
+
+export function normalizeCodeTaskSecret(v: unknown): CodeTaskSecret {
+  const o = (v && typeof v === 'object' ? v : {}) as Partial<CodeTaskSecret>;
+  return { tests: normalizeCodeTests(o.tests), solution: str(o.solution).slice(0, CODE_TASK_MAX_CODE_LENGTH) };
+}
+
+export function normalizeCodeRunTask(v: unknown): CodeRunTask {
+  let raw: unknown = v;
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      raw = {};
+    }
+  }
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Partial<CodeRunTask>;
+  const limit = Math.round(Number(o.testTimeLimitSec));
+  return {
+    instruction: str(o.instruction),
+    expectedOutput: str(o.expectedOutput),
+    compare: normCompare(o.compare),
+    tests: normalizeCodeTests(o.tests),
+    hidden: normalizeCodeTaskHidden(o.hidden),
+    submit: o.submit === true,
+    saveMode: o.saveMode === 'group' ? 'group' : 'person',
+    groupIds: Array.isArray(o.groupIds) ? o.groupIds.filter((g) => typeof g === 'string') : [],
+    showDetails: o.showDetails !== false,
+    testTimeLimitSec: Number.isFinite(limit) && limit >= 1 ? Math.min(limit, 120) : DEFAULT_CODE_RUN_TASK.testTimeLimitSec,
+  };
+}
+
+/** Hat der Block Tests (sichtbar oder versteckt)? */
+export function codeTaskHasTests(task: CodeRunTask): boolean {
+  return task.tests.length > 0 || task.hidden.count > 0;
+}
+
+/** Erreichbare Punkte (sichtbare + versteckte Tests). */
+export function codeTaskMaxPoints(task: CodeRunTask): number {
+  const visible = task.tests.reduce((s, t) => s + (t.points || 0), 0);
+  return Math.round((visible + (task.hidden.points || 0)) * 2) / 2;
+}
+
+/** Ergebnis eines Tests, wie es gespeichert wird. */
+export interface CodeTestResult {
+  id: string;
+  passed: boolean;
+  /** true = versteckter Test (Lernende sehen keine Details) */
+  hidden?: boolean;
+  /** Kurzer Grund, z. B. "output" | "error" | "check" | "input" | "timeout" */
+  reason?: string;
+  /** Meldung (Fehlertext, Abweichung) – bei versteckten Tests nur für die Lehrkraft */
+  message?: string;
+  /** Ausgabe des Programms (gekürzt) */
+  output?: string;
+}
+
+export function normalizeCodeTestResults(v: unknown): CodeTestResult[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, CODE_TASK_MAX_TESTS * 2).map((r: any) => ({
+    id: str(r?.id).slice(0, 80),
+    passed: r?.passed === true,
+    ...(r?.hidden === true ? { hidden: true } : {}),
+    ...(typeof r?.reason === 'string' ? { reason: r.reason.slice(0, 40) } : {}),
+    ...(typeof r?.message === 'string' ? { message: r.message.slice(0, 2000) } : {}),
+    ...(typeof r?.output === 'string' ? { output: r.output.slice(0, 4000) } : {}),
+  }));
+}
+
+/**
+ * Punkte aus Testergebnissen: Summe der Punkte aller bestandenen Tests. Tests,
+ * zu denen kein Ergebnis vorliegt, zählen als nicht bestanden.
+ */
+export function codeTaskScore(
+  visible: CodeTest[],
+  hidden: CodeTest[],
+  results: CodeTestResult[],
+): { points: number; maxPoints: number; passed: number; total: number } {
+  const passedVisible = new Set(results.filter((r) => r.passed && !r.hidden).map((r) => r.id));
+  const passedHidden = new Set(results.filter((r) => r.passed && r.hidden).map((r) => r.id));
+  let points = 0;
+  let maxPoints = 0;
+  let passed = 0;
+  for (const t of visible) {
+    maxPoints += t.points;
+    if (passedVisible.has(t.id)) {
+      points += t.points;
+      passed++;
+    }
+  }
+  for (const t of hidden) {
+    maxPoints += t.points;
+    if (passedHidden.has(t.id)) {
+      points += t.points;
+      passed++;
+    }
+  }
+  const r2 = (n: number) => Math.round(n * 2) / 2;
+  return { points: r2(points), maxPoints: r2(maxPoints), passed, total: visible.length + hidden.length };
+}
+
+/** Einfache Aufgabe (nur erwartete Ausgabe) in einen ersten Test umwandeln. */
+export function codeTaskWithLegacyAsTest(task: CodeRunTask, stdin = ''): CodeRunTask {
+  if (!task.expectedOutput.trim() || task.tests.length) return task;
+  return {
+    ...task,
+    expectedOutput: '',
+    tests: [
+      {
+        id: 't1',
+        name: '',
+        stdin,
+        expectedOutput: task.expectedOutput,
+        compare: task.compare,
+        check: '',
+        points: 1,
+      },
+    ],
+  };
+}
+
+export function formatCodePoints(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(Number(n))) return '–';
+  return String(Math.round(Number(n) * 2) / 2).replace('.', ',');
+}
+
+export type CodeTaskStatus = 'draft' | 'submitted' | 'returned' | 'graded';
+
+/** Abgegeben oder bewertet: Code nicht mehr änderbar. */
+export function codeTaskIsLocked(status: CodeTaskStatus | null | undefined): boolean {
+  return status === 'submitted' || status === 'graded';
 }
 
 /** Zeilenenden vereinheitlichen, Leerzeichen am Zeilenende und Leerzeilen am Ende weg. */
@@ -104,7 +336,7 @@ function tidy(s: string) {
 }
 
 /** Stimmt die Ausgabe mit der erwarteten überein? */
-export function codeRunOutputMatches(output: string, task: CodeRunTask): boolean {
+export function codeRunOutputMatches(output: string, task: Pick<CodeRunTask, 'expectedOutput' | 'compare'>): boolean {
   const expected = task.expectedOutput ?? '';
   if (!expected.trim()) return false;
   const out = String(output ?? '');

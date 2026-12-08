@@ -77,6 +77,7 @@ export function pushCategoryOf(type: string): PushCategory {
     case 'lt4.task_due':
       return 'tasks';
     case 'lt4.freetext_feedback':
+    case 'lt4.code_feedback':
     case 'lt4.peer_review':
       return 'feedback';
     case 'lt4.read_requested':
@@ -152,6 +153,8 @@ const T: Record<Lang, Record<string, string>> = {
     'lt4.read_requested': '{name} bittet dich, das Lesen einer Seite zu bestätigen',
     'lt4.freetext_feedback': '{name} hat deine Antwort bewertet',
     'lt4.freetext_feedback.returned': '{name} hat deine Antwort zur Überarbeitung zurückgegeben',
+    'lt4.code_feedback': '{name} hat dein Programm geprüft',
+    'lt4.code_feedback.returned': '{name} hat dein Programm zur Überarbeitung zurückgegeben',
     'lt4.peer_review.assigned': '{name} bittet dich, Antworten anderer zu bewerten',
     'lt4.peer_review.assigned.noactor': 'Du sollst Antworten anderer bewerten',
     'lt4.peer_review': '{name} hat dir Feedback gegeben',
@@ -189,6 +192,8 @@ const T: Record<Lang, Record<string, string>> = {
     'lt4.read_requested': '{name} asked you to confirm that you have read a page',
     'lt4.freetext_feedback': '{name} graded your answer',
     'lt4.freetext_feedback.returned': '{name} returned your answer for revision',
+    'lt4.code_feedback': '{name} checked your program',
+    'lt4.code_feedback.returned': '{name} returned your program for revision',
     'lt4.peer_review.assigned': '{name} asked you to review answers of others',
     'lt4.peer_review.assigned.noactor': 'You were asked to review answers of others',
     'lt4.peer_review': '{name} gave you peer feedback',
@@ -216,7 +221,8 @@ function messageKey(type: string, data: Record<string, any>, hasActor: boolean):
     case 'page.permission_granted':
       return data.role === 'writer' ? 'page.permission_granted.writer' : type;
     case 'lt4.freetext_feedback':
-      return data.kind === 'returned' ? 'lt4.freetext_feedback.returned' : type;
+    case 'lt4.code_feedback':
+      return data.kind === 'returned' ? `${type}.returned` : type;
     case 'lt4.peer_review':
       if (data.kind === 'assigned') {
         return hasActor ? 'lt4.peer_review.assigned' : 'lt4.peer_review.assigned.noactor';

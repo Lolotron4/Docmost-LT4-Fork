@@ -353,6 +353,15 @@ export class ExamService implements ExamGate, OnModuleInit, OnModuleDestroy {
       .where(sql<boolean>`btrim(answer) <> ''`);
     if (userId) q = q.where('scopeKey', '=', `u:${userId}`);
     await q.execute();
+    // LT4: Programmieraufgaben – gespeicherter Code gilt als abgegeben
+    let c = this.db
+      .updateTable('lt4CodeSubmissions')
+      .set({ status: 'submitted', submittedAt: new Date(), updatedAt: new Date() })
+      .where('pageId', '=', pageId)
+      .where('status', '=', 'draft')
+      .where(sql<boolean>`btrim(code) <> ''`);
+    if (userId) c = c.where('scopeKey', '=', `u:${userId}`);
+    await c.execute();
   }
 
   async finalizeDue() {
@@ -784,6 +793,7 @@ export class ExamService implements ExamGate, OnModuleInit, OnModuleDestroy {
     if (dto.deleteAnswers) {
       await this.db.deleteFrom('lt4ClozeAnswers').where('pageId', '=', page.id).execute();
       await this.db.deleteFrom('lt4FreetextAnswers').where('pageId', '=', page.id).execute();
+      await this.db.deleteFrom('lt4CodeSubmissions').where('pageId', '=', page.id).execute();
     }
     await this.write(exam.id, {
       startsAt: null,
