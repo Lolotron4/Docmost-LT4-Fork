@@ -65,8 +65,10 @@ Reiter **Aufgabe**:
 - Tipp: Erst die Lösung schreiben und ausführen, dann „Ausgabe des letzten Laufs übernehmen“ und
   den Code durch den Startcode ersetzen.
 
-Die Prüfung läuft im Browser und wird nicht gespeichert – sie ist zum Üben gedacht und zählt (noch)
-nicht in der Notenübersicht.
+Die Prüfung läuft im Browser und wird nicht gespeichert – sie ist zum Üben gedacht.
+
+**Neu ab v1.29.0:** Richtige Programmieraufgaben mit mehreren Tests (auch versteckten), Musterlösung,
+Abgabe und Punkten in der Notenübersicht – siehe [programmieraufgaben.md](programmieraufgaben.md).
 
 ## Client-App
 

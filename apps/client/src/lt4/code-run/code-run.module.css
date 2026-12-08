@@ -267,3 +267,117 @@
   font-size: 13px;
   white-space: pre-wrap;
 }
+
+/* ------------------------------------------- Programmieraufgaben: Tests */
+
+.tests {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.testsHead {
+  margin-bottom: 6px;
+}
+
+.testList {
+  display: flex;
+  flex-direction: column;
+}
+
+.testRow + .testRow {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.testRowHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 2px;
+}
+
+.testOk,
+.testFail,
+.testPending {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.testOk {
+  color: var(--mantine-color-white);
+  background: var(--mantine-color-green-filled);
+}
+
+.testFail {
+  color: var(--mantine-color-white);
+  background: var(--mantine-color-red-filled);
+}
+
+.testPending {
+  color: var(--mantine-color-dimmed);
+}
+
+.testDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mantine-color-default-border);
+}
+
+.testHiddenIcon {
+  color: var(--mantine-color-dimmed);
+  flex-shrink: 0;
+}
+
+.testDetails {
+  padding: 4px 4px 10px 30px;
+}
+
+.testPre {
+  margin: 2px 0 8px;
+  padding: 6px 8px;
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  font-family: "JetBrainsMono", var(--mantine-font-family-monospace);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.testPreError {
+  color: var(--mantine-color-red-text);
+}
+
+.submission {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+}
+
+.feedback {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--mantine-primary-color-filled);
+  background: var(--mantine-color-body);
+  white-space: pre-wrap;
+}
+
+.testCard {
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.testCardHidden {
+  border-style: dashed;
+}

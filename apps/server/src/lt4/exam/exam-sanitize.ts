@@ -133,7 +133,9 @@ function sanitizeAttrs(type: string, attrs: Json, random: () => number): Json {
     case 'codeRun': {
       const task = parseMaybeJson(a.task);
       if (task && typeof task === 'object') {
-        a.task = keepShape(a.task, { ...task, expectedOutput: '' });
+        // Versteckte Tests/Musterlösung (verschlüsselt) gar nicht erst ausliefern
+        const hidden = task.hidden && typeof task.hidden === 'object' ? { ...task.hidden, sealed: '', hasSolution: false } : task.hidden;
+        a.task = keepShape(a.task, { ...task, expectedOutput: '', ...(hidden ? { hidden } : {}) });
       }
       return a;
     }

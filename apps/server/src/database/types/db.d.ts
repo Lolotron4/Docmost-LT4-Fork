@@ -990,6 +990,31 @@ export interface Lt4Attendance {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Lt4CodeSubmissions {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  codeId: string;
+  scopeKey: string;
+  userId: string | null;
+  groupId: string | null;
+  language: Generated<string>;
+  code: Generated<string>;
+  status: Generated<string>;
+  submittedAt: Timestamp | null;
+  selfResults: Json | null;
+  results: Json | null;
+  autoPoints: number | null;
+  checkedAt: Timestamp | null;
+  points: number | null;
+  maxPoints: number | null;
+  feedback: string | null;
+  gradedById: string | null;
+  gradedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4FreetextAnswers {
   id: Generated<string>;
   workspaceId: string;
@@ -1211,6 +1236,7 @@ export interface DB {
   lt4Exams: Lt4Exams;
   lt4ExamAttempts: Lt4ExamAttempts;
   lt4LearningPathProgress: Lt4LearningPathProgress;
+  lt4CodeSubmissions: Lt4CodeSubmissions;
   lt4FreetextAnswers: Lt4FreetextAnswers;
   lt4VoiceAnswers: Lt4VoiceAnswers;
   lt4PeerReviews: Lt4PeerReviews;

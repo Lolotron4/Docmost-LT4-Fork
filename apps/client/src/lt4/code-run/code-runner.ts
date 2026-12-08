@@ -30,6 +30,8 @@ export type RunEvent =
       error?: string;
       errorType?: string;
       line?: number | null;
+      /** Fehler im Prüfcode eines Tests (nicht im Programm) */
+      inTest?: boolean;
       ms?: number;
     };
 
@@ -39,6 +41,8 @@ export type RunOptions = {
   stdin: string[];
   seed: number;
   timeLimitSec: number;
+  /** Prüfcode eines Tests (Programmieraufgaben) */
+  check?: string;
 };
 
 let worker: Worker | null = null;

@@ -16,6 +16,8 @@ type RunMsg = {
   code: string;
   stdin: string[];
   seed: number;
+  /** Prüfcode eines Tests: läuft nach dem Programm im selben Namensraum */
+  check?: string;
   pyodide: { path: string; cdn: string };
 };
 type PreloadMsg = { type: "preload"; pyodide: { path: string; cdn: string } };
@@ -128,6 +130,17 @@ def _lt4_show(*args, **kwargs):
 _lt4_plt.show = _lt4_show
 `;
 
+/** Hilfen für Prüfcode (Programmieraufgaben): assert_equal(ist, soll) */
+const PY_TEST_HELPERS = `
+def assert_equal(actual, expected, message=None):
+    if actual != expected:
+        raise AssertionError(message or f"Erwartet {expected!r}, erhalten {actual!r}")
+
+def assert_close(actual, expected, tolerance=1e-6, message=None):
+    if abs(actual - expected) > tolerance:
+        raise AssertionError(message or f"Erwartet etwa {expected!r}, erhalten {actual!r}")
+`;
+
 async function runPython(msg: RunMsg) {
   if (!pyPromise) status("loading-python");
   const py = await loadPy(msg.pyodide);
@@ -164,9 +177,15 @@ async function runPython(msg: RunMsg) {
   globals.set("__name__", "__main__");
   const started = performance.now();
   let error: any = null;
+  let inTest = false;
   try {
     await py.runPythonAsync(`import random as _r\n_r.seed(${msg.seed})\ndel _r`, { globals });
     await py.runPythonAsync(msg.code, { globals, filename: "main.py" });
+    if (msg.check && msg.check.trim()) {
+      inTest = true;
+      await py.runPythonAsync(PY_TEST_HELPERS, { globals });
+      await py.runPythonAsync(msg.check, { globals, filename: "test.py" });
+    }
   } catch (e) {
     error = e;
   }
@@ -184,7 +203,7 @@ async function runPython(msg: RunMsg) {
     if (pyInput.need && error.type === "EOFError") {
       post({ type: "done", id: msg.id, ok: false, kind: "input", ms });
     } else {
-      post({ type: "done", id: msg.id, ok: false, kind: "error", error: String(error.message ?? error), errorType: error.type, ms });
+      post({ type: "done", id: msg.id, ok: false, kind: "error", error: String(error.message ?? error), errorType: error.type, inTest, ms });
     }
     return;
   }
@@ -194,6 +213,13 @@ async function runPython(msg: RunMsg) {
 /* ------------------------------------------------------------ JavaScript */
 
 class NeedInput extends Error {}
+
+class AssertionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AssertionError";
+  }
+}
 
 function seeded(seed: number) {
   let a = seed >>> 0;
@@ -265,11 +291,44 @@ async function runJs(msg: RunMsg) {
     throw new NeedInput("input");
   };
   const alert = (m?: any) => out("stdout", `${m === undefined ? "" : inspect(m)}\n`);
+  // Hilfen für Prüfcode (Programmieraufgaben)
+  const same = (a: any, b: any) => {
+    if (Object.is(a, b)) return true;
+    try {
+      return JSON.stringify(a) === JSON.stringify(b) && typeof a === typeof b;
+    } catch {
+      return false;
+    }
+  };
+  const assert = (cond: any, message?: string) => {
+    if (!cond) throw new AssertionError(message || "Bedingung nicht erfüllt");
+  };
+  const assertEqual = (actual: any, expected: any, message?: string) => {
+    if (!same(actual, expected)) {
+      throw new AssertionError(message || `Erwartet ${inspect(expected, 1)}, erhalten ${inspect(actual, 1)}`);
+    }
+  };
+  const assertClose = (actual: any, expected: number, tolerance = 1e-6, message?: string) => {
+    if (typeof actual !== "number" || Math.abs(actual - expected) > tolerance) {
+      throw new AssertionError(message || `Erwartet etwa ${inspect(expected, 1)}, erhalten ${inspect(actual, 1)}`);
+    }
+  };
+  const codeLines = msg.code.split("\n").length;
+  const hasCheck = !!(msg.check && msg.check.trim());
+  const body = hasCheck ? `${msg.code}\n;\n${msg.check}` : msg.code;
   const started = performance.now();
   try {
     // Fester Funktionsrumpf statt eval: console/prompt/alert sind Parameter
-    const fn = new Function("console", "prompt", "alert", `return (async () => {\n${msg.code}\n})();\n//# sourceURL=main.js`);
-    await fn(consoleObj, prompt, alert);
+    const fn = new Function(
+      "console",
+      "prompt",
+      "alert",
+      "assert",
+      "assertEqual",
+      "assertClose",
+      `return (async () => {\n${body}\n})();\n//# sourceURL=main.js`,
+    );
+    await fn(consoleObj, prompt, alert, assert, assertEqual, assertClose);
     flush();
     post({ type: "done", id: msg.id, ok: true, ms: performance.now() - started });
   } catch (e: any) {
@@ -280,7 +339,10 @@ async function runJs(msg: RunMsg) {
     } else {
       const m = /main\.js:(\d+)/.exec(String(e?.stack ?? ""));
       // +1: Zeile "return (async () => {" vor dem Code
-      const line = m ? Number(m[1]) - JS_LINE_OFFSET - 1 : null;
+      let line = m ? Number(m[1]) - JS_LINE_OFFSET - 1 : null;
+      // Fehler im Prüfcode (nach dem Programm): Zeile relativ zum Prüfcode
+      const inTest = e instanceof AssertionError || (hasCheck && line !== null && line > codeLines + 1);
+      if (inTest && line !== null) line = line > codeLines + 1 ? line - codeLines - 1 : null;
       post({
         type: "done",
         id: msg.id,
@@ -289,6 +351,7 @@ async function runJs(msg: RunMsg) {
         error: e instanceof Error ? `${e.name}: ${e.message}` : `Uncaught ${inspect(e)}`,
         errorType: e instanceof Error ? e.name : "Error",
         line: line && line >= 1 ? line : null,
+        inTest,
         ms,
       });
     }

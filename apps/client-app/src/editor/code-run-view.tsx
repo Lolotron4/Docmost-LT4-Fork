@@ -4,7 +4,7 @@
 // Zusatzpakete wie numpy/matplotlib brauchen beim ersten Mal Internet.
 import type { NodeViewProps } from "@tiptap/react";
 import CodeRunBlock from "../../../client/src/lt4/code-run/code-run-block";
-import { useEditable } from "../../../client/src/lt4/code-run/code-run-view";
+import { useEditable } from "../../../client/src/lt4/code-run/use-editable";
 
 export default function CodeRunView(props: NodeViewProps) {
   const editable = useEditable(props.editor);

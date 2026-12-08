@@ -72,6 +72,10 @@ export function NotificationItem({
         return notification.data?.kind === "returned"
           ? "<bold>{{name}}</bold> returned your answer for revision"
           : "<bold>{{name}}</bold> graded your answer";
+      case "lt4.code_feedback":
+        return notification.data?.kind === "returned"
+          ? "<bold>{{name}}</bold> returned your program for revision"
+          : "<bold>{{name}}</bold> checked your program";
       case "lt4.peer_review":
         if (notification.data?.kind === "assigned") {
           return notification.actor
@@ -175,7 +179,12 @@ export function NotificationItem({
   };
   // LT4: Freitext-Bewertung – Aufgabe und Punkte unter der Meldung
   const getFreetextDetail = (): string | null => {
-    if (notification.type !== "lt4.freetext_feedback" && notification.type !== "lt4.peer_review") return null;
+    if (
+      notification.type !== "lt4.freetext_feedback" &&
+      notification.type !== "lt4.code_feedback" &&
+      notification.type !== "lt4.peer_review"
+    )
+      return null;
     const d = notification.data ?? {};
     const parts: string[] = [];
     if (typeof d.title === "string" && d.title) parts.push(d.title);
