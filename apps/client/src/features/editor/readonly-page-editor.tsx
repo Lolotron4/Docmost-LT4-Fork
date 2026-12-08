@@ -145,6 +145,15 @@ export default function ReadonlyPageEditor({
               }
             : {}
         }
+        // LT4: pageId schon vor dem ersten Zeichnen der Blöcke setzen – sonst
+        // speichern Aufgabenblöcke (Lückentext, Auswahlfragen ...) zuerst lokal
+        // und verlieren die Auswahl, sobald sie den Server erkennen.
+        onBeforeCreate={({ editor }) => {
+          if (editor && pageId) {
+            // @ts-ignore
+            editor.storage.pageId = pageId;
+          }
+        }}
         onCreate={({ editor }) => {
           if (editor) {
             if (pageId) {

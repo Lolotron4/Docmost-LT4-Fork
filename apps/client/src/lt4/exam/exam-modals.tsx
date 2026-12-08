@@ -314,7 +314,7 @@ function ExamScheduleModal({ pageId, onClose }: { pageId: string; onClose: () =>
             {t("Cancel")}
           </Button>
           <Button loading={saving} onClick={schedule}>
-            {t("Schedule")}
+            {t("Save")}
           </Button>
         </Group>
       </Stack>
@@ -361,7 +361,7 @@ function toCsv(data: IExamOverview, t: (k: string) => string) {
     const s = String(v ?? "");
     return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const head = [t("Name"), t("Status"), t("Started"), t("Submitted"), t("Points"), t("Max. points"), t("Percent"), t("Grade")];
+  const head = [t("Name"), t("Status"), t("Started"), t("Submitted"), t("Points"), t("Max. points"), t("Percent"), t("Grade (mark)")];
   const rows = data.people.map((p) => [
     p.name,
     p.phase === "active" ? t("Working") : p.submittedAt ? t("Submitted") : t("Did not take part"),
@@ -481,7 +481,7 @@ function ExamOverviewModal({ pageId, onClose }: { pageId: string; onClose: () =>
                   <Table.Th>{t("Started")}</Table.Th>
                   <Table.Th>{t("Submitted")}</Table.Th>
                   {showPoints && <Table.Th>{t("Points")}</Table.Th>}
-                  {showPoints && <Table.Th>{t("Grade")}</Table.Th>}
+                  {showPoints && <Table.Th>{t("Grade (mark)")}</Table.Th>}
                   <Table.Th />
                 </Table.Tr>
               </Table.Thead>

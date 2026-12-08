@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.27.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.15.0</p>
+    <p><b>LT4-Docs v1.28.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.15.0</p>
 </div>
 <br />
 
@@ -82,6 +82,10 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 **Lernpfade** schalten die Unterseiten einer Seite nacheinander frei: der nächste Schritt öffnet sich erst,
 wenn die Aufgaben davor geschafft sind (Mindestpunktzahl, alles bearbeitet oder „Erledigt“), mit Fortschritt
 für die Lehrkraft und Freischalten von Hand ([Anleitung](docs/lt4/lernpfade.md)).
+
+Der **Prüfungsmodus** schaltet eine Seite für eine feste Zeit frei: Warteseite vor dem Start, Restzeit-Anzeige,
+automatische Abgabe nach Ablauf, Lösungen und andere Seiten während der Prüfung gesperrt, Zusatzzeit pro Person
+und Ergebnisse erst nach Freigabe ([Anleitung](docs/lt4/pruefungsmodus.md)).
 
 Die **Notenübersicht** sammelt die Punkte aller Aufgabenblöcke eines Bereichs pro Person oder Gruppe,
 mit Notenschlüssel und CSV-Export ([Anleitung](docs/lt4/notenuebersicht.md)).

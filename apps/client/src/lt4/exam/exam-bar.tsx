@@ -147,7 +147,7 @@ function TeacherBar({ pageId, state }: { pageId: string; state: IExamPageState }
                   leftSection={<IconCalendarTime size={14} />}
                   onClick={() => setModal({ kind: "schedule", pageId })}
                 >
-                  {t("Schedule")}
+                  {t("Schedule start")}
                 </Button>
               ) : (
                 <Button size="xs" variant="default" loading={busy} onClick={() => run(() => unscheduleExam(pageId))}>
@@ -161,7 +161,7 @@ function TeacherBar({ pageId, state }: { pageId: string; state: IExamPageState }
               <Menu position="bottom-end" withinPortal>
                 <Menu.Target>
                   <Button size="xs" variant="default" leftSection={<IconClockPlus size={14} />} rightSection={<IconChevronDown size={12} />}>
-                    {t("Time")}
+                    {t("Exam time")}
                   </Button>
                 </Menu.Target>
                 <Menu.Dropdown>
@@ -244,7 +244,7 @@ function ResultBar({ state }: { state: IExamPageState }) {
             </Text>
             {r.grade && (
               <Badge size="lg" variant="light">
-                {t("Grade")} {r.grade}
+                {t("Grade (mark)")} {r.grade}
               </Badge>
             )}
             {r.pending > 0 && (

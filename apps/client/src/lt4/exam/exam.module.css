@@ -7,7 +7,7 @@
 
 .examHeader {
   position: sticky;
-  top: 8px;
+  top: calc(var(--app-shell-header-height, 45px) + 8px);
   z-index: 50;
   margin: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
   background: var(--mantine-color-body);

@@ -108,7 +108,7 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
 }
 
 export const getExamPageState = (pageId: string) => post<IExamPageState>("/exams/page-state", { pageId });
-export const getMyActiveExams = () => post<IMyActiveExams>("/exams/my-active");
+export const getMyActiveExams = () => post<IMyActiveExams>("/exams/my-active", {});
 export const getExamConfig = (pageId: string) => post<IExamConfig>("/exams/config", { pageId });
 export const saveExam = (pageId: string, settings: IExamSettings) =>
   post<IExamConfig>("/exams/save", { pageId, settings });

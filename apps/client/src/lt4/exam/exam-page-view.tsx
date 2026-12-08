@@ -3,7 +3,7 @@
 //  - ExamPageView: die Prüfung selbst (bereinigter Inhalt, Restzeit, Abgeben)
 //  - ExamLocked: Warteseite bzw. Hinweis "du bist gerade in einer Prüfung"
 //  - ExamWatcher: leitet bei Prüfungsbeginn automatisch zur Prüfung
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Badge,
@@ -41,6 +41,11 @@ import {
 } from "./exam-service";
 import { queryClient } from "@/main.tsx";
 import classes from "./exam.module.css";
+import { clozeMineKey } from "../cloze/cloze-service";
+import { freetextMineKey } from "../freetext/freetext-service";
+
+// Nicht bei jedem Sekundentakt der Restzeit neu zeichnen
+const MemoReadonlyEditor = React.memo(ReadonlyPageEditor);
 
 interface ExamPage {
   id: string;
@@ -88,7 +93,7 @@ export function ExamPageView({ page, onChanged }: { page: ExamPage; onChanged: (
           {t("After submitting you can no longer change your answers. Submit now?")}
         </Text>
       ),
-      labels: { confirm: t("Submit"), cancel: t("Keep working") },
+      labels: { confirm: t("Hand in"), cancel: t("Keep working") },
       onConfirm: async () => {
         setSubmitting(true);
         (document.activeElement as HTMLElement | null)?.blur?.();
@@ -109,6 +114,12 @@ export function ExamPageView({ page, onChanged }: { page: ExamPage; onChanged: (
 
   const warn = left !== null && left <= 5 * 60_000;
   const done = !!me && me.phase === "done";
+  // Beim Öffnen und nach der Abgabe die gespeicherten Antworten frisch laden,
+  // bevor die Aufgabenblöcke (neu) erscheinen
+  useMemo(() => {
+    queryClient.removeQueries({ queryKey: clozeMineKey(page.id) });
+    queryClient.removeQueries({ queryKey: freetextMineKey(page.id) });
+  }, [page.id, done]);
 
   return (
     <div className={classes.examRoot}>
@@ -139,7 +150,7 @@ export function ExamPageView({ page, onChanged }: { page: ExamPage; onChanged: (
             </Group>
             {active && (
               <Button size="xs" leftSection={<IconSend size={14} />} loading={submitting} onClick={confirmSubmit}>
-                {t("Submit")}
+                {t("Hand in")}
               </Button>
             )}
           </Group>
@@ -164,8 +175,8 @@ export function ExamPageView({ page, onChanged }: { page: ExamPage; onChanged: (
         </Alert>
       )}
 
-      <div className={done ? classes.frozen : undefined} {...(done ? { inert: "" } : {})}>
-        <ReadonlyPageEditor key={`${page.id}-${done ? "done" : "open"}`} title={page.title} content={page.content} pageId={page.id} />
+      <div className={done ? classes.frozen : undefined} inert={done || undefined}>
+        <MemoReadonlyEditor key={`${page.id}-${done ? "done" : "open"}`} title={page.title} content={page.content} pageId={page.id} />
       </div>
 
       <Modal opened={timeUp && !done} onClose={() => {}} withCloseButton={false} centered>
@@ -311,7 +322,7 @@ function ExamElsewhere({ info }: { info: IExamLockInfo }) {
 export function ExamWatcher() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { ready } = useTranslation();
   const { data } = useQuery({
     queryKey: [EXAM_ACTIVE_KEY],
     queryFn: getMyActiveExams,
@@ -324,15 +335,21 @@ export function ExamWatcher() {
   const handled = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!exam) return;
+    if (!exam || !ready) return;
     if (location.pathname.includes(exam.slugId)) return;
     const url = buildPageUrl(exam.spaceSlug, exam.slugId, exam.title ?? undefined);
     if (handled.current !== `${exam.examId}:${location.pathname}`) {
       handled.current = `${exam.examId}:${location.pathname}`;
-      notifications.show({ color: "red", title: t("Exam"), message: t("Your exam has started.") });
+      // Texte erst beim Anzeigen übersetzen (die Sprache kann gerade noch laden)
+      notifications.show({ color: "red", title: <Tr k="Exam" />, message: <Tr k="Your exam has started." /> });
       navigate(url);
     }
-  }, [exam?.examId, location.pathname]);
+  }, [exam?.examId, location.pathname, ready]);
 
   return null;
+}
+
+function Tr({ k }: { k: string }) {
+  const { t } = useTranslation();
+  return <>{t(k)}</>;
 }
