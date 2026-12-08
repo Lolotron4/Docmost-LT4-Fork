@@ -32,6 +32,9 @@ import {
   scoreMathTask,
   scorePlotTask,
   scoreQuiz,
+  SCIENCE_ID_ATTR,
+  isScienceBlockType,
+  scoreScienceBlock,
 } from '@docmost/editor-ext';
 
 export type ClozeScope = 'person' | 'group' | 'all';
@@ -40,7 +43,7 @@ export type ClozeScope = 'person' | 'group' | 'all';
 // Aufgaben ("matching") teilen sich Tabelle und Speicherlogik; nur die
 // Auswertung unterscheidet sich.
 type ClozeNodeAttrs = {
-  blockType: 'cloze' | 'quiz' | 'matching' | 'plot' | 'mathtask';
+  blockType: 'cloze' | 'quiz' | 'matching' | 'plot' | 'mathtask' | 'chemeq' | 'physcalc' | 'molecule';
   clozeId?: string;
   quizId?: string;
   matchingId?: string;
@@ -115,6 +118,11 @@ export class ClozeService {
       // Rechenaufgaben mit Zufallszahlen
       if (node.type === 'mathtask' && node.attrs?.mathTaskId === clozeId) {
         found = { ...node.attrs, blockType: 'mathtask' };
+        return;
+      }
+      // Chemie/Physik: Reaktionsgleichung, Physik-Formel, Molekül (LT4 v1.28.0)
+      if (isScienceBlockType(node.type) && node.attrs?.[SCIENCE_ID_ATTR[node.type]] === clozeId) {
+        found = { ...node.attrs, blockType: node.type };
         return;
       }
       if (Array.isArray(node.content)) node.content.forEach(walk);
@@ -359,6 +367,8 @@ export class ClozeService {
               : block.blockType === 'mathtask'
                 ? // Zufallszahlen hängen am Speicherschlüssel (Person/Gruppe/alle)
                   scoreMathTask(block as any, answers, r.scopeKey)
+              : isScienceBlockType(block.blockType)
+                ? scoreScienceBlock(block.blockType, block, answers)
               : scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive });
         const kind = kindOf(r.scopeKey);
         return {

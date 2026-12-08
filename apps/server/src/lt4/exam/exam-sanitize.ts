@@ -5,7 +5,12 @@
 // Während der Prüfung bekommen Teilnehmende nicht das echte Dokument (die
 // Lösungen stehen in den Knotenattributen), sondern eine bereinigte Kopie.
 // Ausgewertet wird weiter auf dem Server gegen den echten Inhalt.
-import { normalizeClozeAnswer, parseCloze } from '@docmost/editor-ext';
+import {
+  formatEquation,
+  normalizeClozeAnswer,
+  parseCloze,
+  parseEquation,
+} from '@docmost/editor-ext';
 
 type Json = Record<string, any>;
 
@@ -130,6 +135,41 @@ function sanitizeAttrs(type: string, attrs: Json, random: () => number): Json {
       if (task && typeof task === 'object') {
         a.task = keepShape(a.task, { ...task, expectedOutput: '' });
       }
+      return a;
+    }
+    case 'chemeq': {
+      // Aufgaben-Gleichungen ohne Koeffizienten ausliefern
+      const equations = parseMaybeJson(a.equations);
+      if (Array.isArray(equations)) {
+        a.equations = keepShape(
+          a.equations,
+          equations.map((eq: any) => {
+            if (!eq?.task || typeof eq.text !== 'string') return eq;
+            const parsed = parseEquation(eq.text);
+            if (parsed.error) return eq;
+            const all = [...parsed.left, ...parsed.right];
+            return { ...eq, text: formatEquation(parsed, all.map(() => null)) };
+          }),
+        );
+      }
+      a.allowCheck = false;
+      a.allowSolution = false;
+      return a;
+    }
+    case 'molecule': {
+      if (a.task === 'name') {
+        a.name = '';
+        a.acceptedNames = '';
+        a.showName = false;
+      }
+      if (a.task === 'formula') a.showFormula = false;
+      a.allowCheck = false;
+      a.allowSolution = false;
+      return a;
+    }
+    case 'physcalc': {
+      a.allowCheck = false;
+      a.allowSolution = false;
       return a;
     }
     default:

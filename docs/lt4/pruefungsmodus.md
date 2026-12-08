@@ -58,6 +58,8 @@ Alle Mitglieder des Bereichs, die die Seite sehen dürfen und keine Lehrkraft si
 
 - **Funktionen-Aufgabe**: der gesuchte Funktionsterm steckt im gezeichneten Graphen und lässt sich nicht entfernen, ohne den Graphen zu zerstören.
 - **Rechenaufgaben**: die Formeln bleiben in der Seite (sie sind die Aufgabe selbst); „Prüfen“, „Lösung“ und „neue Zahlen“ sind aber aus.
+- **Reaktionsgleichung, Molekül, Physik-Formel**: „Prüfen“ und „Lösung“ sind aus, Aufgaben-Gleichungen kommen ohne Koeffizienten an und bei der Aufgabe „Name“ fehlt der Name. Die Formeln selbst bleiben (sie sind die Aufgabe), ausrechnen bzw. ausgleichen kann man sie also weiterhin.
+- **Sprachaufnahme**: Aufnahmen laufen über eine eigene Schnittstelle, die die Prüfungssperre noch nicht kennt; nach Prüfungsende ist eine Abgabe daher weiter möglich. Für Prüfungen besser keine Sprachaufnahme nutzen.
 - Lückentext mit Wortliste: die Wörter bleiben sichtbar (sie gehören zur Aufgabe), ihre Zuordnung zu den Lücken nicht.
 - Inhalte, die die Lehrkraft selbst als Text auf die Seite schreibt (z. B. ein ausgeklappter Abschnitt „Lösung“), entfernt der Prüfungsmodus nicht – dafür eine Unterseite nehmen, die ist bis zur Freigabe gesperrt.
 - Öffentliche Gastlinks auf die Prüfungsseite umgehen die Sperre (wie bei den Lernpfaden). Für Prüfungen keinen Gastlink anlegen.

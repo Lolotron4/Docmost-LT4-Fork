@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { getRelativeSelection, ySyncPluginKey } from "@tiptap/y-tiptap";
 import { isEditorReady } from "@docmost/editor-ext";
+import { ReadAloudSelectionButton } from "@/lt4/read-aloud/read-aloud-controls";
 
 type ReadonlyBubbleMenuProps = {
   editor: Editor;
@@ -158,6 +159,8 @@ export const ReadonlyBubbleMenu: FC<ReadonlyBubbleMenuProps> = ({ editor }) => {
             <IconMessage size={16} stroke={2} />
           </ActionIcon>
         </Tooltip>
+        {/* LT4: markierten Text vorlesen */}
+        <ReadAloudSelectionButton editor={editor} radius="6px" />
       </div>
     </div>
   );

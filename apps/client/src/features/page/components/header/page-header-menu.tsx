@@ -66,6 +66,7 @@ import {
   type LiveCollab,
 } from "@/lt4/presentation/live-presentation";
 import { LivePresentationBanner } from "@/lt4/presentation/live-presentation-banner";
+import { ReadAloudHost, ReadAloudMenuItem } from "@/lt4/read-aloud/read-aloud-controls";
 import {
   useFavoriteIds,
   useAddFavoriteMutation,
@@ -385,6 +386,8 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
             </Menu.Item>
           )}
 
+          {!page?.isBase && <ReadAloudMenuItem editor={pageEditor} title={page?.title} />}
+
           {!readOnly && !page?.isBase && (
             <PageVerificationMenuItem
               pageId={page?.id}
@@ -548,6 +551,8 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
           onFollow={() => handleOpenPresentation(true)}
         />
       )}
+
+      {!page?.isBase && <ReadAloudHost editor={pageEditor} />}
     </>
   );
 }

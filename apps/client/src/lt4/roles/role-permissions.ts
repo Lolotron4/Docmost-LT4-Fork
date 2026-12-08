@@ -17,6 +17,7 @@ export const LT4_PERMISSIONS = [
   "audit",
   "page_stats",
   "grades",
+  "attendance",
   "webhooks",
   "backups",
   "scim",
@@ -28,7 +29,7 @@ export type Lt4Permission = (typeof LT4_PERMISSIONS)[number];
 export const PERMISSION_GROUPS: { label: string; items: Lt4Permission[] }[] = [
   { label: "Workspace", items: ["settings", "announcements", "webhooks", "audit", "page_stats", "backups", "scim"] },
   { label: "People", items: ["members", "groups", "roles"] },
-  { label: "Content and tools", items: ["spaces", "pages_copy", "shares_unrestricted", "assignments", "grades", "templates_create", "templates", "ai_use", "ai_manage", "api"] },
+  { label: "Content and tools", items: ["spaces", "pages_copy", "shares_unrestricted", "assignments", "grades", "attendance", "templates_create", "templates", "ai_use", "ai_manage", "api"] },
 ];
 
 export const PERMISSION_LABELS: Record<
@@ -109,6 +110,11 @@ export const PERMISSION_LABELS: Record<
     label: "View page statistics with names",
     description:
       "See for every page who opened it and when, and who has not opened it yet",
+  },
+  attendance: {
+    label: "View and record all attendance",
+    description:
+      "See and record attendance in every seating plan you can open, not only on pages you can edit",
   },
   grades: {
     label: "View all grade overviews",

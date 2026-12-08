@@ -69,6 +69,35 @@ describe('exam content sanitizing', () => {
     expect(masked).toContain('\\[x\\]');
   });
 
+  it('removes chemistry solutions', () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'chemeq',
+          attrs: {
+            equations: [
+              { id: 'a', text: '2 H2 + O2 -> 2 H2O', task: true, label: '' },
+              { id: 'b', text: '2 Na + Cl2 -> 2 NaCl', task: false, label: '' },
+            ],
+            allowCheck: true,
+            allowSolution: true,
+          },
+        },
+        { type: 'molecule', attrs: { task: 'name', name: 'Ethanol', acceptedNames: 'Ethylalkohol', smiles: 'CCO' } },
+      ],
+    };
+    const out = sanitizeExamContent(doc);
+    const eq = out.content[0].attrs;
+    expect(eq.equations[0].text).toBe('H2 + O2 → H2O');
+    expect(eq.equations[1].text).toBe('2 Na + Cl2 -> 2 NaCl');
+    expect(eq.allowSolution).toBe(false);
+    const mol = out.content[1].attrs;
+    expect(mol.name).toBe('');
+    expect(mol.acceptedNames).toBe('');
+    expect(mol.smiles).toBe('CCO');
+  });
+
   it('uses placeholders without word bank', () => {
     const masked = maskClozeText('A [eins] B [zwei]', { keepWords: false });
     expect(masked).toBe('A […] B […]');

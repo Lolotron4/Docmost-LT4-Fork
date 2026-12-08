@@ -164,6 +164,10 @@ jobs:
           PKG=$(grep -m1 '^package ' "$GEN")
           sed "s/^package .*/$PKG/" android/MainActivity.kt > "$GEN"
           grep -q setOnApplyWindowInsetsListener "$GEN"
+          # Mikrofon für den Sprachaufnahme-Block (wry fragt die Laufzeit-Erlaubnis selbst ab)
+          MANIFEST=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          grep -q RECORD_AUDIO "$MANIFEST" || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' "$MANIFEST"
+          grep -q RECORD_AUDIO "$MANIFEST"
 
       - name: APK bauen
         working-directory: apps/client-app

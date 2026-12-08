@@ -36,6 +36,10 @@
 #                  Sicherungen liegen in DATA_DIR/docmost/lt4-backups (Anleitung: docs/lt4/sicherungen.md)
 #   LT4_MINECRAFT_ALLOW_PRIVATE  true = Minecraft-Status-Block darf auch Server im eigenen
 #                  Netz abfragen (192.168.x.x, 10.x, Docker-Namen …). Standard false (docs/lt4/minecraft-status.md)
+#   LT4_PUSH_ENABLED  false schaltet Push-Benachrichtigungen ab (Standard true, docs/lt4/push.md)
+#   LT4_VAPID_PUBLIC_KEY / LT4_VAPID_PRIVATE_KEY  Eigene VAPID-Schlüssel für Web Push. Leer = beim
+#                  ersten Gebrauch automatisch erzeugt und in der Datenbank gespeichert.
+#   LT4_VAPID_SUBJECT  Kontakt für die Push-Dienste (mailto:… oder https://…), Standard APP_URL
 #
 # Optional, Integrationen (Linkvorschauen, Anleitung: docs/lt4/integrationen.md):
 #   INTEGRATION_GITHUB_CLIENT_ID / INTEGRATION_GITHUB_CLIENT_SECRET  GitHub-OAuth-App (für private Repos)
@@ -80,6 +84,10 @@ services:
       LT4_BACKUP_UPLOAD_LIMIT: ${LT4_BACKUP_UPLOAD_LIMIT:-20gb}
       DISABLE_LINK_PREVIEWS: ${DISABLE_LINK_PREVIEWS:-false}
       LT4_MINECRAFT_ALLOW_PRIVATE: ${LT4_MINECRAFT_ALLOW_PRIVATE:-false}
+      LT4_PUSH_ENABLED: ${LT4_PUSH_ENABLED:-true}
+      LT4_VAPID_PUBLIC_KEY: ${LT4_VAPID_PUBLIC_KEY:-}
+      LT4_VAPID_PRIVATE_KEY: ${LT4_VAPID_PRIVATE_KEY:-}
+      LT4_VAPID_SUBJECT: ${LT4_VAPID_SUBJECT:-}
     expose:
       - "3000"
     restart: unless-stopped

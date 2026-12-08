@@ -77,7 +77,9 @@ import {
   Quiz,
   Whiteboard,
   Poll,
+  Seating,
   Freetext,
+  VoiceAnswer,
   Flashcards,
   Matching,
   Timer,
@@ -86,6 +88,10 @@ import {
   Geometry,
   CodeRun,
   MathTask,
+  ChemEq,
+  Molecule,
+  PhysCalc,
+  Periodic,
   Mindmap,
   DateNode,
   TransclusionSource,
@@ -122,7 +128,9 @@ import ClozeView from "@/lt4/cloze/cloze-view";
 import QuizView from "@/lt4/quiz/quiz-view";
 import WhiteboardView from "@/lt4/whiteboard/whiteboard-view";
 import PollView from "@/lt4/poll/poll-view";
+import SeatingView from "@/lt4/seating/seating-view";
 import FreetextView from "@/lt4/freetext/freetext-view";
+import VoiceView from "@/lt4/voice/voice-view";
 import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
 import TimerView from "@/lt4/timer/timer-view";
@@ -131,6 +139,10 @@ import PlotView from "@/lt4/plot/plot-view";
 import GeometryView from "@/lt4/geometry/geometry-view";
 import CodeRunView from "@/lt4/code-run/code-run-view";
 import MathTaskView from "@/lt4/mathtask/mathtask-view";
+import ChemEqView from "@/lt4/science/chemeq-view";
+import MoleculeView from "@/lt4/science/molecule-view";
+import PhysCalcView from "@/lt4/science/physcalc-view";
+import PeriodicBlock from "@/lt4/science/periodic-block";
 import MindmapView from "@/lt4/mindmap/mindmap-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
@@ -502,9 +514,17 @@ export const mainExtensions = [
   Poll.configure({
     view: PollView,
   }),
+  // LT4: Sitzplan & Anwesenheit
+  Seating.configure({
+    view: SeatingView,
+  }),
   // LT4: Freitext-Antworten mit Feedback und Punkten
   Freetext.configure({
     view: FreetextView,
+  }),
+  // LT4: Sprachaufnahme (mündliche Antwort) mit Feedback und Punkten
+  VoiceAnswer.configure({
+    view: VoiceView,
   }),
   // LT4: Lernkarten mit Wiederholung nach Lernstand
   Flashcards.configure({
@@ -538,6 +558,11 @@ export const mainExtensions = [
   MathTask.configure({
     view: MathTaskView,
   }),
+  // LT4: Chemie und Physik (v1.28.0)
+  ChemEq.configure({ view: ChemEqView }),
+  Molecule.configure({ view: MoleculeView }),
+  PhysCalc.configure({ view: PhysCalcView }),
+  Periodic.configure({ view: PeriodicBlock }),
   // LT4: Mindmap zum gemeinsamen Ideensammeln (live über das Seiten-Dokument)
   Mindmap.configure({
     view: MindmapView,

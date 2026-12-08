@@ -936,6 +936,32 @@ export interface Lt4LearningPathProgress {
   createdAt: Generated<Timestamp>;
 }
 
+// LT4-Fork: Push-Benachrichtigungen
+export interface Lt4PushVapid {
+  id: number;
+  publicKey: string;
+  privateKey: string;
+  createdAt: Generated<Timestamp>;
+}
+
+export interface Lt4PushDevices {
+  id: Generated<string>;
+  workspaceId: string;
+  userId: string;
+  kind: string;
+  label: string | null;
+  endpoint: string | null;
+  p256dh: string | null;
+  auth: string | null;
+  tokenHash: string | null;
+  pairCodeHash: string | null;
+  pairExpiresAt: Timestamp | null;
+  cursorAt: Timestamp | null;
+  failures: Generated<number>;
+  lastUsedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+}
+
 // LT4-Fork: Umfragen
 export interface Lt4PollVotes {
   id: Generated<string>;
@@ -949,6 +975,21 @@ export interface Lt4PollVotes {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Lt4Attendance {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  seatingId: string;
+  date: Timestamp;
+  personId: string;
+  userId: string | null;
+  status: string;
+  note: string | null;
+  recordedBy: string | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4FreetextAnswers {
   id: Generated<string>;
   workspaceId: string;
@@ -958,6 +999,30 @@ export interface Lt4FreetextAnswers {
   userId: string | null;
   groupId: string | null;
   answer: Generated<string>;
+  status: Generated<string>;
+  submittedAt: Timestamp | null;
+  points: number | null;
+  maxPoints: number | null;
+  feedback: string | null;
+  gradedById: string | null;
+  gradedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
+export interface Lt4VoiceAnswers {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  voiceId: string;
+  scopeKey: string;
+  userId: string | null;
+  groupId: string | null;
+  filePath: string | null;
+  mimeType: string | null;
+  fileSize: number | null;
+  durationMs: number | null;
+  attempts: Generated<number>;
   status: Generated<string>;
   submittedAt: Timestamp | null;
   points: number | null;
@@ -1139,11 +1204,15 @@ export interface DB {
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
   lt4PollVotes: Lt4PollVotes;
+  lt4Attendance: Lt4Attendance;
+  lt4PushVapid: Lt4PushVapid;
+  lt4PushDevices: Lt4PushDevices;
   lt4LearningPaths: Lt4LearningPaths;
   lt4Exams: Lt4Exams;
   lt4ExamAttempts: Lt4ExamAttempts;
   lt4LearningPathProgress: Lt4LearningPathProgress;
   lt4FreetextAnswers: Lt4FreetextAnswers;
+  lt4VoiceAnswers: Lt4VoiceAnswers;
   lt4PeerReviews: Lt4PeerReviews;
   lt4PeerReviewBlocks: Lt4PeerReviewBlocks;
   lt4FlashcardProgress: Lt4FlashcardProgress;
