@@ -92,5 +92,5 @@ ohne Anwesenheit.
 - Knoten `seating` in `packages/editor-ext/src/lib/seating` (Attribute: `seatingId`, `title`, `cols`, `rows`,
   `people`, `seats`, `groups`, `showGroups`, `attendance`, `showOwn`, `lateCountsPresent`).
 - Server: `apps/server/src/lt4/seating`, Schnittstelle `/api/seating/state|mark|summary|reset|group-members`,
-  Migration `20261208T013700-lt4-attendance` (Tabelle + Rollenrecht).
+  Migration `20261208T071500-lt4-attendance` (Tabelle + Rollenrecht).
 - Oberfläche: `apps/client/src/lt4/seating` (wird von der Client-App mitbenutzt).
