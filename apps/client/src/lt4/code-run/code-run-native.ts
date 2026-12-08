@@ -134,7 +134,7 @@ async function compileC(run: NativeRun, io: NativeIo): Promise<WebAssembly.Modul
     if (b) diag.push(new Uint8Array(b));
   };
   let lastPct = -1;
-  const args = [cpp ? "clang++" : "clang", cpp ? "-std=c++20" : "-std=c17", "-O1", "-fno-color-diagnostics", "-fno-caret-diagnostics", src, init, "-o", "main.wasm"];
+  const args = [cpp ? "clang++" : "clang", ...(cpp ? ["-std=c++20", "-fno-exceptions"] : ["-std=c17"]), "-O1", "-fno-color-diagnostics", "-fno-caret-diagnostics", src, init, "-o", "main.wasm"];
   const files = { [src]: run.code, [init]: INIT_SRC };
   let tree: any;
   try {
@@ -381,7 +381,7 @@ async function runRust(run: NativeRun, io: NativeIo): Promise<NativeResult> {
 function rustError(text: string, code: number): NativeResult {
   const lines = text
     .split("\n")
-    .filter((l) => !/^error: aborting due to/.test(l) && !/^For more information about/.test(l) && !/^note: run with `RUST_BACKTRACE/.test(l));
+    .filter((l) => !/^error: aborting due to/.test(l) && !/^For more information about/.test(l) && !/^note: run with `RUST_BACKTRACE/.test(l) && !/MIRIFLAGS|-Zmiri-backtrace/.test(l));
   const clean = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   const panic = /thread '[^']*' panicked at main\.rs:(\d+):\d+/.exec(text);
   const compile = /^error(\[E\d+\])?:/m.test(text) && !panic;

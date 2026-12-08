@@ -93,6 +93,16 @@ export default function StageView({ ops }: { ops: StageOp[] }) {
       ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.drawImage(pen, 0, 0);
       ctx.scale(dpr, dpr);
+      if (anim && s.pen) {
+        // Laufende Strecke nur anzeigen, noch nicht festschreiben
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sx(anim.from[0]), sy(anim.from[1]));
+        ctx.lineTo(sx(s.x), sy(s.y));
+        ctx.stroke();
+      }
       drawSprite(ctx, s);
     };
 
@@ -112,12 +122,11 @@ export default function StageView({ ops }: { ops: StageOp[] }) {
         if (now < waitUntil) break;
         if (anim) {
           const p = Math.min(1, (now - anim.t0) / anim.dur);
-          const x = anim.from[0] + (anim.to[0] - anim.from[0]) * p;
-          const y = anim.from[1] + (anim.to[1] - anim.from[1]) * p;
-          line([s.x, s.y], [x, y]);
-          s.x = x;
-          s.y = y;
+          s.x = anim.from[0] + (anim.to[0] - anim.from[0]) * p;
+          s.y = anim.from[1] + (anim.to[1] - anim.from[1]) * p;
           if (p < 1) break;
+          // Fertige Strecke in einem Zug auf die Stiftebene (saubere Linie)
+          line(anim.from, anim.to);
           anim = null;
           continue;
         }

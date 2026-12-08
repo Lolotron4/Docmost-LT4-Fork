@@ -57,10 +57,13 @@ export default function BlocksEditor({ value, onChange, readOnly, height = 420, 
           toolbox: readOnly ? undefined : m.toolbox(l),
           readOnly: !!readOnly,
           renderer: "zelos",
-          trashcan: !readOnly,
+          // Ohne Mülleimer/Zoom-Knöpfe: deren Bilder kämen sonst von einem fremden Server.
+          // Löschen: Block zurück in die Liste ziehen oder Entf.
+          trashcan: false,
           sounds: false,
-          zoom: { controls: true, wheel: false, startScale: 0.75, maxScale: 2, minScale: 0.3 },
-          move: { scrollbars: true, drag: true, wheel: true },
+          media: "data:,",
+          zoom: { controls: false, wheel: false, pinch: true, startScale: 0.75, maxScale: 2, minScale: 0.3 },
+          move: { scrollbars: true, drag: true, wheel: false },
           grid: { spacing: 24, length: 2, colour: "#dee2e6", snap: false },
         });
         wsRef.current = ws;
