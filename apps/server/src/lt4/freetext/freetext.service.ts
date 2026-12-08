@@ -10,6 +10,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
+import { assertExamAnswersOpen } from '../exam/exam-gate';
 import { KyselyDB } from '@docmost/db/types/kysely.types';
 import { Page, User } from '@docmost/db/types/entity.types';
 import { PageRepo } from '@docmost/db/repos/page/page.repo';
@@ -80,7 +81,7 @@ export class FreetextService {
     if (!page || page.deletedAt || page.workspaceId !== user.workspaceId) {
       throw new NotFoundException('Page not found');
     }
-    await this.pageAccessService.validateCanView(page, user);
+    await this.pageAccessService.validateCanView(page, user, { lt4AllowExam: true });
     return page;
   }
 
@@ -231,6 +232,8 @@ export class FreetextService {
       dto.groupId,
       dto.freetextId,
     );
+    // LT4: Prüfungsmodus – nach der Abgabe bzw. Zeitablauf nichts mehr ändern
+    await assertExamAnswersOpen(page, user);
     const existing = await this.findRow(page.id, dto.freetextId, scopeKey);
     if (existing && freetextIsLocked(existing.status as FreetextStatus)) {
       throw new ConflictException('Answer already submitted');
@@ -294,6 +297,7 @@ export class FreetextService {
       dto.groupId,
       dto.freetextId,
     );
+    await assertExamAnswersOpen(page, user);
     const existing = await this.findRow(page.id, dto.freetextId, scopeKey);
     if (!existing) throw new NotFoundException();
     if (existing.status === 'graded') throw new ConflictException('Already graded');

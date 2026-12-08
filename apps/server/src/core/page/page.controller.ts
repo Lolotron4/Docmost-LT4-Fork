@@ -1,3 +1,4 @@
+import { sanitizeExamContent } from '../../lt4/exam/exam-sanitize';
 import {
   BadRequestException,
   Body,
@@ -88,10 +89,16 @@ export class PageController {
       throw new NotFoundException('Page not found');
     }
 
-    const { canEdit, hasRestriction } =
+    const { canEdit, hasRestriction, lt4ExamPage } =
       await this.pageAccessService.validateCanViewWithPermissions(page, user);
 
     const permissions = { canEdit, hasRestriction };
+
+    // LT4: Prüfungsmodus – Teilnehmende bekommen den Inhalt ohne Lösungen
+    if (lt4ExamPage) {
+      (page as any).content = sanitizeExamContent(page.content);
+      (page as any).lt4Exam = true;
+    }
 
     if (dto.format && dto.format !== 'json' && page.content) {
       const contentOutput =
@@ -792,7 +799,7 @@ export class PageController {
       throw new NotFoundException('Page not found');
     }
 
-    await this.pageAccessService.validateCanView(page, user);
+    await this.pageAccessService.validateCanView(page, user, { lt4AllowExam: true });
 
     return this.pageService.getPageBreadCrumbs(page.id);
   }

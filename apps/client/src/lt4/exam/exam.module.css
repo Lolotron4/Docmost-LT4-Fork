@@ -1,0 +1,31 @@
+/* LT4-Fork: Prüfungsmodus */
+.examRoot {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: calc(var(--page-header-height, 45px) + 8px) 0 0;
+}
+
+.examHeader {
+  position: sticky;
+  top: calc(var(--app-shell-header-height, 45px) + 8px);
+  z-index: 50;
+  margin: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
+  background: var(--mantine-color-body);
+  border-radius: var(--mantine-radius-md);
+}
+
+.notes {
+  margin-inline: var(--mantine-spacing-md);
+}
+
+.warn {
+  border-color: var(--mantine-color-red-5);
+}
+
+.timer {
+  font-variant-numeric: tabular-nums;
+}
+
+.frozen {
+  opacity: 0.85;
+}

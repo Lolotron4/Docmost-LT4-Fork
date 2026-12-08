@@ -884,6 +884,35 @@ export interface Lt4ClozeAnswers {
   updatedAt: Generated<Timestamp>;
 }
 
+// LT4-Fork: Prüfungsmodus
+export interface Lt4Exams {
+  id: Generated<string>;
+  workspaceId: string;
+  spaceId: string;
+  pageId: string;
+  settings: Generated<Json>;
+  startsAt: Timestamp | null;
+  endsAt: Timestamp | null;
+  endedAt: Timestamp | null;
+  releasedAt: Timestamp | null;
+  finalizedAt: Timestamp | null;
+  createdById: string | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
+export interface Lt4ExamAttempts {
+  id: Generated<string>;
+  examId: string;
+  userId: string;
+  startedAt: Timestamp | null;
+  submittedAt: Timestamp | null;
+  submitKind: string | null;
+  extraMinutes: Generated<number>;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 // LT4-Fork: Lernpfade
 export interface Lt4LearningPaths {
   id: Generated<string>;
@@ -1179,6 +1208,8 @@ export interface DB {
   lt4PushVapid: Lt4PushVapid;
   lt4PushDevices: Lt4PushDevices;
   lt4LearningPaths: Lt4LearningPaths;
+  lt4Exams: Lt4Exams;
+  lt4ExamAttempts: Lt4ExamAttempts;
   lt4LearningPathProgress: Lt4LearningPathProgress;
   lt4FreetextAnswers: Lt4FreetextAnswers;
   lt4VoiceAnswers: Lt4VoiceAnswers;

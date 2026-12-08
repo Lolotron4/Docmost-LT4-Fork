@@ -92,6 +92,10 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 wenn die Aufgaben davor geschafft sind (Mindestpunktzahl, alles bearbeitet oder „Erledigt“), mit Fortschritt
 für die Lehrkraft und Freischalten von Hand ([Anleitung](docs/lt4/lernpfade.md)).
 
+Der **Prüfungsmodus** schaltet eine Seite für eine feste Zeit frei: Warteseite vor dem Start, Restzeit-Anzeige,
+automatische Abgabe nach Ablauf, Lösungen und andere Seiten während der Prüfung gesperrt, Zusatzzeit pro Person
+und Ergebnisse erst nach Freigabe ([Anleitung](docs/lt4/pruefungsmodus.md)).
+
 Die **Notenübersicht** sammelt die Punkte aller Aufgabenblöcke eines Bereichs pro Person oder Gruppe,
 mit Notenschlüssel und CSV-Export ([Anleitung](docs/lt4/notenuebersicht.md)).
 

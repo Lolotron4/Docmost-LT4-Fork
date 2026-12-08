@@ -1,4 +1,5 @@
 import { filterLearningPathLocked } from '../../lt4/learning-path/learning-path-gate';
+import { filterExamLocked } from '../../lt4/exam/exam-gate';
 import { Injectable } from '@nestjs/common';
 import { SearchDTO, SearchSuggestionDTO } from './dto/search.dto';
 import { SearchResponseDto } from './dto/search-response.dto';
@@ -188,6 +189,8 @@ export class SearchService {
       results = results.filter((r: any) => accessibleSet.has(r.id));
       // LT4: Lernpfade – Inhalte gesperrter Schritte nicht über die Suche verraten
       results = await filterLearningPathLocked(results, opts.userId);
+      // LT4: Prüfungsmodus – Prüfungsseiten und gesperrte Seiten nicht in den Treffern
+      results = await filterExamLocked(results, opts.userId);
     }
 
     if (!browseByFilters && !titleOnly && results.length > 0) {

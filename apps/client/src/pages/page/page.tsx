@@ -34,6 +34,8 @@ import { OfflineRedirect } from "@/lt4/offline/offline-redirect";
 import { isNetworkError } from "@/lt4/offline/use-online-status";
 import { LearningPathLocked } from "@/lt4/learning-path/learning-path-locked";
 import { isLearningPathLockedError } from "@/lt4/learning-path/learning-path-service";
+import { ExamLocked, ExamPageView } from "@/lt4/exam/exam-page-view";
+import { examError } from "@/lt4/exam/exam-service";
 const MemoizedFullEditor = React.memo(FullEditor);
 const MemoizedTitleEditor = React.memo(TitleEditor);
 const MemoizedPageHeader = React.memo(PageHeader);
@@ -116,6 +118,12 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
     return <LearningPathLocked pageId={pageId} onUnlocked={() => refetchPage()} />;
   }
 
+  // LT4: Prüfungsmodus – Warteseite bzw. "du bist gerade in einer Prüfung"
+  const examLock = pageError ? examError(pageError) : null;
+  if (examLock && pageId) {
+    return <ExamLocked pageId={pageId} info={examLock} onUnlocked={() => refetchPage()} />;
+  }
+
   // LT4: Seite ohne Verbindung nicht ladbar -> Offline-Kopie anzeigen
   if (pageError && isNetworkError(pageError)) {
     return <OfflineRedirect pageId={pageId} />;
@@ -127,6 +135,16 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
         error={pageError ?? spaceQuery.error}
         onRetry={pageError || !page ? refetchPage : spaceQuery.refetch}
       />
+    );
+  }
+
+  // LT4: Prüfungsmodus – Teilnehmende sehen die bereinigte Prüfung
+  if ((page as any)?.lt4Exam) {
+    return (
+      <>
+        <DocumentTitle title={`${page?.icon || ""}  ${getPageTitle(page?.title, page?.isBase, t)}`} withAppName={false} />
+        <ExamPageView page={page as any} onChanged={() => refetchPage()} />
+      </>
     );
   }
 

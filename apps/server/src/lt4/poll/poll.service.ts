@@ -61,7 +61,7 @@ export class PollService {
     if (!page || page.deletedAt || page.workspaceId !== user.workspaceId) {
       throw new NotFoundException('Page not found');
     }
-    await this.pageAccessService.validateCanView(page, user);
+    await this.pageAccessService.validateCanView(page, user, { lt4AllowExam: true });
     return page;
   }
 

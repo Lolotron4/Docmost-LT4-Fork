@@ -15,6 +15,7 @@ import { Page, User } from '@docmost/db/types/entity.types';
 import { PageRepo } from '@docmost/db/repos/page/page.repo';
 import { PageAccessService } from '../../core/page/page-access/page-access.service';
 import { ReadConfirmationService } from '../read-confirmation/read-confirmation.service';
+import { EXAM_ANSWERS_LOCKED, assertExamAnswersOpen, examAnswersOpen } from '../exam/exam-gate';
 import {
   CLOZE_MAX_ANSWER_LENGTH,
   CLOZE_MAX_GAPS,
@@ -73,7 +74,7 @@ export class ClozeService {
     if (!page || page.deletedAt || page.workspaceId !== user.workspaceId) {
       throw new NotFoundException('Page not found');
     }
-    await this.pageAccessService.validateCanView(page, user);
+    await this.pageAccessService.validateCanView(page, user, { lt4AllowExam: true });
     return page;
   }
 
@@ -233,6 +234,20 @@ export class ClozeService {
     );
     const answers = this.cleanAnswers(dto.answers);
     const json = JSON.stringify(answers);
+    // LT4: Prüfungsmodus – nach der Abgabe nichts mehr ändern (gleicher Stand ist ok,
+    // z. B. "Prüfen" nach der Freigabe)
+    if (!(await examAnswersOpen(page, user.id))) {
+      const stored = await this.db
+        .selectFrom('lt4ClozeAnswers')
+        .select(['clozeId', 'scopeKey', 'answers', 'checkCount', 'lastCheckedAt', 'updatedAt'])
+        .where('pageId', '=', page.id)
+        .where('clozeId', '=', dto.clozeId)
+        .where('scopeKey', '=', scopeKey)
+        .executeTakeFirst();
+      const same = JSON.stringify(this.cleanAnswers(stored?.answers ?? [])) === json;
+      if (!same) throw new ForbiddenException(EXAM_ANSWERS_LOCKED);
+      return { ...(stored ?? { clozeId: dto.clozeId, scopeKey }), answers };
+    }
     const now = new Date();
     const checked = !!dto.checked;
     const row = await this.db
@@ -290,6 +305,7 @@ export class ClozeService {
       scopeKey = (
         await this.resolveScope(page, user, dto.scope || 'person', dto.groupId, dto.clozeId, true)
       ).scopeKey;
+      await assertExamAnswersOpen(page, user);
     }
     await this.db
       .deleteFrom('lt4ClozeAnswers')

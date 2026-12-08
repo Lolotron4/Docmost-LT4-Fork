@@ -56,6 +56,7 @@ import {
 } from "@/lt4/page-verification";
 import { ReadConfirmationMenuItem } from "@/lt4/read-confirmation/read-confirmation";
 import { LearningPathMenuItem } from "@/lt4/learning-path/learning-path-modals";
+import { ExamMenuItem } from "@/lt4/exam/exam-modals";
 import { PageStatsMenuItem, PageStatsModal } from "@/lt4/page-stats/page-stats-modal";
 import useUserRole from "@/hooks/use-user-role.tsx";
 import { OfflineMenuItem } from "@/lt4/offline/offline-snapshot";
@@ -397,6 +398,7 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
           {!readOnly && !page?.isBase && <ReadConfirmationMenuItem pageId={page?.id} />}
 
           {!page?.isBase && <LearningPathMenuItem pageId={page?.id} readOnly={readOnly} />}
+          {!page?.isBase && <ExamMenuItem pageId={page?.id} readOnly={readOnly} />}
 
           {canSeeStats && <PageStatsMenuItem onClick={openStatsModal} />}
 

@@ -21,6 +21,7 @@ import Aside from "@/components/layouts/global/aside.tsx";
 import classes from "./app-shell.module.css";
 import { useTrialEndAction } from "@/lt4/hooks/use-trial-end-action.tsx";
 import AnnouncementBanners from "@/lt4/announcement/components/announcement-banners.tsx";
+import { ExamWatcher } from "@/lt4/exam/exam-page-view";
 import { useToggleSidebar } from "@/components/layouts/global/hooks/hooks/use-toggle-sidebar.ts";
 import GlobalSidebar from "@/components/layouts/global/global-sidebar.tsx";
 import { ASIDE_PANEL_ID } from "@/hooks/use-toggle-aside.tsx";
@@ -117,6 +118,7 @@ export default function GlobalAppShell({
         {!sessionPending && (
           <>
             <AnnouncementBanners surface="app" onHeightChange={setAnnouncementsHeight} />
+            <ExamWatcher />
             <Box px="md" h={45}>
               <AppHeader />
             </Box>

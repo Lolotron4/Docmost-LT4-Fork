@@ -9,6 +9,7 @@ import {
 import { SpaceRepo } from '@docmost/db/repos/space/space.repo';
 import { CacheOptions } from '../../../common/helpers/with-cache';
 import { assertLearningPathOpen } from '../../../lt4/learning-path/learning-path-gate';
+import { assertExamView, examAccessFor } from '../../../lt4/exam/exam-gate';
 
 @Injectable()
 export class PageAccessService {
@@ -26,7 +27,9 @@ export class PageAccessService {
   async validateCanView(
     page: Page,
     user: User,
-    opts?: CacheOptions,
+    // LT4: lt4AllowExam = Prüfungsseite während der Prüfung zulassen (bereinigte
+    // Ansicht, Antworten speichern, Bilder). Sonst ist ihr Rohinhalt gesperrt.
+    opts?: CacheOptions & { lt4AllowExam?: boolean },
   ): Promise<void> {
     // TODO: cache by pageId and userId.
     const ability = await this.spaceAbility.createForUser(
@@ -51,6 +54,8 @@ export class PageAccessService {
 
     // LT4: Lernpfade – spätere Schritte bleiben gesperrt, bis die Bedingung erfüllt ist
     await assertLearningPathOpen(page, user);
+    // LT4: Prüfungsmodus – Warteseite, andere Seiten während der Prüfung
+    await assertExamView(page, user, opts?.lt4AllowExam === true);
   }
 
   /**
@@ -60,7 +65,7 @@ export class PageAccessService {
   async validateCanViewWithPermissions(
     page: Page,
     user: User,
-  ): Promise<{ canEdit: boolean; hasRestriction: boolean }> {
+  ): Promise<{ canEdit: boolean; hasRestriction: boolean; lt4ExamPage?: boolean }> {
     const ability = await this.spaceAbility.createForUser(user, page.spaceId);
 
     if (ability.cannot(SpaceCaslAction.Read, SpaceCaslSubject.Page)) {
@@ -76,6 +81,9 @@ export class PageAccessService {
 
     // LT4: Lernpfade
     await assertLearningPathOpen(page, user);
+    // LT4: Prüfungsmodus – Prüfungsseite nur bereinigt und ohne Schreibrecht
+    const exam = await assertExamView(page, user, true);
+    if (exam) return { canEdit: false, hasRestriction: hasAnyRestriction, lt4ExamPage: true };
 
     return {
       canEdit: hasAnyRestriction
@@ -114,6 +122,11 @@ export class PageAccessService {
       if (ability.cannot(SpaceCaslAction.Edit, SpaceCaslSubject.Page)) {
         throw new ForbiddenException();
       }
+    }
+
+    // LT4: Prüfungsmodus – Teilnehmende bearbeiten während der Prüfung nichts
+    if (await examAccessFor(page, user.id)) {
+      throw new ForbiddenException();
     }
 
     return { hasRestriction: hasAnyRestriction };
