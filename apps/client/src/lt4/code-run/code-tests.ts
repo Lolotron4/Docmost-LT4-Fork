@@ -54,6 +54,8 @@ function runOne(
         seed: TEST_SEED,
         timeLimitSec,
         check: test.check,
+        // C/C++/Rust: Programme, die bis zum Dateiende lesen, sollen enden
+        eofAtEnd: language === "c" || language === "cpp" || language === "rust",
       },
       (e) => {
         if (e.type === "out" && e.stream === "stdout") stdout += e.text;

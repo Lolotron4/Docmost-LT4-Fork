@@ -6,9 +6,22 @@
  * braucht, steht in den Knoten-Attributen; keine Tabelle, keine Migration.
  */
 
-export type CodeRunLanguage = 'python' | 'javascript';
+export type CodeRunLanguage = 'python' | 'javascript' | 'html' | 'blocks' | 'c' | 'cpp' | 'rust';
 
-export const CODE_RUN_LANGUAGES: CodeRunLanguage[] = ['python', 'javascript'];
+export const CODE_RUN_LANGUAGES: CodeRunLanguage[] = ['python', 'javascript', 'html', 'blocks', 'c', 'cpp', 'rust'];
+
+/** Sprachen, die vor dem Start übersetzt werden (Clang im Browser) */
+export const CODE_RUN_COMPILED: CodeRunLanguage[] = ['c', 'cpp', 'rust'];
+
+/** Kann der Prüfcode eines Tests auf das Programm zugreifen? (JS-Prüfcode bei HTML/Blöcken) */
+export function codeRunSupportsCheck(language: CodeRunLanguage): boolean {
+  return language === 'python' || language === 'javascript' || language === 'html' || language === 'blocks';
+}
+
+/** Sprache des Prüfcodes (für die Syntaxfarben) */
+export function codeRunCheckLanguage(language: CodeRunLanguage): CodeRunLanguage {
+  return language === 'python' ? 'python' : 'javascript';
+}
 
 export interface CodeRunSettings {
   /** Lesende dürfen den Code in einer eigenen Kopie ändern und ausführen. */
@@ -115,11 +128,104 @@ export const CODE_TASK_MAX_FEEDBACK_LENGTH = 5000;
 export const CODE_RUN_STARTER: Record<CodeRunLanguage, string> = {
   python: 'name = input("Wie heißt du? ")\nprint(f"Hallo {name}!")\n\nfor i in range(1, 6):\n    print(i, "zum Quadrat ist", i * i)\n',
   javascript: 'const name = prompt("Wie heißt du?");\nconsole.log(`Hallo ${name}!`);\n\nfor (let i = 1; i <= 5; i++) {\n  console.log(i, "zum Quadrat ist", i * i);\n}\n',
+  html: [
+    '<!DOCTYPE html>',
+    '<html lang="de">',
+    '<head>',
+    '  <meta charset="utf-8">',
+    '  <title>Meine Seite</title>',
+    '  <style>',
+    '    body { font-family: sans-serif; margin: 2rem; }',
+    '    h1 { color: #1c7ed6; }',
+    '    button { font-size: 1rem; padding: .4rem .8rem; }',
+    '  </style>',
+    '</head>',
+    '<body>',
+    '  <h1>Hallo Welt!</h1>',
+    '  <p>Klicke auf den Knopf:</p>',
+    '  <button id="knopf">Zählen</button>',
+    '  <p id="anzeige">0</p>',
+    '',
+    '  <script>',
+    '    let zaehler = 0;',
+    '    document.getElementById("knopf").addEventListener("click", () => {',
+    '      zaehler++;',
+    '      document.getElementById("anzeige").textContent = zaehler;',
+    '      console.log("Geklickt:", zaehler);',
+    '    });',
+    '  </script>',
+    '</body>',
+    '</html>',
+    '',
+  ].join('\n'),
+  blocks: JSON.stringify({
+    blocks: {
+      languageVersion: 0,
+      blocks: [
+        {
+          type: 'lt4_start',
+          x: 30,
+          y: 30,
+          next: {
+            block: {
+              type: 'lt4_say',
+              inputs: { TEXT: { shadow: { type: 'text', fields: { TEXT: 'Hallo! Ich zeichne ein Quadrat.' } } } },
+              next: {
+                block: {
+                  type: 'lt4_pen_down',
+                  next: {
+                    block: {
+                      type: 'controls_repeat_ext',
+                      inputs: {
+                        TIMES: { shadow: { type: 'math_number', fields: { NUM: 4 } } },
+                        DO: {
+                          block: {
+                            type: 'lt4_move',
+                            inputs: { STEPS: { shadow: { type: 'math_number', fields: { NUM: 100 } } } },
+                            next: {
+                              block: {
+                                type: 'lt4_turn',
+                                fields: { DIR: 'right' },
+                                inputs: { DEG: { shadow: { type: 'math_number', fields: { NUM: 90 } } } },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    },
+  }),
+  c: '#include <stdio.h>\n\nint main(void) {\n    char name[100];\n    printf("Wie heißt du? ");\n    scanf("%99s", name);\n    printf("Hallo %s!\\n", name);\n\n    for (int i = 1; i <= 5; i++) {\n        printf("%d zum Quadrat ist %d\\n", i, i * i);\n    }\n    return 0;\n}\n',
+  cpp: '#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    std::cout << "Wie heißt du? ";\n    std::cin >> name;\n    std::cout << "Hallo " << name << "!" << std::endl;\n\n    for (int i = 1; i <= 5; i++) {\n        std::cout << i << " zum Quadrat ist " << i * i << std::endl;\n    }\n    return 0;\n}\n',
+  rust: 'use std::io;\n\nfn main() {\n    println!("Wie heißt du?");\n    let mut name = String::new();\n    io::stdin().read_line(&mut name).unwrap();\n    println!("Hallo {}!", name.trim());\n\n    for i in 1..=5 {\n        println!("{} zum Quadrat ist {}", i, i * i);\n    }\n}\n',
 };
 
 export const CODE_RUN_LANGUAGE_LABEL: Record<CodeRunLanguage, string> = {
   python: 'Python',
   javascript: 'JavaScript',
+  html: 'HTML',
+  blocks: 'Blöcke',
+  c: 'C',
+  cpp: 'C++',
+  rust: 'Rust',
+};
+
+/** Dateiname im Fehlertext des Compilers */
+export const CODE_RUN_FILENAME: Record<CodeRunLanguage, string> = {
+  python: 'main.py',
+  javascript: 'main.js',
+  html: 'index.html',
+  blocks: 'main.js',
+  c: 'main.c',
+  cpp: 'main.cpp',
+  rust: 'main.rs',
 };
 
 export function createCodeRunId() {
@@ -134,6 +240,11 @@ export function createCodeRunId() {
 export function normalizeCodeRunLanguage(v: unknown): CodeRunLanguage {
   const s = String(v ?? '').toLowerCase();
   if (s === 'javascript' || s === 'js') return 'javascript';
+  if (s === 'html' || s === 'htm') return 'html';
+  if (s === 'blocks' || s === 'blockly') return 'blocks';
+  if (s === 'c') return 'c';
+  if (s === 'cpp' || s === 'c++' || s === 'cxx') return 'cpp';
+  if (s === 'rust' || s === 'rs') return 'rust';
   return 'python';
 }
 
@@ -370,6 +481,10 @@ export function splitCodeRunInput(stdin: string): string[] {
 /** Nutzt der Code Eingaben (input() bzw. prompt())? */
 export function codeRunUsesInput(language: CodeRunLanguage, code: string): boolean {
   if (language === 'python') return /\binput\s*\(/.test(code || '');
+  if (language === 'blocks') return /"lt4_ask"/.test(code || '');
+  if (language === 'c') return /\b(scanf|getchar|fgets|getline|gets)\s*\(/.test(code || '');
+  if (language === 'cpp') return /\b(cin|getline|scanf|getchar)\b/.test(code || '');
+  if (language === 'rust') return /\bstdin\s*\(/.test(code || '');
   return /\bprompt\s*\(/.test(code || '');
 }
 
@@ -392,8 +507,37 @@ export function codeRunPythonImports(code: string): string[] {
 
 /** Text für Suche, Export und Druck. */
 export function codeRunToPlainText(title: string, language: CodeRunLanguage, code: string): string {
-  const head = `▶ ${title || CODE_RUN_LANGUAGE_LABEL[normalizeCodeRunLanguage(language)]}`;
+  const lang = normalizeCodeRunLanguage(language);
+  const head = `▶ ${title || CODE_RUN_LANGUAGE_LABEL[lang]}`;
+  if (lang === 'blocks') return `${head}\n${codeRunBlocksSummary(code)}`.trim();
   return code ? `${head}\n${code}` : head;
+}
+
+/**
+ * Blockprogramm als lesbarer Text (Suche, Export, Druck): die Texte und
+ * Zahlen der Blöcke, ohne den gespeicherten JSON-Aufbau.
+ */
+export function codeRunBlocksSummary(code: string): string {
+  let data: any;
+  try {
+    data = JSON.parse(code || '{}');
+  } catch {
+    return '';
+  }
+  const words: string[] = [];
+  const visit = (v: any) => {
+    if (!v || typeof v !== 'object') return;
+    if (Array.isArray(v)) return v.forEach(visit);
+    if (v.fields && typeof v.fields === 'object') {
+      for (const f of Object.values(v.fields)) {
+        if (typeof f === 'string' && f.trim()) words.push(f.trim());
+        else if (typeof f === 'number') words.push(String(f));
+      }
+    }
+    for (const [k, x] of Object.entries(v)) if (k !== 'fields') visit(x);
+  };
+  visit(data?.blocks);
+  return words.length ? `[Blockprogramm] ${words.join(' · ')}`.slice(0, 2000) : '[Blockprogramm]';
 }
 
 export interface CodeRunErrorInfo {
