@@ -3,6 +3,7 @@
 //! den Datei-Export und das Öffnen eines Servers im eigenen Fenster.
 
 mod minecraft;
+mod push;
 mod vault;
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
@@ -28,6 +29,50 @@ async fn minecraft_ping(host: String, port: u16, edition: String) -> Result<mine
     })
     .await
     .map_err(|_| "refused".to_string())?
+}
+
+/// Push: gekoppelte Server auflisten (ohne Tokens).
+#[tauri::command]
+fn push_list(app: AppHandle, state: State<push::PushState>) -> Vec<push::PushServerView> {
+    push::list(&app, &state)
+}
+
+/// Push: App per Kopplungscode mit einem Konto auf einem Server verbinden.
+#[tauri::command]
+async fn push_pair(app: AppHandle, url: String, code: String, label: String) -> Result<push::PushServerView, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<push::PushState>();
+        push::pair(&app, &state, &url, &code, &label)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn push_unpair(app: AppHandle, id: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<push::PushState>();
+        push::unpair(&app, &state, &id)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn push_set_enabled(app: AppHandle, state: State<push::PushState>, id: String, enabled: bool) -> Result<(), String> {
+    push::set_enabled(&app, &state, &id, enabled)
+}
+
+/// Push: sofort alle Server abfragen.
+#[tauri::command]
+async fn push_poll_now(app: AppHandle) -> Result<Vec<push::PushServerView>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<push::PushState>();
+        push::poll_all(&app, &state);
+        push::list(&app, &state)
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[derive(Default)]
@@ -351,13 +396,20 @@ async fn open_server_window(app: AppHandle, url: String, title: String) -> Resul
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init());
     #[cfg(target_os = "android")]
     let builder = builder
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init());
     builder
         .manage(AppState::default())
+        .manage(push::PushState::default())
+        .setup(|app| {
+            push::start(app.handle().clone());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             vault_status,
             vault_create,
@@ -375,7 +427,12 @@ pub fn run() {
             export_write,
             import_read,
             open_server_window,
-            minecraft_ping
+            minecraft_ping,
+            push_list,
+            push_pair,
+            push_unpair,
+            push_set_enabled,
+            push_poll_now
         ])
         .run(tauri::generate_context!())
         .expect("LT4-Docs konnte nicht gestartet werden");
