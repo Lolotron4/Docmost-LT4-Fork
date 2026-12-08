@@ -86,6 +86,10 @@ import {
   Geometry,
   CodeRun,
   MathTask,
+  ChemEq,
+  Molecule,
+  PhysCalc,
+  Periodic,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -130,6 +134,10 @@ import PlotView from "@/lt4/plot/plot-view";
 import GeometryView from "@/lt4/geometry/geometry-view";
 import CodeRunView from "@/lt4/code-run/code-run-view";
 import MathTaskView from "@/lt4/mathtask/mathtask-view";
+import ChemEqView from "@/lt4/science/chemeq-view";
+import MoleculeView from "@/lt4/science/molecule-view";
+import PhysCalcView from "@/lt4/science/physcalc-view";
+import PeriodicBlock from "@/lt4/science/periodic-block";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -536,6 +544,11 @@ export const mainExtensions = [
   MathTask.configure({
     view: MathTaskView,
   }),
+  // LT4: Chemie und Physik (v1.28.0)
+  ChemEq.configure({ view: ChemEqView }),
+  Molecule.configure({ view: MoleculeView }),
+  PhysCalc.configure({ view: PhysCalcView }),
+  Periodic.configure({ view: PeriodicBlock }),
   TemplatePlaceholder,
   Lt4TaskHighlight,
   DateNode.configure({ locale: () => i18n.resolvedLanguage || "en-US" }).extend({

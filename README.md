@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.27.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.15.0</p>
+    <p><b>LT4-Docs v1.28.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.16.0</p>
 </div>
 <br />
 
@@ -77,6 +77,10 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 | Geometrie | Konstruieren wie mit Zirkel und Lineal: Punkte, Strecken, Kreise, Vielecke, Winkel, Senkrechte, Spiegelungen; Punkte ziehen, Schritt-für-Schritt-Wiedergabe | [geometrie.md](docs/lt4/geometrie.md) |
 | Code ausführen | Python (auch mit numpy und matplotlib) und JavaScript direkt im Browser, mit eigener Kopie für Schülerinnen und Schüler, Eingaben, Fehlerhinweisen und Aufgabe „erwartete Ausgabe“ | [code-ausfuehren.md](docs/lt4/code-ausfuehren.md) |
 | Rechenaufgaben | Feste Aufgaben oder Zufallszahlen (jede Person eigene Zahlen), automatische Prüfung | [rechenaufgaben.md](docs/lt4/rechenaufgaben.md) |
+| Reaktionsgleichung | Gleichungen schön gesetzt, Atombilanz, automatisches Ausgleichen, molare Massen, Stoffmengen-Rechner und Aufgabe „Koeffizienten eintragen“ | [chemie-physik.md](docs/lt4/chemie-physik.md) |
+| Molekül | Strukturformel aus Stoffliste, Name (PubChem) oder SMILES, mit Summenformel und molarer Masse; Aufgabe „Name“ oder „Summenformel“ | [chemie-physik.md](docs/lt4/chemie-physik.md) |
+| Physik-Formel | Formelrechner mit Einheiten (jede Größe gesucht), Einheitenrechner, über 20 Formelvorlagen, Aufgaben mit Toleranz | [chemie-physik.md](docs/lt4/chemie-physik.md) |
+| Periodensystem | Interaktiv mit Färbung nach Gruppen, Zustand oder Elektronegativität, Elektronenkonfiguration und Schalenmodell | [chemie-physik.md](docs/lt4/chemie-physik.md) |
 | Whiteboard | Gemeinsames Live-Zeichnen | [whiteboard.md](docs/lt4/whiteboard.md) |
 
 **Lernpfade** schalten die Unterseiten einer Seite nacheinander frei: der nächste Schritt öffnet sich erst,

@@ -28,6 +28,10 @@ import {
   Geometry,
   CodeRun,
   MathTask,
+  ChemEq,
+  Molecule,
+  PhysCalc,
+  Periodic,
   LinkCard,
   LinkMention,
   Column,
@@ -76,6 +80,7 @@ import PlotView from "./plot-view";
 import GeometryView from "./geometry-view";
 import CodeRunView from "./code-run-view";
 import MathTaskView from "./mathtask-view";
+import { ChemEqView, MoleculeView, PeriodicView, PhysCalcView } from "./science-views";
 import { LinkCardView, LinkMentionView } from "./link-preview-view";
 
 // Zellen erlauben im Server weitere Knoten (Video, Mathe ...), die der Client
@@ -137,6 +142,10 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     Geometry.configure({ view: GeometryView }),
     CodeRun.configure({ view: CodeRunView }),
     MathTask.configure({ view: MathTaskView }),
+    ChemEq.configure({ view: ChemEqView }),
+    Molecule.configure({ view: MoleculeView }),
+    PhysCalc.configure({ view: PhysCalcView }),
+    Periodic.configure({ view: PeriodicView }),
     LinkCard.configure({ view: LinkCardView }),
     LinkMention.configure({ view: LinkMentionView }),
     BaseEmbed.extend({

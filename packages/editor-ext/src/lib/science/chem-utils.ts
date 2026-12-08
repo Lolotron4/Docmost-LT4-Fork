@@ -508,12 +508,14 @@ export interface SmilesInfo {
   atoms: AtomCounts;
   charge: number;
   error: string | null;
+  /** SMILES mit allen Wasserstoffatomen als Klammeratome ("[CH3][CH2][OH]") */
+  explicit: string;
 }
 
 export function smilesFormula(smiles: string): SmilesInfo {
   const s = String(smiles ?? '').trim();
-  if (!s) return { atoms: {}, charge: 0, error: 'Leer' };
-  type A = { sym: string; aromatic: boolean; implicit: boolean; h: number; bonds: number; aroBonds: number };
+  if (!s) return { atoms: {}, charge: 0, error: 'Leer', explicit: '' };
+  type A = { sym: string; aromatic: boolean; implicit: boolean; h: number; bonds: number; aroBonds: number; start: number; end: number };
   const atoms: A[] = [];
   let charge = 0;
   const stack: number[] = [];
@@ -596,12 +598,13 @@ export function smilesFormula(smiles: string): SmilesInfo {
           const rest = ch.slice(1);
           charge += /^\d+$/.test(rest) ? sign * Number(rest) : sign * ch.length;
         }
-        addAtom({ sym, aromatic, implicit: false, h, bonds: 0, aroBonds: 0 });
+        addAtom({ sym, aromatic, implicit: false, h, bonds: 0, aroBonds: 0, start: i, end: end + 1 });
         i = end + 1;
         continue;
       }
       // organische Teilmenge
       const two = s.slice(i, i + 2);
+      const start = i;
       let sym: string;
       let aromatic = false;
       if (two === 'Cl' || two === 'Br') {
@@ -620,14 +623,16 @@ export function smilesFormula(smiles: string): SmilesInfo {
       } else {
         throw new Error(`Unerwartetes Zeichen „${c}“`);
       }
-      addAtom({ sym, aromatic, implicit: true, h: 0, bonds: 0, aroBonds: 0 });
+      addAtom({ sym, aromatic, implicit: true, h: 0, bonds: 0, aroBonds: 0, start, end: i });
     }
     if (stack.length) throw new Error('Klammer nicht geschlossen');
     if (rings.size) throw new Error('Ring nicht geschlossen');
   } catch (e: any) {
-    return { atoms: {}, charge: 0, error: e?.message || 'SMILES nicht lesbar' };
+    return { atoms: {}, charge: 0, error: e?.message || 'SMILES nicht lesbar', explicit: s };
   }
   const counts: AtomCounts = {};
+  let explicit = '';
+  let pos = 0;
   for (const a of atoms) {
     if (a.sym === '*') continue;
     let h = a.h;
@@ -636,11 +641,15 @@ export function smilesFormula(smiles: string): SmilesInfo {
       const used = a.bonds + (a.aromatic ? 1 : 0);
       const v = vals.find((x) => x >= used) ?? vals[vals.length - 1];
       h = Math.max(0, v - used);
+      const sym = a.aromatic ? a.sym.toLowerCase() : a.sym;
+      explicit += s.slice(pos, a.start) + (h ? `[${sym}H${h > 1 ? h : ''}]` : `[${sym}]`);
+      pos = a.end;
     }
     counts[a.sym] = (counts[a.sym] ?? 0) + 1;
     if (h) counts.H = (counts.H ?? 0) + h;
   }
-  return { atoms: counts, charge, error: null };
+  explicit += s.slice(pos);
+  return { atoms: counts, charge, error: null, explicit };
 }
 
 /** Darstellung einer Summenformel ("C6H12O6") mit Tiefzahlen. */

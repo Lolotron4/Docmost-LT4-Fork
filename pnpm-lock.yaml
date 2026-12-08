@@ -576,6 +576,9 @@ importers:
       semver:
         specifier: 7.7.4
         version: 7.7.4
+      smiles-drawer:
+        specifier: 2.4.2
+        version: 2.4.2
       socket.io-client:
         specifier: 4.8.3
         version: 4.8.3(supports-color@10.2.2)
@@ -775,6 +778,9 @@ importers:
       react-i18next:
         specifier: 16.5.8
         version: 16.5.8(i18next@26.7.2(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3)
+      smiles-drawer:
+        specifier: 2.4.2
+        version: 2.4.2
     devDependencies:
       '@tauri-apps/cli':
         specifier: 2.12.5
@@ -5743,6 +5749,9 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
+  chroma-js@2.6.0:
+    resolution: {integrity: sha512-BLHvCB9s8Z1EV4ethr6xnkl/P2YRFOGqfgvuMG/MyCbZPrTA+NeiByY6XvgF0zP4/2deU2CXnWyMa3zu1LqQ3A==}
+
   chrome-trace-event@1.0.3:
     resolution: {integrity: sha512-p3KULyQg4S7NIHixdwbGX+nFHkoBiA4YQmyWtjb8XngSKV124nJmRysgAeujbUVb15vh+RvFUfCPqU7rXk+hZg==}
     engines: {node: '>=6.0'}
@@ -8927,6 +8936,9 @@ packages:
   sliced@1.0.1:
     resolution: {integrity: sha512-VZBmZP8WU3sMOZm1bdgTadsQbcscK0UM8oKxKVBs4XAhUo2Xxzm/OFMGBkPusxw9xL3Uy8LrzEqGqJhclsr0yA==}
     deprecated: Unsupported
+
+  smiles-drawer@2.4.2:
+    resolution: {integrity: sha512-EfnEfH05BWJkI4OXJd8g+l0VRsm0Xgrfasr+cVrD14pCfRMg6mBTvxBLPVh66QJl9/JOZQI/jVqGEg1aEB+4gA==}
 
   smol-toml@1.9.0:
     resolution: {integrity: sha512-hpd+HLON7HdZXqYchMM/+LaTTbdK0AU3NngIJ4KVyWbY9bfQqdL9cD+4yf6dUoU2Ap4VsU0JkQi6FxAI1B2mXQ==}
@@ -15112,6 +15124,8 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
+  chroma-js@2.6.0: {}
+
   chrome-trace-event@1.0.3: {}
 
   ci-info@4.4.0: {}
@@ -18717,6 +18731,10 @@ snapshots:
   slash@3.0.0: {}
 
   sliced@1.0.1: {}
+
+  smiles-drawer@2.4.2:
+    dependencies:
+      chroma-js: 2.6.0
 
   smol-toml@1.9.0: {}
 
