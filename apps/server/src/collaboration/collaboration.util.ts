@@ -71,6 +71,7 @@ import {
   Poll,
   Seating,
   Freetext,
+  VoiceAnswer,
   Flashcards,
   Matching,
   Timer,
@@ -79,6 +80,10 @@ import {
   Geometry,
   CodeRun,
   MathTask,
+  ChemEq,
+  Molecule,
+  PhysCalc,
+  Periodic,
   Mindmap,
 } from '@docmost/editor-ext';
 import {
@@ -182,6 +187,7 @@ export const tiptapExtensions = [
   Poll,
   Seating,
   Freetext,
+  VoiceAnswer,
   Flashcards,
   Matching,
   Timer,
@@ -190,6 +196,10 @@ export const tiptapExtensions = [
   Geometry,
   CodeRun,
   MathTask,
+  ChemEq,
+  Molecule,
+  PhysCalc,
+  Periodic,
   Mindmap,
 ] as any;
 

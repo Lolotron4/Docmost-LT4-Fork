@@ -29,6 +29,7 @@ import { useTranslation } from "react-i18next";
 import { isCloud } from "@/lib/config.ts";
 import { deleteLocalPageData } from "@/lib/local-page-data.ts";
 import { clearOfflineData } from "@/lt4/offline/offline-store";
+import { dropBrowserPushOnLogout } from "@/lt4/push/push-logout";
 import { exchangeTokenRedirectUrl, getHostnameUrl } from "@/lt4/utils.ts";
 
 export default function useAuth() {
@@ -169,6 +170,7 @@ export default function useAuth() {
     setCurrentUser(RESET);
     await deleteLocalPageData();
     await clearOfflineData();
+    await dropBrowserPushOnLogout();
     await logout();
     window.location.replace(`${APP_ROUTE.AUTH.LOGIN}?logout=1`);
   };

@@ -22,6 +22,7 @@ import { errorText, openServerWindow, vault } from "../lib/native";
 import type { LockKind, ServerEntry, VaultStatus } from "../lib/types";
 import { LOCK_LABELS, LockSetup } from "./lock";
 import { APP_VERSION } from "../version";
+import { PushSettings } from "./push-settings";
 
 /** Normalisiert eine eingegebene Server-Adresse (https:// ergänzen, Pfad entfernen). */
 export function normalizeServerUrl(input: string): string | null {
@@ -287,6 +288,7 @@ export function SettingsModal({
         <Tabs.List mb="md">
           <Tabs.Tab value="lock">App-Sperre</Tabs.Tab>
           <Tabs.Tab value="servers">Server</Tabs.Tab>
+          <Tabs.Tab value="push">Benachrichtigungen</Tabs.Tab>
           <Tabs.Tab value="data">Daten</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="lock">
@@ -294,6 +296,9 @@ export function SettingsModal({
         </Tabs.Panel>
         <Tabs.Panel value="servers">
           <ServerSettings />
+        </Tabs.Panel>
+        <Tabs.Panel value="push">
+          <PushSettings />
         </Tabs.Panel>
         <Tabs.Panel value="data">
           <DataSettings onWiped={onWiped} />

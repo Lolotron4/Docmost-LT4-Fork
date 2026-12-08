@@ -20,6 +20,9 @@ import {
   IconTriangle,
   IconBrandPython,
   IconCalculator,
+  IconFlask,
+  IconAtom2,
+  IconRulerMeasure,
   IconRotate2,
   IconSitemap,
   IconSuperscript,
@@ -273,6 +276,18 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
           onClick={() => editor.chain().focus().insertMathTask().run()}
         >
           {t("Calculation tasks")}
+        </Menu.Item>
+        <Menu.Item leftSection={<IconFlask size={16} />} onClick={() => editor.chain().focus().insertChemEq().run()}>
+          {t("Chemical equation")}
+        </Menu.Item>
+        <Menu.Item leftSection={<IconAtom2 size={16} />} onClick={() => editor.chain().focus().insertMolecule().run()}>
+          {t("Molecule")}
+        </Menu.Item>
+        <Menu.Item leftSection={<IconRulerMeasure size={16} />} onClick={() => editor.chain().focus().insertPhysCalc().run()}>
+          {t("Physics formula")}
+        </Menu.Item>
+        <Menu.Item leftSection={<IconTable size={16} />} onClick={() => editor.chain().focus().insertPeriodic().run()}>
+          {t("Periodic table")}
         </Menu.Item>
 
         <Menu.Divider />

@@ -2,7 +2,8 @@
 // Notenquelle für Lückentexte ("cloze", 1 Punkt je Lücke) und Auswahlfragen
 // ("quiz", 1 Punkt je Frage) sowie Zuordnen/Reihenfolge ("matching", 1 Punkt
 // je Karte), Funktionen-Aufgaben ("plot", 1 Punkt je gesuchtem Term) und
-// Rechenaufgaben ("mathtask", 1 Punkt je Aufgabe). Alle speichern in lt4_cloze_answers und werden
+// Rechenaufgaben ("mathtask", 1 Punkt je Aufgabe), Chemie/Physik ("chemeq",
+// "physcalc", "molecule"). Alle speichern in lt4_cloze_answers und werden
 // gegen den aktuellen Seiteninhalt ausgewertet, damit spätere Korrekturen an
 // den Lösungen zählen.
 import { Injectable, OnModuleInit } from '@nestjs/common';
@@ -20,6 +21,10 @@ import {
   scoreMathTask,
   mathTaskTotal,
   scoreQuiz,
+  SCIENCE_ID_ATTR,
+  isScienceBlockType,
+  scienceBlockTotal,
+  scoreScienceBlock,
 } from '@docmost/editor-ext';
 import {
   GradeBlock,
@@ -36,7 +41,7 @@ function answersOf(value: unknown): string[] {
 @Injectable()
 export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
   readonly id = 'cloze';
-  readonly nodeTypes = ['cloze', 'quiz', 'matching', 'plot', 'mathtask'];
+  readonly nodeTypes = ['cloze', 'quiz', 'matching', 'plot', 'mathtask', 'chemeq', 'physcalc', 'molecule'];
 
   constructor(
     @InjectKysely() private readonly db: KyselyDB,
@@ -127,6 +132,24 @@ export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
         attrs,
       };
     }
+    // Chemie/Physik (1 Punkt je Gleichung, Aufgabe bzw. Molekül)
+    if (isScienceBlockType(node.type)) {
+      const id = attrs[SCIENCE_ID_ATTR[node.type]];
+      if (!id) return null;
+      const total = scienceBlockTotal(node.type, attrs);
+      if (!total) return null;
+      return {
+        source: this.id,
+        type: node.type,
+        blockId: String(id),
+        pageId,
+        title: String(attrs.title || attrs.name || ''),
+        mode: gradeModeOf(attrs.saveMode),
+        groupIds: Array.isArray(attrs.groupIds) ? attrs.groupIds : [],
+        maxPoints: total,
+        attrs,
+      };
+    }
     return null;
   }
 
@@ -155,6 +178,8 @@ export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
               ? scorePlotTask(block.attrs, answers)
               : block.type === 'mathtask'
                 ? scoreMathTask(block.attrs, answers, r.scopeKey)
+              : isScienceBlockType(block.type)
+                ? scoreScienceBlock(block.type, block.attrs, answers)
             : scoreCloze(block.attrs.text, answers, { caseSensitive: !!block.attrs.caseSensitive });
       // Leere Antworten (nichts ausgefüllt) zählen wie "nicht bearbeitet"
       if (!score.filled) continue;
