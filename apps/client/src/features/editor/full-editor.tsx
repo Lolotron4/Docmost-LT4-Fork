@@ -30,6 +30,8 @@ import {
 import { ReadConfirmationBar } from "@/lt4/read-confirmation/read-confirmation";
 import { AssignmentBar } from "@/lt4/assignment/assignment-bar";
 import { LearningPathBar } from "@/lt4/learning-path/learning-path-bar";
+import { ExamBar } from "@/lt4/exam/exam-bar";
+import { ExamModals } from "@/lt4/exam/exam-modals";
 import { LearningPathModals } from "@/lt4/learning-path/learning-path-modals";
 import { useTranslation } from "react-i18next";
 import { IContributor } from "@/features/page/types/page.types.ts";
@@ -128,6 +130,8 @@ export function FullEditor({
       <AssignmentBar pageId={pageId} />
       <LearningPathBar pageId={pageId} />
       <LearningPathModals />
+      <ExamBar pageId={pageId} />
+      <ExamModals />
       <ReadConfirmationBar pageId={pageId} />
       {editable && verificationUnavailable && (
         <Alert color="yellow" mx="md" mb="sm">

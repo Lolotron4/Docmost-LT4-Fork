@@ -265,7 +265,7 @@ export class AttachmentController {
         throw new NotFoundException();
       }
 
-      await this.pageAccessService.validateCanView(page, user);
+      await this.pageAccessService.validateCanView(page, user, { lt4AllowExam: true });
     }
 
     try {
@@ -490,7 +490,7 @@ export class AttachmentController {
       throw new NotFoundException('File not found');
     }
 
-    await this.pageAccessService.validateCanView(page, user);
+    await this.pageAccessService.validateCanView(page, user, { lt4AllowExam: true });
 
     return { ...attachment, url: this.buildFileUrl(workspace, attachment) };
   }
