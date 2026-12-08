@@ -946,6 +946,21 @@ export interface Lt4PollVotes {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Lt4Attendance {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  seatingId: string;
+  date: Timestamp;
+  personId: string;
+  userId: string | null;
+  status: string;
+  note: string | null;
+  recordedBy: string | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4FreetextAnswers {
   id: Generated<string>;
   workspaceId: string;
@@ -1160,6 +1175,7 @@ export interface DB {
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
   lt4PollVotes: Lt4PollVotes;
+  lt4Attendance: Lt4Attendance;
   lt4PushVapid: Lt4PushVapid;
   lt4PushDevices: Lt4PushDevices;
   lt4LearningPaths: Lt4LearningPaths;
