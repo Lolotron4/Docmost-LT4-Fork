@@ -34,6 +34,7 @@ import {
   PagePermissionRole,
 } from "./page-permission.types";
 import { displayEmail } from "@/lt4/accounts/username";
+import { GuestAccessSwitch } from "@/lt4/share-guard/share-guest-access";
 
 interface PagePermissionModalProps {
   page: IPage;
@@ -160,6 +161,14 @@ export function PagePermissionModal({
                   </Text>
                 )}
               </div>
+
+              {(restricted || info.inheritedFrom) && (
+                <GuestAccessSwitch
+                  pageId={page.id}
+                  pageKeys={[page.id, page.slugId]}
+                  info={info}
+                />
+              )}
 
               {restricted && (
                 <>

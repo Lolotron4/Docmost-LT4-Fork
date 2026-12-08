@@ -16,6 +16,7 @@ import DocsFooterBranding from "@/features/public-space/components/docs/docs-foo
 import { PublicPageCover } from "@/features/page-cover/components/public-page-cover.tsx";
 import { getShareBlock } from "@/lt4/share-guard/share-guard-service.ts";
 import { ShareGate } from "@/lt4/share-guard/share-gate.tsx";
+import { SharePageInfo } from "@/lt4/share-guard/share-page-info.tsx";
 
 export default function SharedPage() {
   const { t } = useTranslation();
@@ -92,6 +93,16 @@ export default function SharedPage() {
         content={data.page.content}
         pageId={data.page.id}
         shareId={data.share.id}
+        byline={
+          // LT4: Seiteninfos, wenn beim Teilen eingeschaltet
+          data.lt4Display?.showPageInfo ? (
+            <SharePageInfo
+              createdAt={data.page.createdAt}
+              updatedAt={data.page.updatedAt}
+              content={data.page.content}
+            />
+          ) : undefined
+        }
         trailingSpace={false}
       />
 

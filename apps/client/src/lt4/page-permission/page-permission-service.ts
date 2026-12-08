@@ -64,3 +64,15 @@ export async function updatePagePermissionRole(
 ): Promise<void> {
   await api.post("/page-permissions/role", data);
 }
+
+/** Seite mit eigenen Rechten für Gäste geteilter Links freigeben. */
+export async function setPageGuestAccess(data: {
+  pageId: string;
+  enabled: boolean;
+}): Promise<IPagePermissionInfo> {
+  const req = await api.post<IPagePermissionInfo>(
+    "/page-permissions/guest-access",
+    data,
+  );
+  return req.data;
+}

@@ -1148,6 +1148,17 @@ export interface Lt4ShareSettings {
   shareId: string;
   updatedAt: Generated<Timestamp>;
   workspaceId: string;
+  fullWidth: Generated<boolean>;
+  showPageInfo: Generated<boolean>;
+}
+
+// LT4-Fork: Gastzugriff für Seiten mit eigenen Rechten
+export interface Lt4PageGuestAccess {
+  pageId: string;
+  workspaceId: string;
+  spaceId: string;
+  creatorId: string | null;
+  createdAt: Generated<Timestamp>;
 }
 
 // LT4-Fork: Webhooks
@@ -1215,6 +1226,7 @@ export interface Lt4AssignmentSubmissions {
 
 export interface DB {
   lt4ShareSettings: Lt4ShareSettings;
+  lt4PageGuestAccess: Lt4PageGuestAccess;
   lt4Webhooks: Lt4Webhooks;
   lt4ScimUsers: Lt4ScimUsers;
   lt4Assignments: Lt4Assignments;

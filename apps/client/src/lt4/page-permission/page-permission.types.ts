@@ -6,6 +6,10 @@ export interface IPagePermissionInfo {
   isRestricted: boolean;
   inheritedFrom: { id: string; slugId: string; title: string | null } | null;
   canManage: boolean;
+  /** Seite hat selbst eine Gast-Freigabe für geteilte Links. */
+  guestAccess: boolean;
+  /** Gäste geteilter Links sehen die Seite nicht. */
+  guestBlocked: boolean;
 }
 
 interface IPagePermissionMemberBase {

@@ -23,6 +23,7 @@ import DocsFooterBranding from "@/features/public-space/components/docs/docs-foo
 import { MAIN_CONTENT_ID, SkipToMain } from "@/components/ui/skip-to-main.tsx";
 import { SearchMobileControl } from "@/features/search/components/search-control.tsx";
 import AnnouncementBanners from "@/lt4/announcement/components/announcement-banners.tsx";
+import { ShareWideToggle } from "@/lt4/share-guard/share-wide-toggle.tsx";
 import styles from "./docs.module.css";
 
 const MemoizedDocsSidebarTree = React.memo(DocsSidebarTree);
@@ -92,7 +93,10 @@ export default function DocsShell({
 
   return (
     <DocsSurfaceProvider value={surface}>
-      <div className={clsx(styles.root, "public-typography")}>
+      <div
+        className={clsx(styles.root, "public-typography")}
+        data-lt4-wide={surface.wide ? "true" : undefined}
+      >
         <SkipToMain />
         <AnnouncementBanners
           surface="public"
@@ -139,6 +143,13 @@ export default function DocsShell({
                 </span>
               )}
 
+              {surface.onToggleWide && (
+                <ShareWideToggle
+                  wide={!!surface.wide}
+                  onToggle={surface.onToggleWide}
+                  className={styles.headerAction}
+                />
+              )}
               <DocsThemeToggle />
             </div>
           </div>

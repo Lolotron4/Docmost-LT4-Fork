@@ -30,6 +30,7 @@ import {
 import { hasPermission } from '../roles/role-store';
 import { ShareGuardService } from './share-guard.service';
 import {
+  ShareDisplayUpdateDto,
   ShareGuardIdDto,
   ShareGuardUnlockDto,
   ShareGuardUpdateDto,
@@ -63,7 +64,35 @@ export class ShareGuardController {
   async settings(@Body() dto: ShareGuardIdDto, @AuthUser() user: User) {
     const { share, page } = await this.loadShare(dto.shareId, user.workspaceId);
     await this.pageAccessService.validateCanView(page, user);
-    return this.shareGuard.getPublicSettings(share.id);
+    return {
+      ...(await this.shareGuard.getPublicSettings(share.id)),
+      ...(await this.shareGuard.getDisplay(share.id)),
+    };
+  }
+
+  /** Darstellung für Gäste: Breitmodus, Seiteninfos. */
+  @HttpCode(HttpStatus.OK)
+  @Post('display/update')
+  async updateDisplay(
+    @Body() dto: ShareDisplayUpdateDto,
+    @AuthUser() user: User,
+  ) {
+    const { share, page } = await this.loadShare(dto.shareId, user.workspaceId);
+    await this.pageAccessService.validateCanEdit(page, user);
+    const before = await this.shareGuard.getDisplay(share.id);
+    const after = await this.shareGuard.updateDisplay(share, {
+      fullWidth: dto.fullWidth,
+      showPageInfo: dto.showPageInfo,
+    });
+    this.auditService.log({
+      event: AuditEvent.SHARE_UPDATED,
+      resourceType: AuditResource.SHARE,
+      resourceId: share.id,
+      spaceId: share.spaceId,
+      changes: { before, after },
+      metadata: { pageId: share.pageId },
+    });
+    return after;
   }
 
   @HttpCode(HttpStatus.OK)

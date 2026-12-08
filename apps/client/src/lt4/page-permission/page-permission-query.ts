@@ -9,6 +9,7 @@ import {
   getPagePermissionMembers,
   removePagePermission,
   restrictPage,
+  setPageGuestAccess,
   unrestrictPage,
   updatePagePermissionRole,
 } from "./page-permission-service";
@@ -55,6 +56,8 @@ function usePermissionMutation<TArgs>(
         queryClient.invalidateQueries({ queryKey: ["pages", key] });
       }
       queryClient.invalidateQueries({ queryKey: ["sidebar-pages"] });
+      // LT4: Gast-Freigabe ändert, was geteilte Links zeigen
+      queryClient.invalidateQueries({ queryKey: ["share-for-page"] });
     },
     onError: (error) => {
       notifications.show({
@@ -75,6 +78,9 @@ export function usePagePermissionMutations(pageId: string, pageKeys: string[]) {
     ),
     add: usePermissionMutation(pageId, pageKeys, addPagePermissions),
     remove: usePermissionMutation(pageId, pageKeys, removePagePermission),
+    guestAccess: usePermissionMutation(pageId, pageKeys, (enabled: boolean) =>
+      setPageGuestAccess({ pageId, enabled }),
+    ),
     updateRole: usePermissionMutation(
       pageId,
       pageKeys,

@@ -8,6 +8,21 @@ export type ShareGuardSettings = {
   expired: boolean;
 };
 
+/** Darstellung einer geteilten Seite für Gäste. */
+export type ShareDisplay = {
+  fullWidth: boolean;
+  showPageInfo: boolean;
+};
+
+export async function getShareDisplay(shareId: string): Promise<ShareDisplay> {
+  const data = (await api.post<ShareGuardSettings & ShareDisplay>("/lt4-shares/settings", { shareId })).data;
+  return { fullWidth: !!data.fullWidth, showPageInfo: !!data.showPageInfo };
+}
+
+export async function updateShareDisplay(data: { shareId: string } & Partial<ShareDisplay>) {
+  return (await api.post<ShareDisplay>("/lt4-shares/display/update", data)).data;
+}
+
 export type ShareLinkPolicy = {
   requireExpiry: boolean;
   maxDays: number | null;

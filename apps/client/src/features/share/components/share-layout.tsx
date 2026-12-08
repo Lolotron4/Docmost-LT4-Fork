@@ -17,12 +17,19 @@ import { ShareSearchSpotlight } from "@/features/search/components/share-search-
 import { shareSearchSpotlight } from "@/features/search/constants";
 import { getShareBlock } from "@/lt4/share-guard/share-guard-service.ts";
 import { ShareGate } from "@/lt4/share-guard/share-gate.tsx";
+import { useShareWide } from "@/lt4/share-guard/share-wide-toggle.tsx";
 
 export default function ShareLayout() {
   const { shareId } = useParams();
   const { data, isPlaceholderData, error } = useGetSharedPageTreeQuery(shareId);
   // LT4: Gastlink mit Passwort oder abgelaufen
   const shareBlock = getShareBlock(error);
+
+  // LT4: Breitmodus (Standard aus der Freigabe, Gäste können umschalten)
+  const { wide, toggle: toggleWide } = useShareWide(
+    shareId,
+    !!data?.lt4Display?.fullWidth,
+  );
 
   // Shares have no appearance settings; apply the default docs accent.
   useDocsAccent(undefined);
@@ -53,8 +60,10 @@ export default function ShareLayout() {
       showBranding: Boolean(data),
       showEditPage: true,
       brandingRef: "public-share",
+      wide,
+      onToggleWide: toggleWide,
     }),
-    [data, treeData, shareId],
+    [data, treeData, shareId, wide, toggleWide],
   );
 
   if (shareBlock) {

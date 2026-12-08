@@ -30,6 +30,11 @@ import { sql } from 'kysely';
 import { TransclusionService } from '../page/transclusion/transclusion.service';
 import { TransclusionLookup } from '../page/transclusion/transclusion.types';
 import { PaginationOptions } from '@docmost/db/pagination/pagination-options';
+// LT4: Seiten mit eigenen Rechten können für Gäste freigegeben werden
+import {
+  getGuestVisibleDescendants,
+  isBlockedForGuests,
+} from '../../lt4/share-guard/guest-access';
 
 @Injectable()
 export class ShareService {
@@ -58,25 +63,28 @@ export class ShareService {
     return result;
   }
 
+  /** LT4: Seite für Gäste gesperrt (eigene Rechte ohne Gast-Freigabe)? */
+  async isBlockedForGuests(pageId: string): Promise<boolean> {
+    return isBlockedForGuests(this.db, pageId);
+  }
+
   async getShareTree(shareId: string, workspaceId: string) {
     const share = await this.shareRepo.findById(shareId);
     if (!share || share.workspaceId !== workspaceId) {
       throw new NotFoundException('Share not found');
     }
 
-    const isRestricted = await this.pagePermissionRepo.hasRestrictedAncestor(
-      share.pageId,
-    );
+    // LT4: statt jeder Einschränkung zählt die Gast-Freigabe (guest-access.ts)
+    const isRestricted = await isBlockedForGuests(this.db, share.pageId);
     if (isRestricted) {
       throw new NotFoundException('Share not found');
     }
 
     if (share.includeSubPages) {
-      const pageTree =
-        await this.pageRepo.getPageAndDescendantsExcludingRestricted(
-          share.pageId,
-          { includeContent: false },
-        );
+      const pageTree = await getGuestVisibleDescendants(
+        this.db,
+        share.pageId,
+      );
 
       return { share, pageTree };
     } else {
@@ -155,9 +163,8 @@ export class ShareService {
     }
 
     // Block access to restricted pages
-    const isRestricted = await this.pagePermissionRepo.hasRestrictedAncestor(
-      page.id,
-    );
+    // LT4: außer sie sind für Gäste freigegeben (guest-access.ts)
+    const isRestricted = await isBlockedForGuests(this.db, page.id);
     if (isRestricted) {
       throw new NotFoundException('Shared page not found');
     }
@@ -388,8 +395,8 @@ export class ShareService {
           !(await canAccessShare({ id: sourceShare.id }))
         )
           return null;
-        const restricted =
-          await this.pagePermissionRepo.hasRestrictedAncestor(pageId);
+        // LT4: Gast-Freigabe für Seiten mit eigenen Rechten
+        const restricted = await isBlockedForGuests(this.db, pageId);
         if (restricted) return null;
         return pageId;
       }),
