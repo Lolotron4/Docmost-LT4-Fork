@@ -86,6 +86,7 @@ import {
   Geometry,
   CodeRun,
   MathTask,
+  Mindmap,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -130,6 +131,7 @@ import PlotView from "@/lt4/plot/plot-view";
 import GeometryView from "@/lt4/geometry/geometry-view";
 import CodeRunView from "@/lt4/code-run/code-run-view";
 import MathTaskView from "@/lt4/mathtask/mathtask-view";
+import MindmapView from "@/lt4/mindmap/mindmap-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -535,6 +537,10 @@ export const mainExtensions = [
   // LT4: Rechenaufgaben mit Zufallszahlen
   MathTask.configure({
     view: MathTaskView,
+  }),
+  // LT4: Mindmap zum gemeinsamen Ideensammeln (live über das Seiten-Dokument)
+  Mindmap.configure({
+    view: MindmapView,
   }),
   TemplatePlaceholder,
   Lt4TaskHighlight,
