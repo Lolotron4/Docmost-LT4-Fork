@@ -529,7 +529,7 @@ export default function SeatingBlock(props: {
                 </Menu>
               )}
               {!editLayout && (
-                <Button size="xs" variant="light" color="yellow" leftSection={<IconDice5 size={14} />} onClick={pick}>
+                <Button size="xs" variant="light" color="orange" leftSection={<IconDice5 size={14} />} onClick={pick}>
                   {t("Random person")}
                 </Button>
               )}
@@ -579,7 +579,7 @@ export default function SeatingBlock(props: {
                   checked={noRepeat}
                   onChange={(e) => setNoRepeat(e.currentTarget.checked)}
                 />
-                <Button size="xs" variant="light" color="yellow" leftSection={<IconDice5 size={14} />} onClick={pick}>
+                <Button size="xs" variant="light" color="orange" leftSection={<IconDice5 size={14} />} onClick={pick}>
                   {t("Next person")}
                 </Button>
                 <ActionIcon
@@ -828,7 +828,7 @@ export default function SeatingBlock(props: {
             <Table className={classes.table} striped highlightOnHover withTableBorder>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th style={{ cursor: "pointer" }} onClick={() => setSortBy("name")}>
+                  <Table.Th className={classes.nameCell} style={{ cursor: "pointer" }} onClick={() => setSortBy("name")}>
                     {t("Name")}
                   </Table.Th>
                   {showDays &&
@@ -851,7 +851,7 @@ export default function SeatingBlock(props: {
               <Table.Tbody>
                 {summary.map((r) => (
                   <Table.Tr key={r.personId}>
-                    <Table.Td>{r.name}</Table.Td>
+                    <Table.Td className={classes.nameCell}>{r.name}</Table.Td>
                     {showDays &&
                       summaryDates.map((d) => {
                         const rec = recordIndex.get(`${r.personId}|${d}`);

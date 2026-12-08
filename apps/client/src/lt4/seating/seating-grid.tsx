@@ -57,7 +57,7 @@ export default function SeatingGrid(props: {
       <div className={classes.gridScroll} data-seating-interactive>
         <div
           className={classes.grid}
-          style={{ gridTemplateColumns: `repeat(${attrs.cols}, 104px)` }}
+          style={{ gridTemplateColumns: `repeat(${attrs.cols}, minmax(58px, 112px))` }}
         >
           {grid.map((row, y) => (
             <Fragment key={y}>

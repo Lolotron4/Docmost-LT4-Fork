@@ -103,7 +103,7 @@ export const Seating = Node.create<SeatingOptions, SeatingStorage>({
         renderHTML: (attrs: Record<string, any>) =>
           attrs.title ? { 'data-title': String(attrs.title) } : {},
       },
-      cols: num('data-cols', 'cols', 6),
+      cols: num('data-cols', 'cols', 8),
       rows: num('data-rows', 'rows', 5),
       people: json('data-people', 'people'),
       seats: json('data-seats', 'seats'),
@@ -187,7 +187,7 @@ export const Seating = Node.create<SeatingOptions, SeatingStorage>({
           const { tab, ...rest } = opts;
           this.storage.autoOpenId = seatingId;
           this.storage.autoTab = tab ?? null;
-          const cols = rest.cols ?? 6;
+          const cols = rest.cols ?? 8;
           const rows = rest.rows ?? 5;
           return commands.insertContent({
             type: this.name,

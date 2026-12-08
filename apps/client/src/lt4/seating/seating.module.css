@@ -20,14 +20,13 @@
 
 .grid {
   display: grid;
-  gap: 8px;
-  min-width: max-content;
+  gap: 6px;
   margin: 0 auto;
   justify-content: center;
 }
 
 .cell {
-  width: 104px;
+  min-width: 0;
   height: 58px;
   border-radius: var(--mantine-radius-md);
 }
@@ -98,7 +97,7 @@
   overflow: hidden;
   font-size: var(--mantine-font-size-sm);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.15;
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -238,7 +237,7 @@
 
 .groupDot {
   position: absolute;
-  bottom: 3px;
+  top: 3px;
   left: 50%;
   transform: translateX(-50%);
   height: 4px;
@@ -248,6 +247,17 @@
 
 .table {
   font-size: var(--mantine-font-size-sm);
+  /* Editor-Tabellenstile (table-layout: fixed) nicht übernehmen */
+  table-layout: auto !important;
+  width: auto !important;
+  min-width: 100%;
+  margin: 0 !important;
+}
+
+.table td,
+.table th {
+  min-width: 0;
+  border-color: var(--mantine-color-default-border);
 }
 
 .table td,
@@ -255,8 +265,18 @@
   white-space: nowrap;
 }
 
+.nameCell {
+  min-width: 150px;
+  position: sticky !important;
+  left: 0;
+  background: var(--mantine-color-body) !important;
+  z-index: 1;
+}
+
 .matrixCell {
-  width: 28px;
+  min-width: 42px;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
   text-align: center !important;
   font-weight: 600;
   font-size: 12px;

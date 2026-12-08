@@ -1,7 +1,8 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
 // Ziehen mit Zeiger-Ereignissen (Maus, Stift, Finger). Kein HTML5-Drag&Drop,
 // weil der Editor das abfängt und es auf Tablets nicht geht. Ziele werden
-// über data-drop="<art>:<wert>" erkannt.
+// über data-drop="<art>:<wert>" erkannt. Bewegung/Loslassen werden am
+// Fenster verfolgt, damit ein Neuzeichnen des Blocks das Ziehen nicht abbricht.
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface DragPayload {
@@ -34,57 +35,59 @@ export function useSeatDrag(opts: {
   onClick?: (source: string) => void;
 }) {
   const [drag, setDrag] = useState<DragState | null>(null);
-  const start = useRef<{ payload: DragPayload; x: number; y: number; id: number; moved: boolean } | null>(null);
   const cb = useRef(opts);
   cb.current = opts;
+  const cleanup = useRef<(() => void) | null>(null);
 
-  const onPointerDown = useCallback(
-    (payload: DragPayload) => (e: React.PointerEvent) => {
-      if (e.button !== 0) return;
-      start.current = { payload, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
-      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    },
-    [],
-  );
+  useEffect(() => () => cleanup.current?.(), []);
 
-  const onPointerMove = useCallback((e: React.PointerEvent) => {
-    const s = start.current;
-    if (!s || s.id !== e.pointerId) return;
-    if (!s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) < THRESHOLD) return;
-    s.moved = true;
-    e.preventDefault();
-    setDrag({ payload: s.payload, x: e.clientX, y: e.clientY, over: dropAt(e.clientX, e.clientY) });
-  }, []);
+  const start = useCallback((payload: DragPayload, e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); // keine Textauswahl beim Ziehen
+    cleanup.current?.();
+    const id = e.pointerId;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let moved = false;
+    const prevCursor = document.body.style.cursor;
 
-  const finish = useCallback((e: React.PointerEvent, cancel = false) => {
-    const s = start.current;
-    if (!s || s.id !== e.pointerId) return;
-    start.current = null;
-    (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
-    setDrag(null);
-    if (cancel) return;
-    if (s.moved) {
-      const target = dropAt(e.clientX, e.clientY);
-      if (target && target !== s.payload.source) cb.current.onDrop(s.payload.source, target);
-    } else {
-      cb.current.onClick?.(s.payload.source);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!drag) return;
-    const prev = document.body.style.cursor;
-    document.body.style.cursor = "grabbing";
-    return () => {
-      document.body.style.cursor = prev;
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== id) return;
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < THRESHOLD) return;
+      if (!moved) document.body.style.cursor = "grabbing";
+      moved = true;
+      ev.preventDefault();
+      setDrag({ payload, x: ev.clientX, y: ev.clientY, over: dropAt(ev.clientX, ev.clientY) });
     };
-  }, [!!drag]);
+    const end = (ev: PointerEvent, cancel: boolean) => {
+      if (ev.pointerId !== id) return;
+      stop();
+      setDrag(null);
+      if (cancel) return;
+      if (moved) {
+        const target = dropAt(ev.clientX, ev.clientY);
+        if (target && target !== payload.source) cb.current.onDrop(payload.source, target);
+      } else {
+        cb.current.onClick?.(payload.source);
+      }
+    };
+    const up = (ev: PointerEvent) => end(ev, false);
+    const cancel = (ev: PointerEvent) => end(ev, true);
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+      document.body.style.cursor = prevCursor;
+      cleanup.current = null;
+    };
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    cleanup.current = stop;
+  }, []);
 
   const bind = (payload: DragPayload) => ({
-    onPointerDown: onPointerDown(payload),
-    onPointerMove,
-    onPointerUp: (e: React.PointerEvent) => finish(e),
-    onPointerCancel: (e: React.PointerEvent) => finish(e, true),
+    onPointerDown: (e: React.PointerEvent) => start(payload, e),
   });
 
   return { drag, bind };

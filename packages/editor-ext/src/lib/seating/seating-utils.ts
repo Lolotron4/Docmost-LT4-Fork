@@ -210,7 +210,7 @@ const bool = (v: unknown, def: boolean) =>
 
 export function normalizeSeatingAttrs(attrs: any): SeatingAttributes {
   const a = attrs || {};
-  const cols = clampInt(a.cols, 1, SEATING_MAX_COLS, 6);
+  const cols = clampInt(a.cols, 1, SEATING_MAX_COLS, 8);
   const rows = clampInt(a.rows, 1, SEATING_MAX_ROWS, 5);
   const people = normalizeSeatingPeople(a.people);
   return {
