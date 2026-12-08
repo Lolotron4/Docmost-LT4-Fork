@@ -67,3 +67,4 @@ export * from "./lib/geometry";
 export * from "./lib/code-run";
 export * from "./lib/mathtask";
 export * from "./lib/science";
+export * from "./lib/mindmap";

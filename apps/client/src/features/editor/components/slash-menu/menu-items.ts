@@ -13,6 +13,7 @@ import {
   IconInfoCircle,
   IconForms,
   IconChalkboard,
+  IconAffiliate,
   IconCircleDot,
   IconSquareCheck,
   IconChartBar,
@@ -989,6 +990,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconChalkboard,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertWhiteboard().run(),
+    },
+    {
+      // LT4: Mindmap, an der alle gleichzeitig Ideen sammeln
+      title: "Mind map",
+      description: "Collect and organize ideas together in real time.",
+      searchTerms: ["mindmap", "mind map", "ideen", "brainstorming", "ideensammlung", "gedankenkarte", "cluster", "struktur", "gruppenarbeit", "live"],
+      icon: IconAffiliate,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMindmap().run(),
     },
     {
       title: "Excalidraw (Whiteboard)",

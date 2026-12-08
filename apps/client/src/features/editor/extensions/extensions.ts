@@ -90,6 +90,7 @@ import {
   Molecule,
   PhysCalc,
   Periodic,
+  Mindmap,
   DateNode,
   TransclusionSource,
   TransclusionReference,
@@ -138,6 +139,7 @@ import ChemEqView from "@/lt4/science/chemeq-view";
 import MoleculeView from "@/lt4/science/molecule-view";
 import PhysCalcView from "@/lt4/science/physcalc-view";
 import PeriodicBlock from "@/lt4/science/periodic-block";
+import MindmapView from "@/lt4/mindmap/mindmap-view";
 import DateView from "@/features/editor/components/date/date-view";
 import { Lt4TaskHighlight } from "@/lt4/tasks/task-highlight";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -549,6 +551,10 @@ export const mainExtensions = [
   Molecule.configure({ view: MoleculeView }),
   PhysCalc.configure({ view: PhysCalcView }),
   Periodic.configure({ view: PeriodicBlock }),
+  // LT4: Mindmap zum gemeinsamen Ideensammeln (live über das Seiten-Dokument)
+  Mindmap.configure({
+    view: MindmapView,
+  }),
   TemplatePlaceholder,
   Lt4TaskHighlight,
   DateNode.configure({ locale: () => i18n.resolvedLanguage || "en-US" }).extend({
