@@ -10,14 +10,17 @@
 import { useSyncExternalStore } from "react";
 import { cleanPythonTraceback, type CodeRunErrorInfo, type CodeRunLanguage } from "@docmost/editor-ext";
 import { runCode, type RunEvent } from "./code-runner";
+import type { HtmlEvent } from "./html-runner";
 
 export type OutputPart =
   | { kind: "text"; stream: "stdout" | "stderr"; text: string }
-  | { kind: "image"; src: string };
+  | { kind: "image"; src: string }
+  | { kind: "stage"; ops: [string, ...any[]][] };
 
 export type SessionStatus =
   | "idle"
   | "loading"
+  | "compiling"
   | "packages"
   | "running"
   | "input"
@@ -42,6 +45,10 @@ export interface RunSession {
   /** Zähler, damit Prüfen/Anzeigen weiß, dass ein neuer Lauf fertig ist */
   runNo: number;
   language: CodeRunLanguage;
+  /** Laden des Compilers in Prozent (C/C++/Rust) */
+  loadPct: number | null;
+  /** HTML: sichtbare Vorschau (neu bei jedem Lauf) */
+  preview: { code: string; stdin: string[]; nonce: number } | null;
 }
 
 const EMPTY: RunSession = {
@@ -55,6 +62,8 @@ const EMPTY: RunSession = {
   seed: 0,
   runNo: 0,
   language: "python",
+  loadPct: null,
+  preview: null,
 };
 
 const sessions = new Map<string, RunSession>();
@@ -96,7 +105,7 @@ export function sessionStdout(s: RunSession): string {
 }
 
 export function isBusy(s: RunSession) {
-  return s.status === "loading" || s.status === "packages" || s.status === "running";
+  return s.status === "loading" || s.status === "compiling" || s.status === "packages" || s.status === "running";
 }
 
 type StartOpts = {
@@ -113,6 +122,7 @@ export function startRun(id: string, opts: StartOpts) {
   const prev = getSession(id);
   const seed = opts.resume ? prev.seed : Math.floor(Math.random() * 2 ** 31);
   const inputs = opts.resume ? prev.inputs : [];
+  const html = opts.language === "html";
   set(id, {
     status: opts.language === "python" ? "loading" : "running",
     packages: "",
@@ -123,21 +133,20 @@ export function startRun(id: string, opts: StartOpts) {
     inputs,
     seed,
     language: opts.language,
+    loadPct: null,
+    preview: html ? { code: opts.code, stdin: [...opts.presetInputs, ...inputs], nonce: Date.now() + Math.random() } : null,
   });
+  // HTML läuft in der sichtbaren Vorschau (siehe htmlPreviewEvent)
+  if (html) return;
 
-  const append = (part: OutputPart) =>
-    set(id, (s) => {
-      const parts = s.parts.slice();
-      const last = parts[parts.length - 1];
-      if (part.kind === "text" && last?.kind === "text" && last.stream === part.stream) {
-        parts[parts.length - 1] = { ...last, text: last.text + part.text };
-      } else parts.push(part);
-      return { parts };
-    });
+  const append = (part: OutputPart) => appendPart(id, part);
 
   const onEvent = (e: RunEvent) => {
     if (e.type === "status") {
       if (e.text === "loading-python") set(id, { status: "loading" });
+      else if (e.text === "loading-compiler") set(id, { status: "loading" });
+      else if (e.text.startsWith("loading-compiler:")) set(id, { status: "loading", loadPct: Number(e.text.slice(17)) || 0 });
+      else if (e.text === "compiling") set(id, { status: "compiling", loadPct: null });
       else if (e.text.startsWith("loading-packages:")) set(id, { status: "packages", packages: e.text.slice(17) });
       else if (e.text === "running") set(id, { status: "running" });
       return;
@@ -148,6 +157,10 @@ export function startRun(id: string, opts: StartOpts) {
     }
     if (e.type === "image") {
       append({ kind: "image", src: e.src });
+      return;
+    }
+    if (e.type === "stage") {
+      append({ kind: "stage", ops: e.ops });
       return;
     }
     stops.delete(id);
@@ -188,6 +201,39 @@ export function startRun(id: string, opts: StartOpts) {
     onEvent,
   );
   stops.set(id, handle.stop);
+}
+
+function appendPart(id: string, part: OutputPart) {
+  set(id, (s) => {
+    const parts = s.parts.slice();
+    const last = parts[parts.length - 1];
+    if (part.kind === "text" && last?.kind === "text" && last.stream === part.stream) {
+      parts[parts.length - 1] = { ...last, text: last.text.length > 200_000 ? last.text : last.text + part.text };
+    } else parts.push(part);
+    return { parts };
+  });
+}
+
+/** Ereignisse der sichtbaren HTML-Vorschau (Konsole, Fehler, fertig geladen). */
+export function htmlPreviewEvent(id: string, e: HtmlEvent, startedAt: number) {
+  if (e.type === "out") {
+    appendPart(id, { kind: "text", stream: e.stream, text: e.text });
+    return;
+  }
+  if (e.type !== "done") return;
+  const cur = getSession(id);
+  if (cur.status !== "running") return;
+  const ms = performance.now() - startedAt;
+  const f = e as Extract<HtmlEvent, { type: "done"; ok: false }>;
+  if (e.ok) set(id, (s) => ({ status: "done", ms, runNo: s.runNo + 1 }));
+  else
+    set(id, (s) => ({
+      status: "error",
+      ms,
+      // Die Meldung steht schon in der Ausgabe (console.error / Fehler)
+      error: { text: "", type: f.errorType ?? "Error", line: f.line ?? null },
+      runNo: s.runNo + 1,
+    }));
 }
 
 /** Antwort auf eine input()-Frage: Programm läuft mit dieser Eingabe weiter. */

@@ -42,9 +42,11 @@ import {
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
+  CODE_RUN_STARTER,
   CODE_RUN_TIME_LIMITS,
   CODE_TASK_MAX_TESTS,
   CODE_TEST_TIME_LIMITS,
+  codeRunSupportsCheck,
   codeTaskWithLegacyAsTest,
   formatCodePoints,
   normalizeCodeRunLanguage,
@@ -59,6 +61,8 @@ import {
   type CodeTest,
 } from "@docmost/editor-ext";
 import CodeEditor from "./code-editor";
+import BlocksEditor from "./blocks/blocks-editor";
+import { CODE_RUN_LANGUAGE_OPTIONS } from "./code-run-languages";
 import { CodeTestsAborted, runCodeTests, type CodeTestRun } from "./code-tests";
 import { reasonText } from "./code-test-results";
 import { loadSecret, rememberSecret, type CodeTaskServerApi } from "./code-task-types";
@@ -97,6 +101,11 @@ const mono = { input: { fontFamily: "var(--mantine-font-family-monospace)" } };
 const CHECK_PLACEHOLDER: Record<CodeRunLanguage, string> = {
   python: "assert_equal(quadrat(3), 9)\nassert quadrat(-2) == 4, \"Negative Zahlen\"",
   javascript: "assertEqual(quadrat(3), 9);\nassert(quadrat(-2) === 4, \"Negative Zahlen\");",
+  html: "assert(document.querySelector(\"h1\"), \"Es fehlt eine Überschrift <h1>\");\ndocument.getElementById(\"knopf\").click();\nassertEqual(document.getElementById(\"anzeige\").textContent, \"1\");",
+  blocks: "assertEqual(lt4Stage.x(), 0);\nassert(punkte > 10, \"Zu wenig Punkte\");",
+  c: "",
+  cpp: "",
+  rust: "",
 };
 
 export default function CodeRunEditModal({ opened, attrs, lastOutput, server, onClose, onSave }: Props) {
@@ -238,9 +247,16 @@ export default function CodeRunEditModal({ opened, attrs, lastOutput, server, on
         setSaving(false);
       }
     }
+    const oldLang = normalizeCodeRunLanguage(attrs.language);
+    const oldCode = attrs.code || "";
+    // Neue Sprache: Beispiel übernehmen, wenn der Code noch das alte Beispiel ist
+    // oder Blöcke und Text gewechselt werden (nicht ineinander umwandelbar)
+    const takeStarter =
+      language !== oldLang && (!oldCode.trim() || oldCode === CODE_RUN_STARTER[oldLang] || language === "blocks" || oldLang === "blocks");
     onSave({
       title: title.trim(),
       language,
+      ...(takeStarter ? { code: CODE_RUN_STARTER[language] } : {}),
       stdin,
       settings,
       task: {
@@ -290,14 +306,20 @@ export default function CodeRunEditModal({ opened, attrs, lastOutput, server, on
               <Text size="sm" fw={500} mb={4}>
                 {t("Language")}
               </Text>
-              <SegmentedControl
+              <Select
                 value={language}
-                onChange={(v) => setLanguage(v as CodeRunLanguage)}
-                data={[
-                  { value: "python", label: "Python" },
-                  { value: "javascript", label: "JavaScript" },
-                ]}
+                onChange={(v) => v && setLanguage(v as CodeRunLanguage)}
+                data={CODE_RUN_LANGUAGE_OPTIONS(t)}
+                allowDeselect={false}
+                comboboxProps={{ withinPortal: true }}
+                aria-label={t("Language")}
+                w={260}
               />
+              {language !== normalizeCodeRunLanguage(attrs.language) && (language === "blocks" || normalizeCodeRunLanguage(attrs.language) === "blocks") && (
+                <Text size="xs" c="orange" mt={4}>
+                  {t("Text code and block programs cannot be converted into each other. The block gets the example of the new language.")}
+                </Text>
+              )}
             </div>
             <Textarea
               label={t("Preset inputs")}
@@ -374,16 +396,20 @@ export default function CodeRunEditModal({ opened, attrs, lastOutput, server, on
                 {secretState === "loading" ? (
                   <Loader size="sm" />
                 ) : (
-                  <div className="ProseMirror" style={{ padding: 0, minHeight: 0 }}>
-                    <CodeEditor
-                      value={solution}
-                      onChange={setSolution}
-                      language={language}
-                      readOnly={!secretEditable}
-                      lineNumbers
-                      ariaLabel={t("Sample solution")}
-                    />
-                  </div>
+                  language === "blocks" ? (
+                    <BlocksEditor value={solution} onChange={setSolution} readOnly={!secretEditable} height={360} ariaLabel={t("Sample solution")} />
+                  ) : (
+                    <div className="ProseMirror" style={{ padding: 0, minHeight: 0 }}>
+                      <CodeEditor
+                        value={solution}
+                        onChange={setSolution}
+                        language={language}
+                        readOnly={!secretEditable}
+                        lineNumbers
+                        ariaLabel={t("Sample solution")}
+                      />
+                    </div>
+                  )
                 )}
               </div>
             )}
@@ -756,7 +782,7 @@ function TestCard({
             {t("Output of the sample solution")}
           </Button>
         </Tooltip>
-        {!showCheck && (
+        {!showCheck && codeRunSupportsCheck(language) && (
           <Button size="compact-xs" variant="subtle" leftSection={<IconPlus size={12} />} onClick={() => setShowCheck(true)}>
             {t("Check code")}
           </Button>
@@ -776,7 +802,7 @@ function TestCard({
           {result.message}
         </Text>
       )}
-      {showCheck && (
+      {showCheck && codeRunSupportsCheck(language) && (
         <Textarea
           size="xs"
           mt={6}
@@ -784,7 +810,11 @@ function TestCard({
           description={
             language === "python"
               ? t("Runs after the program. Use assert or assert_equal(actual, expected) to test functions.")
-              : t("Runs after the program. Use assert(condition) or assertEqual(actual, expected) to test functions.")
+              : language === "html"
+                ? t("JavaScript that runs in the finished page. Use document.querySelector(…), assert(condition) and assertEqual(actual, expected).")
+                : language === "blocks"
+                  ? t("JavaScript that runs after the block program. Variables have their block names; lt4Stage.x(), lt4Stage.y() and lt4Stage.direction() give the position of the sprite.")
+                  : t("Runs after the program. Use assert(condition) or assertEqual(actual, expected) to test functions.")
           }
           placeholder={CHECK_PLACEHOLDER[language]}
           value={test.check}

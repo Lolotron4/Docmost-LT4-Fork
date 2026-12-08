@@ -77,12 +77,14 @@ export class StaticModule implements OnModuleInit {
       await app.register(fastifyStatic, {
         root: clientDistPath,
         wildcard: false,
+        // LT4: Compiler für C/C++/Rust liegen zusätzlich gepackt (.gz) daneben
+        preCompressed: true,
         setHeaders: (reply: any, pathName: string) => {
           // Vite content-hashes everything under /assets, so they can be cached forever
           // LT4: Python-Kern (Pyodide) liegt versioniert unter /lt4/pyodide/<version>/
           if (
             /[\\/]assets[\\/]/.test(pathName) ||
-            /[\\/]lt4[\\/]pyodide[\\/]/.test(pathName)
+            /[\\/]lt4[\\/](pyodide|clang|rust)[\\/]/.test(pathName)
           ) {
             reply.header(
               'Cache-Control',

@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
-import { ActionIcon, Alert, Badge, Button, Group, Loader, SegmentedControl, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Alert, Badge, Button, Group, Loader, Select, Text, Tooltip } from "@mantine/core";
 import {
   IconAlertTriangle,
   IconBulb,
@@ -44,11 +44,17 @@ import {
   type CodeTest,
 } from "@docmost/editor-ext";
 import CodeEditor from "./code-editor";
+import BlocksEditor from "./blocks/blocks-editor";
+import StageView from "./blocks/stage-view";
+import HtmlPreview from "./html-preview";
+import { CODE_RUN_LANGUAGE_OPTIONS } from "./code-run-languages";
 import CodeRunEditModal from "./code-run-edit-modal";
 import { isPythonReady, onPythonReady, preloadPython } from "./code-runner";
 import {
   answerInput,
   clearSession,
+  getSession,
+  htmlPreviewEvent,
   isBusy,
   sessionStdout,
   startRun,
@@ -352,8 +358,14 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
   const switchLanguage = (lang: CodeRunLanguage) => {
     if (lang === language) return;
     const next: Partial<CodeRunAttributes> = { language: lang };
-    // Unveränderter Beispielcode: Beispiel der anderen Sprache nehmen
-    if (!localCode.trim() || localCode === CODE_RUN_STARTER[language]) {
+    // Unveränderter Beispielcode: Beispiel der anderen Sprache nehmen.
+    // Blöcke und Text lassen sich nicht ineinander umwandeln.
+    const crossesBlocks = lang === "blocks" || language === "blocks";
+    const changed = !!localCode.trim() && localCode !== CODE_RUN_STARTER[language];
+    if (crossesBlocks && changed && !window.confirm(t("Text code and block programs cannot be converted into each other. Replace the program with the example of the new language?"))) {
+      return;
+    }
+    if (!changed || crossesBlocks) {
       next.code = CODE_RUN_STARTER[lang];
       setLocalCode(next.code);
       lastSent.current = next.code;
@@ -375,14 +387,25 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
   const statusText = (() => {
     switch (session.status) {
       case "loading":
+        if (language === "c" || language === "cpp")
+          return session.loadPct !== null
+            ? t("Loading the C/C++ compiler… {{pct}} % (only the first time, about 27 MB)", { pct: session.loadPct })
+            : t("Loading the C/C++ compiler…");
+        if (language === "rust")
+          return session.loadPct !== null
+            ? t("Loading Rust… {{pct}} % (only the first time, about 55 MB)", { pct: session.loadPct })
+            : t("Loading Rust…");
         return t("Loading Python… (only the first time takes a few seconds)");
+      case "compiling":
+        return language === "rust" ? t("Preparing Rust…") : t("Compiling…");
       case "packages":
         return t("Loading packages: {{names}}", { names: session.packages });
       case "running":
-        return t("Running…");
+        return language === "html" ? t("Loading the page…") : language === "rust" ? t("Running… (Rust is interpreted and therefore slower)") : t("Running…");
       case "input":
         return t("Waiting for input");
       case "done":
+        if (language === "html") return t("Page loaded");
         return session.ms !== null ? t("Finished in {{s}} s", { s: (session.ms / 1000).toFixed(2).replace(".", ",") }) : t("Finished");
       case "error":
         return t("Finished with an error");
@@ -400,6 +423,41 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
   })();
 
   const hint = session.status === "error" && session.error ? errorHint(session.error.type, language, session.error.text) : null;
+
+  const loadErrorText = (detail: string) =>
+    language === "python"
+      ? t("Python could not be loaded. Check the internet connection (extra packages such as numpy come from the internet).")
+      : language === "c" || language === "cpp"
+        ? t("The C/C++ compiler could not be loaded. Check the internet connection and try again.")
+        : language === "rust"
+          ? /rust-missing/.test(detail)
+            ? t("Rust is not installed on this server (see the documentation “Code-Block”).")
+            : t("Rust could not be loaded. Check the internet connection and try again.")
+          : language === "blocks"
+            ? t("The block program could not be started.")
+            : t("The program could not be started.");
+
+  // HTML: Vorschau gleich zeigen und beim Tippen auffrischen
+  const htmlLive = language === "html";
+  useEffect(() => {
+    if (!htmlLive || !codeId) return;
+    if (getSession(codeId).status === "idle" || getSession(codeId).language !== "html") startRun(codeId, runOpts());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [htmlLive, codeId]);
+  const firstCode = useRef(true);
+  useEffect(() => {
+    if (!htmlLive || !codeId) return;
+    if (firstCode.current) {
+      firstCode.current = false;
+      return;
+    }
+    const tm = setTimeout(() => startRun(codeId, runOpts()), 800);
+    return () => clearTimeout(tm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code]);
+
+  const stagePart = session.parts.find((p) => p.kind === "stage") as { kind: "stage"; ops: [string, ...any[]][] } | undefined;
+  const textParts = session.parts.filter((p) => p.kind !== "stage");
 
   return (
     <NodeViewWrapper
@@ -435,14 +493,16 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
         <Group gap={4} wrap="nowrap">
           {submission.headerActions}
           {canEdit && (
-            <SegmentedControl
+            <Select
               size="xs"
+              w={150}
               value={language}
-              onChange={(v) => switchLanguage(v as CodeRunLanguage)}
-              data={[
-                { value: "python", label: "Python" },
-                { value: "javascript", label: "JavaScript" },
-              ]}
+              onChange={(v) => v && switchLanguage(v as CodeRunLanguage)}
+              data={CODE_RUN_LANGUAGE_OPTIONS(t)}
+              allowDeselect={false}
+              comboboxProps={{ withinPortal: true }}
+              aria-label={t("Language")}
+              data-code-run-interactive
             />
           )}
           {!canEdit && settings.hideCode && (
@@ -488,7 +548,23 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
 
       {task.instruction.trim() ? <div className={classes.instruction}>{task.instruction}</div> : null}
 
-      {codeVisible && (
+      {codeVisible && language === "blocks" && (
+        <BlocksEditor
+          value={code}
+          readOnly={!editable}
+          height={fullscreen ? "calc(100vh - 260px)" : 440}
+          onChange={(v) => {
+            if (canEdit) changeDocCode(v);
+            else if (editable) changeReaderCode(v);
+          }}
+          onFocusChange={(f) => {
+            focused.current = f;
+            if (!f && canEdit) flushDoc(localCodeRef.current);
+          }}
+          ariaLabel={t("Block program")}
+        />
+      )}
+      {codeVisible && language !== "blocks" && (
         <CodeEditor
           value={code}
           language={language}
@@ -564,6 +640,12 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
           {statusText ||
             (language === "python" && !pyReady
               ? t("Python runs in your browser. The first start loads it once (about 13 MB).")
+              : (language === "c" || language === "cpp") && editable && !submission.active
+                ? t("Runs in your browser. The first start loads the compiler once (about 27 MB).")
+              : language === "rust" && editable && !submission.active
+                ? t("Rust (experimental) runs in your browser. The first start loads about 55 MB; programs run slower than usual.")
+              : language === "blocks" && editable && !submission.active
+                ? t("Drag blocks from the categories on the left and start with “Run”.")
               : submission.active
                 ? locked
                   ? t("Runs in your browser.")
@@ -581,18 +663,29 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
         )}
       </Group>
 
-      {sessionMatches && session.status !== "idle" && (
+      {sessionMatches && language === "html" && session.preview && (
+        <HtmlPreview
+          code={session.preview.code}
+          stdin={session.preview.stdin}
+          nonce={session.preview.nonce}
+          height={fullscreen ? 520 : 340}
+          onEvent={(e, startedAt) => htmlPreviewEvent(codeId, e, startedAt)}
+        />
+      )}
+      {sessionMatches && stagePart && <StageView ops={stagePart.ops} />}
+
+      {sessionMatches && session.status !== "idle" && (language !== "html" || textParts.length > 0 || session.status === "error") && (
         <div className={classes.console} data-code-run-interactive>
           <div className={classes.consoleHead}>
-            <span>{t("Output")}</span>
+            <span>{language === "html" ? t("Console") : t("Output")}</span>
           </div>
           <div className={classes.consoleBody} aria-live="polite">
-            {session.parts.length === 0 && session.status !== "input" && !session.error && (
+            {textParts.length === 0 && session.status !== "input" && !session.error && (
               <span className={classes.placeholder}>
                 {busy ? t("Waiting for output…") : session.status === "done" ? t("(no output)") : ""}
               </span>
             )}
-            {session.parts.map((p, i) =>
+            {textParts.map((p, i) =>
               p.kind === "image" ? (
                 <img key={i} src={p.src} alt={t("Diagram")} className={classes.image} />
               ) : (
@@ -608,13 +701,11 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
                 onStop={() => clearSession(codeId)}
               />
             )}
-            {session.status === "error" && session.error && <span className={classes.stderr}>{session.error.text}</span>}
+            {session.status === "error" && session.error && session.error.text && <span className={classes.stderr}>{session.error.text}</span>}
             {session.status === "load" && (
               <span className={classes.stderr}>
-                {language === "python"
-                  ? t("Python could not be loaded. Check the internet connection (extra packages such as numpy come from the internet).")
-                  : t("The program could not be started.")}
-                {session.loadError ? `\n${session.loadError}` : ""}
+                {loadErrorText(session.loadError)}
+                {session.loadError && !/rust-missing/.test(session.loadError) ? `\n${session.loadError}` : ""}
               </span>
             )}
           </div>
@@ -671,11 +762,7 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
           )}
           {tests.error === "load" && (
             <Alert color="red" variant="light" p="xs" mt="xs">
-              <Text size="sm">
-                {language === "python"
-                  ? t("Python could not be loaded. Check the internet connection (extra packages such as numpy come from the internet).")
-                  : t("The program could not be started.")}
-              </Text>
+              <Text size="sm">{loadErrorText("")}</Text>
             </Alert>
           )}
           {tests.results !== null && (

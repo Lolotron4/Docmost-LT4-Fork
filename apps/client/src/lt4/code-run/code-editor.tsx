@@ -13,6 +13,17 @@ import classes from "./code-run.module.css";
 
 const lowlight = createLowlight(common);
 
+/** Name der Sprache für die Syntaxfarben */
+const HIGHLIGHT: Record<CodeRunLanguage, string> = {
+  python: "python",
+  javascript: "javascript",
+  html: "xml",
+  blocks: "json",
+  c: "c",
+  cpp: "cpp",
+  rust: "rust",
+};
+
 type HastNode = { type: string; value?: string; tagName?: string; properties?: any; children?: HastNode[] };
 
 function toReact(nodes: HastNode[] | undefined, key = "k"): ReactNode[] {
@@ -29,6 +40,15 @@ function toReact(nodes: HastNode[] | undefined, key = "k"): ReactNode[] {
     }
     return null;
   });
+}
+
+const VOID_TAGS = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+
+/** Endet die Zeile mit einem öffnenden HTML-Tag (z. B. "<div>"), das hier nicht geschlossen wird? */
+function htmlOpensTag(line: string): boolean {
+  const m = /<([a-z][a-z0-9-]*)(?:\s[^<>]*)?>$/i.exec(line);
+  if (!m || m[0].endsWith("/>") || VOID_TAGS.test(m[1])) return false;
+  return !new RegExp(`</${m[1]}>`, "i").test(line.slice(m.index));
 }
 
 type Props = {
@@ -58,11 +78,11 @@ export default function CodeEditor({
   ariaLabel,
 }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  const indentUnit = language === "python" ? "    " : "  ";
+  const indentUnit = language === "javascript" || language === "html" || language === "blocks" ? "  " : "    ";
 
   const highlighted = useMemo(() => {
     try {
-      return toReact(lowlight.highlight(language, value).children as HastNode[]);
+      return toReact(lowlight.highlight(HIGHLIGHT[language] ?? "plaintext", value).children as HastNode[]);
     } catch {
       return [value];
     }
@@ -128,7 +148,8 @@ export default function CodeEditor({
       const line = v.slice(lineStart, s);
       const indent = /^[ \t]*/.exec(line)?.[0] ?? "";
       const trimmed = line.trimEnd();
-      const opens = language === "python" ? trimmed.endsWith(":") : /[{[(]$/.test(trimmed);
+      const opens =
+        language === "python" ? trimmed.endsWith(":") : /[{[(]$/.test(trimmed) || (language === "html" && htmlOpensTag(trimmed));
       const next = v[end] ?? "";
       if (language !== "python" && opens && /[}\])]/.test(next)) {
         // Zwischen Klammern: Klammer in eigene Zeile

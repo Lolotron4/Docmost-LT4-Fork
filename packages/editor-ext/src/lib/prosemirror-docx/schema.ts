@@ -43,7 +43,7 @@ import { timerToPlainText } from '../timer/timer-utils';
 import { mcStatusToPlainText } from '../minecraft-status/minecraft-status-utils';
 import { plotToPlainText } from '../plot/plot-utils';
 import { geometryToPlainText } from '../geometry/geometry-utils';
-import { CODE_RUN_LANGUAGE_LABEL, normalizeCodeRunLanguage } from '../code-run/code-run-utils';
+import { CODE_RUN_LANGUAGE_LABEL, codeRunBlocksSummary, normalizeCodeRunLanguage } from '../code-run/code-run-utils';
 import { mathTaskToPlainText } from '../mathtask/mathtask-utils';
 import { chemEqToPlainText } from '../science/chemeq-utils';
 import { moleculeToPlainText } from '../science/molecule-utils';
@@ -478,10 +478,12 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   // LT4: Ausführbarer Code als Überschrift + Code in Festbreitenschrift
   codeRun(state, node) {
     const a = node.attrs as any;
-    const lang = CODE_RUN_LANGUAGE_LABEL[normalizeCodeRunLanguage(a.language)];
+    const language = normalizeCodeRunLanguage(a.language);
+    const lang = CODE_RUN_LANGUAGE_LABEL[language];
     state.text(`▶ ${a.title ? `${a.title} (${lang})` : lang}`, { bold: true });
     state.closeBlock(node);
-    const lines = String(a.code ?? '').replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
+    const source = language === 'blocks' ? codeRunBlocksSummary(String(a.code ?? '')) : String(a.code ?? '');
+    const lines = source.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
     lines.forEach((line) => {
       if (line) state.text(line, { font: { name: 'Courier New' } } as any);
       state.closeBlock(node);

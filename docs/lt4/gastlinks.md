@@ -30,7 +30,7 @@ Die Regeln gelten für neue Links und für Änderungen. Bestehende Links bleiben
 Regeln oben ausgenommen. Owner haben es immer, Admin standardmäßig; Rollen, die
 "Einstellungen verwalten" hatten, bekommen es per Migration dazu.
 
-## Seiten mit eigenen Rechten (ab v1.31.0)
+## Seiten mit eigenen Rechten (ab v1.30.0)
 
 Im Docmost-Kern verschwindet eine geteilte Seite für Gäste, sobald sie (oder eine Seite darüber)
 eigene Seitenrechte hat. In LT4 gibt es dafür die Gast-Freigabe **"Gäste geteilter Links"**:
@@ -43,7 +43,7 @@ eigene Seitenrechte hat. In LT4 gibt es dafür die Gast-Freigabe **"Gäste getei
   So kann niemand mit einer Freigabe weiter oben fremde, eingeschränkte Unterseiten öffnen.
 - Gilt für Seite, Seitenbaum, Suche und eingebettete Inhalte des Links.
 
-## Darstellung für Gäste (ab v1.31.0)
+## Darstellung für Gäste (ab v1.30.0)
 
 Im Teilen-Dialog unter den Link-Einstellungen:
 
@@ -57,7 +57,7 @@ Beide Einstellungen gelten auch für die Unterseiten des Links.
 ## Technik
 
 - Tabelle `lt4_share_settings` (eine Zeile pro Freigabe, `expires_at`, `password_hash` mit bcrypt,
-  ab v1.31.0 `full_width`, `show_page_info`). Gast-Freigaben: `lt4_page_guest_access` (eine Zeile
+  ab v1.30.0 `full_width`, `show_page_info`). Gast-Freigaben: `lt4_page_guest_access` (eine Zeile
   pro Seite), Prüfung in `apps/server/src/lt4/share-guard/guest-access.ts`.
 - Alle öffentlichen Freigabe-Endpunkte (`/api/shares/page-info`, `/info`, `/tree`,
   `/transclusion/lookup`, `/api/search/share-search`, Meta-Tags unter `/share/...`) prüfen den
