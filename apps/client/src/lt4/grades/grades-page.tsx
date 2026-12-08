@@ -31,6 +31,8 @@ import {
   IconListCheck,
   IconMathFunction,
   IconCalculator,
+  IconFlask,
+  IconAtom,
   IconSchool,
   IconUser,
   IconUsersGroup,
@@ -96,6 +98,12 @@ export function useBlockLabel() {
         return t("Functions");
       case "mathtask":
         return t("Calculation tasks");
+      case "chemeq":
+        return t("Chemical equations");
+      case "physcalc":
+        return t("Physics formula");
+      case "molecule":
+        return t("Molecule");
       default:
         return b.type;
     }
@@ -107,6 +115,8 @@ function BlockIcon({ type }: { type: string }) {
   if (type === "cloze") return <IconForms size={14} stroke={1.6} />;
   if (type === "plot") return <IconMathFunction size={14} stroke={1.6} />;
   if (type === "mathtask") return <IconCalculator size={14} stroke={1.6} />;
+  if (type === "chemeq" || type === "molecule") return <IconFlask size={14} stroke={1.6} />;
+  if (type === "physcalc") return <IconAtom size={14} stroke={1.6} />;
   return <IconListCheck size={14} stroke={1.6} />;
 }
 

@@ -44,6 +44,11 @@ import { plotToPlainText } from '../plot/plot-utils';
 import { geometryToPlainText } from '../geometry/geometry-utils';
 import { CODE_RUN_LANGUAGE_LABEL, normalizeCodeRunLanguage } from '../code-run/code-run-utils';
 import { mathTaskToPlainText } from '../mathtask/mathtask-utils';
+import { chemEqToPlainText } from '../science/chemeq-utils';
+import { moleculeToPlainText } from '../science/molecule-utils';
+import { physCalcToPlainText } from '../science/physcalc-utils';
+import { periodicToPlainText } from '../science/periodic';
+import { mindmapToLines } from '../mindmap/mindmap-utils';
 
 export type DocxImageResolver = OptionsAsync['getImageBuffer'];
 
@@ -441,6 +446,21 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
     state.text(plotToPlainText(node.attrs as any), { bold: true });
     state.closeBlock(node);
   },
+  // LT4: Mindmap als eingerückte Gliederung (Titel fett)
+  mindmap(state, node) {
+    const a = node.attrs as any;
+    const lines = mindmapToLines(a.topics ?? [], a.title || 'Mindmap');
+    if (a.title) {
+      state.text(a.title, { bold: true });
+      state.closeBlock(node);
+    }
+    lines.forEach((line, i) => {
+      const depth = i === 0 ? 0 : (line.length - line.trimStart().length) / 2 + 1;
+      const text = i === 0 ? line : line.trimStart().replace(/^- /, '');
+      state.text(`${'    '.repeat(depth)}${i === 0 ? '' : '• '}${text}`, i === 0 ? { bold: true } : undefined);
+      state.closeBlock(node);
+    });
+  },
   // LT4: Geometrie-Block als Zeile mit den Objekten
   geometry(state, node) {
     state.text(geometryToPlainText(node.attrs as any), { bold: true });
@@ -461,6 +481,31 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   // LT4: Rechenaufgaben als Zeile mit Beispielzahlen und Lücken
   mathtask(state, node) {
     state.text(mathTaskToPlainText(node.attrs as any), { bold: true });
+    state.closeBlock(node);
+  },
+  // LT4: Chemie/Physik als Text (Zeichnungen und Rechner gibt es nur online)
+  chemeq(state, node) {
+    String(chemEqToPlainText(node.attrs as any))
+      .split('\n')
+      .forEach((line, i) => {
+        state.text(line, i === 0 ? { bold: true } : {});
+        state.closeBlock(node);
+      });
+  },
+  molecule(state, node) {
+    state.text(moleculeToPlainText(node.attrs as any), { bold: true });
+    state.closeBlock(node);
+  },
+  physcalc(state, node) {
+    String(physCalcToPlainText(node.attrs as any))
+      .split('\n')
+      .forEach((line, i) => {
+        state.text(line, i === 0 ? { bold: true } : {});
+        state.closeBlock(node);
+      });
+  },
+  periodic(state, node) {
+    state.text(periodicToPlainText(node.attrs as any), { bold: true });
     state.closeBlock(node);
   },
   // LT4: Timer als einfache Zeile (Dauer bzw. Zieltermin)
