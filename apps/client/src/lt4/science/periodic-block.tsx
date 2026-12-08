@@ -275,7 +275,7 @@ function ElementDetail({ el, colorBy }: { el: ChemElement; colorBy: PeriodicColo
           {el.name}
         </Text>
         <Text size="sm">
-          {ELEMENT_CATEGORY_LABELS[el.category]} · {t("Period")} {el.period}
+          {ELEMENT_CATEGORY_LABELS[el.category]} · {t("Period (periodic table)")} {el.period}
           {main ? ` · ${el.group <= 2 ? el.group : el.group - 10}. ${t("main group")}` : el.category === "transition" ? ` · ${t("Group")} ${el.group}` : ""}
         </Text>
         <Text size="sm">

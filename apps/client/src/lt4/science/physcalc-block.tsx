@@ -250,7 +250,7 @@ function FormulaCalculator({ attrs, vars, sig }: { attrs: PhysCalcAttributes; va
     <div>
       {attrs.allowChooseUnknown !== false && vars.filter((v) => !v.fixed).length > 1 && (
         <Group gap="xs" mb="sm" justify="center">
-          <Text size="sm">{t("Find")}:</Text>
+          <Text size="sm">{t("Sought")}:</Text>
           <SegmentedControl
             size="xs"
             value={unknown}
@@ -466,7 +466,7 @@ function TaskList(props: {
                         <PhysName name={v.name} /> = {ft.given[v.name] ?? v.value}
                       </span>
                     ))}
-                  {"  "}· {t("Find")}: <PhysName name={ft.unknown} />
+                  {"  "}· {t("Sought")}: <PhysName name={ft.unknown} />
                   {uv?.label ? ` (${uv.label})` : ""}
                 </Text>
               </div>

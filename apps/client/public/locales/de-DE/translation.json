@@ -4051,7 +4051,7 @@
   "Sine: a · sin(b(x − c)) + d": "Sinus: a · sin(b(x − c)) + d",
   "Sliders": "Schieberegler",
   "Sliders and points": "Regler und Punkte",
-  "Sought": "gesucht",
+  "Sought": "Gesucht",
   "Sought: readers have to find this term": "Gesucht: Lesende müssen diesen Term finden",
   "Square root: √x": "Wurzelfunktion: √x",
   "Step": "Schrittweite",
@@ -4757,5 +4757,6 @@
   "e.g. E_kin = 1/2 · m · v² – indices with _, Greek letters allowed (ρ, λ, Δt), functions sqrt, sin, cos, ln.": "z. B. E_kin = 1/2 · m · v² – Indizes mit _, griechische Buchstaben erlaubt (ρ, λ, Δt), Funktionen sqrt, sin, cos, ln.",
   "e.g. Ethanol": "z. B. Ethanol",
   "main group": "Hauptgruppe",
-  "{{count}} tasks": "{{count}} Aufgaben"
+  "{{count}} tasks": "{{count}} Aufgaben",
+  "Period (periodic table)": "Periode"
 }

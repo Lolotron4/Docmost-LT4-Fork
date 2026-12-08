@@ -69,6 +69,9 @@ export default function MoleculeDrawing(props: {
               svg.removeAttribute("width");
               svg.removeAttribute("height");
               svg.style.width = "100%";
+              // kleine Moleküle nicht riesig aufblasen
+              const heavy = Object.entries(info.atoms).reduce((n, [k, v]) => (k === "H" ? n : n + v), 0);
+              svg.style.maxWidth = `${Math.min(height * 2, 90 + heavy * 34)}px`;
               svg.style.maxHeight = `${height}px`;
               setState("ok");
               setError(null);
