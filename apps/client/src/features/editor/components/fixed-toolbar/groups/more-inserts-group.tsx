@@ -6,6 +6,7 @@ import {
   IconCalendar,
   IconCalendarMonth,
   IconChalkboard,
+  IconAffiliate,
   IconCaretRightFilled,
   IconChevronDown,
   IconClockHour3,
@@ -242,6 +243,12 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
           onClick={() => editor.chain().focus().insertWhiteboard().run()}
         >
           {t("Shared whiteboard")}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<IconAffiliate size={16} />}
+          onClick={() => editor.chain().focus().insertMindmap().run()}
+        >
+          {t("Mind map")}
         </Menu.Item>
         <Menu.Item
           leftSection={<IconMathFunction size={16} />}
