@@ -65,7 +65,7 @@ Alle Mitglieder des Bereichs, die die Seite sehen dürfen und keine Lehrkraft si
 
 ## Technik
 
-- Tabellen `lt4_exams` (eine Prüfung pro Seite, Einstellungen in `settings`, Zeiten `starts_at`/`ends_at`/`ended_at`/`released_at`) und `lt4_exam_attempts` (Beginn, Abgabe, Art der Abgabe, Zusatzzeit pro Person), Migration `20261208T013700-lt4-exams`.
+- Tabellen `lt4_exams` (eine Prüfung pro Seite, Einstellungen in `settings`, Zeiten `starts_at`/`ends_at`/`ended_at`/`released_at`) und `lt4_exam_attempts` (Beginn, Abgabe, Art der Abgabe, Zusatzzeit pro Person), Migration `20261208T081500-lt4-exams`.
 - Server `apps/server/src/lt4/exam`: Regeln `exam-rules.ts`, bereinigter Inhalt `exam-sanitize.ts`, Tests `exam.spec.ts`. Sperrprüfung `exam-gate.ts`, eingebunden in `PageAccessService` (Ansehen, Bearbeiten), `/pages/info` (bereinigter Inhalt), Collaboration-Anmeldung, Suche, Export sowie die Speicher-Schnittstellen von Lückentext/Auswahlfragen/Zuordnen/Rechenaufgaben/Funktionen (`/api/cloze/*`) und Freitext.
 - Automatische Abgabe: Prüfung alle 15 Sekunden im Server.
 - API: `POST /api/exams/{page-state,my-active,config,save,start,unschedule,extend,end,release,reset,delete,submit,overview,person}`.
