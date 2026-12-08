@@ -666,6 +666,11 @@ export function workspaceJsonToJs(json: string): string {
   const ws = new Blockly.Workspace();
   try {
     Blockly.serialization.workspaces.load(data, ws);
+    // Wie bei Scratch: nur Stapel unter „Wenn ▶ angeklickt“ laufen (und eigene
+    // Blöcke als Definition). Lose herumliegende Blöcke werden ignoriert.
+    for (const top of ws.getTopBlocks(false)) {
+      if (top.type !== "lt4_start" && !top.type.startsWith("procedures_def")) top.dispose(false);
+    }
     const code = javascriptGenerator.workspaceToCode(ws);
     return PRELUDE + code;
   } finally {

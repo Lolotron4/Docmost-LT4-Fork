@@ -38,6 +38,9 @@ Sprache (vorher kommt eine Rückfrage).
   angeklickt“, warten), **Bewegung**, **Stift**, **Aussehen**, **Klang**, **Fühlen**, **Steuerung**, **Operatoren**,
   **Variablen**, **Listen** und **Eigene Blöcke** (Funktionen). Löschen: Block zurück in die Liste
   ziehen oder Entf.
+- Wie bei Scratch laufen nur Blöcke, die unter **„Wenn ▶ angeklickt“** hängen (mehrere solche
+  Stapel laufen nacheinander, von oben nach unten), dazu Definitionen eigener Blöcke. Lose
+  herumliegende Blöcke werden blass angezeigt und nicht ausgeführt.
 - Nach **Ausführen** erscheint die **Bühne** (480 × 360, Mitte = x 0 / y 0): Die Figur bewegt sich,
   dreht sich, zeichnet mit dem Stift und zeigt Sprechblasen. ▶ oben rechts spielt es nochmal ab.
   „sage“ schreibt zusätzlich in die Ausgabe, „frage … und warte“ fragt wie `input()` nach.

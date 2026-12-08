@@ -67,9 +67,23 @@ export default function BlocksEditor({ value, onChange, readOnly, height = 420, 
           grid: { spacing: 24, length: 2, colour: "#dee2e6", snap: false },
         });
         wsRef.current = ws;
+        // Lose Blöcke (ohne „Wenn ▶ angeklickt“ darüber) laufen nicht: blass zeigen
+        const markLoose = () => {
+          for (const b of ws.getAllBlocks(false)) {
+            const r = b.getSvgRoot?.();
+            if (r && b.getParent()) r.style.opacity = "";
+          }
+          for (const top of ws.getTopBlocks(false)) {
+            const loose = top.type !== "lt4_start" && !top.type.startsWith("procedures_def");
+            const root = top.getSvgRoot?.();
+            if (root) root.style.opacity = loose ? "0.5" : "";
+          }
+        };
         load(m, ws, value);
+        markLoose();
         lastJson.current = value;
         ws.addChangeListener((e: any) => {
+          if (!e.isUiEvent) markLoose();
           if (e.isUiEvent || loading.current) return;
           if (e.type === m.Blockly.Events.FINISHED_LOADING) return;
           const json = JSON.stringify(m.Blockly.serialization.workspaces.save(ws));
