@@ -13,11 +13,13 @@ import {
   IconInfoCircle,
   IconForms,
   IconChalkboard,
+  IconAffiliate,
   IconCircleDot,
   IconSquareCheck,
   IconChartBar,
   IconCalendarStats,
   IconWriting,
+  IconMicrophone,
   IconCards,
   IconPuzzle,
   IconLayoutColumns,
@@ -37,6 +39,11 @@ import {
   IconMath,
   IconMathFunction,
   IconCalculator,
+  IconFlask,
+  IconScale,
+  IconAtom2,
+  IconRulerMeasure,
+  IconArrowsExchange,
   IconMathXDivideY2,
   IconPercentage,
   IconMathSymbols,
@@ -73,7 +80,7 @@ import {
   CommandProps,
   SlashMenuGroupedItemsType,
 } from "@/features/editor/components/slash-menu/types";
-import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, geometryPreset, mathTaskPreset } from "@docmost/editor-ext";
+import { DEFAULT_PLOT_SETTINGS, DEFAULT_PLOT_TASK, defaultChemEqItem, geometryPreset, mathTaskPreset } from "@docmost/editor-ext";
 import type { Editor } from "@tiptap/core";
 import { uploadImageAction } from "@/features/editor/components/image/upload-image-action.tsx";
 import { uploadVideoAction } from "@/features/editor/components/video/upload-video-action.tsx";
@@ -314,6 +321,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
         editor.chain().focus().deleteRange(range).insertFreetext().run(),
     },
     {
+      // LT4: Sprachaufnahme (mündliche Antwort mit Feedback und Punkten)
+      title: "Voice recording",
+      description: "Learners record a spoken answer, you listen and grade.",
+      searchTerms: ["sprachaufnahme", "audio", "aufnahme", "mikrofon", "mündlich", "aussprache", "sprechen", "vorlesen", "voice", "recording", "speaking", "pronunciation", "sprache", "vokabeln"],
+      icon: IconMicrophone,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertVoiceAnswer().run(),
+    },
+    {
       // LT4: Lernkarten (Karteikarten mit Wiederholung)
       title: "Flashcards",
       description: "Cards to learn with repetition by progress.",
@@ -540,6 +556,68 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconTriangle,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertMathTask(mathTaskPreset("pythagoras") as any).run(),
+    },
+    {
+      // LT4: Chemie und Physik (v1.28.0)
+      title: "Chemical equation",
+      description: "Reaction equations with atom balance, auto-balancing and coefficient tasks.",
+      searchTerms: ["reaktionsgleichung", "chemie", "gleichung", "ausgleichen", "koeffizienten", "stöchiometrie", "reaktion", "chemistry", "equation"],
+      icon: IconFlask,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertChemEq().run(),
+    },
+    {
+      title: "Balance equations task",
+      description: "Readers fill in the coefficients of reaction equations.",
+      searchTerms: ["reaktionsgleichung", "ausgleichen", "koeffizienten", "chemie", "aufgabe", "übung", "test"],
+      icon: IconScale,
+      command: ({ editor, range }: CommandProps) =>
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertChemEq({
+            title: "Reaktionsgleichungen ausgleichen",
+            prompt: "Trage die fehlenden Koeffizienten ein. Leere Felder zählen als 1.",
+            equations: [
+              { ...defaultChemEqItem("2 H2 + O2 -> 2 H2O", true), label: "Knallgasreaktion" },
+              { ...defaultChemEqItem("CH4 + 2 O2 -> CO2 + 2 H2O", true), label: "Verbrennung von Methan" },
+              { ...defaultChemEqItem("4 Fe + 3 O2 -> 2 Fe2O3", true), label: "Rosten von Eisen" },
+            ],
+          })
+          .run(),
+    },
+    {
+      title: "Molecule",
+      description: "Structural formula from a name or SMILES, with molecular formula and molar mass.",
+      searchTerms: ["molekül", "strukturformel", "skelettformel", "smiles", "chemie", "organisch", "summenformel", "molecule", "structure"],
+      icon: IconAtom2,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMolecule().run(),
+    },
+    {
+      title: "Physics formula",
+      description: "Formula calculator with units, e.g. F = m · a. Any quantity can be sought.",
+      searchTerms: ["physik", "formel", "rechner", "einheiten", "größen", "formelrechner", "physics", "formula", "units"],
+      icon: IconRulerMeasure,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertPhysCalc().run(),
+    },
+    {
+      title: "Unit converter",
+      description: "Convert units like km/h, kWh, °C, g/cm³, also as a task.",
+      searchTerms: ["einheiten", "umrechnen", "umrechnung", "einheitenrechner", "physik", "units", "convert"],
+      icon: IconArrowsExchange,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertPhysCalc({ kind: "convert" }).run(),
+    },
+    {
+      title: "Periodic table",
+      description: "Interactive periodic table with details, electron configuration and highlighting.",
+      searchTerms: ["periodensystem", "elemente", "chemie", "pse", "atom", "elektronenkonfiguration", "periodic", "elements"],
+      icon: IconTable,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertPeriodic().run(),
     },
     {
       title: "Countdown to date",
@@ -922,6 +1000,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconChalkboard,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertWhiteboard().run(),
+    },
+    {
+      // LT4: Mindmap, an der alle gleichzeitig Ideen sammeln
+      title: "Mind map",
+      description: "Collect and organize ideas together in real time.",
+      searchTerms: ["mindmap", "mind map", "ideen", "brainstorming", "ideensammlung", "gedankenkarte", "cluster", "struktur", "gruppenarbeit", "live"],
+      icon: IconAffiliate,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertMindmap().run(),
     },
     {
       title: "Excalidraw (Whiteboard)",

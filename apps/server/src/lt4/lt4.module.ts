@@ -54,6 +54,9 @@ import { GradesService } from './grades/grades.service';
 import { GradeSourceRegistry } from './grades/grade-source';
 import { ClozeGradeSource } from './grades/cloze-grade-source';
 import { FreetextGradeSource } from './freetext/freetext-grade-source';
+import { VoiceController } from './voice/voice.controller';
+import { VoiceService } from './voice/voice.service';
+import { VoiceGradeSource } from './voice/voice-grade-source';
 import { NotificationModule } from '../core/notification/notification.module';
 import { AuditLogController } from './audit/audit-log.controller';
 import { SecuritySettingsController } from './security/security-settings.controller';
@@ -93,8 +96,8 @@ import { Lt4PushModule } from './push/push.module';
 
 @Module({
   imports: [TokenModule, AuthModule, PageModule, AttachmentModule, SpaceModule, PageAccessModule, NotificationModule, Lt4IntegrationsModule, Lt4McpModule, CollaborationModule, WorkspaceModule, GroupModule, Lt4MinecraftModule, Lt4PushModule],
-  controllers: [PagePermissionController, MfaController, JoinCodeController, SessionNameController, SsoController, BaseController, AiController, TemplateController, PersonalSpaceController, AnnouncementController, ApiKeyController, DocxExportController, PageVerificationController, ReadConfirmationController, AuditLogController, SecuritySettingsController, AttachmentSearchController, LdapController, RoleController, AssignmentController, PageStatsController, WebhookController, BackupController, TaskController, ScimController, ScimSettingsController, ClozeController, FreetextController, PeerReviewController, GradesController, FlashcardsController, PollController, LearningPathController],
-  providers: [PagePermissionService, MfaService, JoinCodeService, SsoProviderService, SsoAuthService, BaseService, AiService, TemplateService, TemplateAccessService, PersonalSpaceService, AnnouncementService, ApiKeyService, DocxExportService, PageVerificationService, PageVerificationSchedulerService, ReadConfirmationService, ImportImageStoreService, DocxImportService, PdfImportService, AttachmentIndexService, LdapService, RoleService, AssignmentService, PageStatsService, WebhookService, WebhookDispatcherService, BackupService, TaskService, TaskReminderService, ScimService, ScimTokenService, ScimAuthGuard, StorageCheckService, ClozeService, FreetextService, PeerReviewService, FreetextGradeSource, GradeSourceRegistry, ClozeGradeSource, GradesService, FlashcardsService, PollService, LearningPathService],
+  controllers: [PagePermissionController, MfaController, JoinCodeController, SessionNameController, SsoController, BaseController, AiController, TemplateController, PersonalSpaceController, AnnouncementController, ApiKeyController, DocxExportController, PageVerificationController, ReadConfirmationController, AuditLogController, SecuritySettingsController, AttachmentSearchController, LdapController, RoleController, AssignmentController, PageStatsController, WebhookController, BackupController, TaskController, ScimController, ScimSettingsController, ClozeController, FreetextController, VoiceController, PeerReviewController, GradesController, FlashcardsController, PollController, LearningPathController],
+  providers: [PagePermissionService, MfaService, JoinCodeService, SsoProviderService, SsoAuthService, BaseService, AiService, TemplateService, TemplateAccessService, PersonalSpaceService, AnnouncementService, ApiKeyService, DocxExportService, PageVerificationService, PageVerificationSchedulerService, ReadConfirmationService, ImportImageStoreService, DocxImportService, PdfImportService, AttachmentIndexService, LdapService, RoleService, AssignmentService, PageStatsService, WebhookService, WebhookDispatcherService, BackupService, TaskService, TaskReminderService, ScimService, ScimTokenService, ScimAuthGuard, StorageCheckService, ClozeService, FreetextService, VoiceService, VoiceGradeSource, PeerReviewService, FreetextGradeSource, GradeSourceRegistry, ClozeGradeSource, GradesService, FlashcardsService, PollService, LearningPathService],
   exports: [MfaService, TemplateAccessService, GradeSourceRegistry],
 })
 export class Lt4Module {}

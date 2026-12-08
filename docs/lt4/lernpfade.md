@@ -18,7 +18,7 @@ Schritt 1 ist immer offen. Jeder weitere Schritt hat eine Bedingung, die sich au
 | Als erledigt markiert | die Person hat den Schritt davor mit **Als erledigt markieren** abgeschlossen |
 | Immer offen | offen, sobald der Schritt davor offen ist |
 
-Gezählt werden alle Aufgabenblöcke, die auch in der Notenübersicht zählen: Lückentext, Auswahlfragen, Zuordnen, Funktionen-Aufgabe, Rechenaufgaben und Freitext – sofern sie **pro Person** oder **pro Gruppe** speichern. Bei Gruppen-Blöcken zählt das Ergebnis der eigenen Gruppe. Ein Freitext, der noch nicht bewertet ist, zählt mit 0 Punkten („wartet auf Bewertung“).
+Gezählt werden alle Aufgabenblöcke, die auch in der Notenübersicht zählen: Lückentext, Auswahlfragen, Zuordnen, Funktionen-Aufgabe, Rechenaufgaben, Chemie/Physik-Aufgaben (Reaktionsgleichung, Molekül, Physik-Formel) und Freitext – sofern sie **pro Person** oder **pro Gruppe** speichern. Bei Gruppen-Blöcken zählt das Ergebnis der eigenen Gruppe. Ein Freitext, der noch nicht bewertet ist, zählt mit 0 Punkten („wartet auf Bewertung“).
 
 Hat der Schritt davor **keine** gewerteten Aufgaben (z. B. nur Text oder ein Video), gilt bei „Mindestpunktzahl“ und „Alle Aufgaben bearbeitet“ automatisch „Als erledigt markiert“.
 
