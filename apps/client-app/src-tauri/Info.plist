@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- LT4: Mikrofon für den Sprachaufnahme-Block (macOS fragt beim ersten Aufnehmen) -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>LT4-Docs nutzt das Mikrofon für Sprachaufnahmen in Aufgaben.</string>
+</dict>
+</plist>

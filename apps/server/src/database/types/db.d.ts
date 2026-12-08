@@ -940,6 +940,30 @@ export interface Lt4FreetextAnswers {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Lt4VoiceAnswers {
+  id: Generated<string>;
+  workspaceId: string;
+  pageId: string;
+  voiceId: string;
+  scopeKey: string;
+  userId: string | null;
+  groupId: string | null;
+  filePath: string | null;
+  mimeType: string | null;
+  fileSize: number | null;
+  durationMs: number | null;
+  attempts: Generated<number>;
+  status: Generated<string>;
+  submittedAt: Timestamp | null;
+  points: number | null;
+  maxPoints: number | null;
+  feedback: string | null;
+  gradedById: string | null;
+  gradedAt: Timestamp | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Lt4PeerReviews {
   id: Generated<string>;
   workspaceId: string;
@@ -1113,6 +1137,7 @@ export interface DB {
   lt4LearningPaths: Lt4LearningPaths;
   lt4LearningPathProgress: Lt4LearningPathProgress;
   lt4FreetextAnswers: Lt4FreetextAnswers;
+  lt4VoiceAnswers: Lt4VoiceAnswers;
   lt4PeerReviews: Lt4PeerReviews;
   lt4PeerReviewBlocks: Lt4PeerReviewBlocks;
   lt4FlashcardProgress: Lt4FlashcardProgress;

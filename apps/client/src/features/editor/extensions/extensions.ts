@@ -78,6 +78,7 @@ import {
   Whiteboard,
   Poll,
   Freetext,
+  VoiceAnswer,
   Flashcards,
   Matching,
   Timer,
@@ -127,6 +128,7 @@ import QuizView from "@/lt4/quiz/quiz-view";
 import WhiteboardView from "@/lt4/whiteboard/whiteboard-view";
 import PollView from "@/lt4/poll/poll-view";
 import FreetextView from "@/lt4/freetext/freetext-view";
+import VoiceView from "@/lt4/voice/voice-view";
 import FlashcardsView from "@/lt4/flashcards/flashcards-view";
 import MatchingView from "@/lt4/matching/matching-view";
 import TimerView from "@/lt4/timer/timer-view";
@@ -513,6 +515,10 @@ export const mainExtensions = [
   // LT4: Freitext-Antworten mit Feedback und Punkten
   Freetext.configure({
     view: FreetextView,
+  }),
+  // LT4: Sprachaufnahme (mündliche Antwort) mit Feedback und Punkten
+  VoiceAnswer.configure({
+    view: VoiceView,
   }),
   // LT4: Lernkarten mit Wiederholung nach Lernstand
   Flashcards.configure({

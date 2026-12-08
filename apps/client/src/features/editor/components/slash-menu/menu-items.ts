@@ -19,6 +19,7 @@ import {
   IconChartBar,
   IconCalendarStats,
   IconWriting,
+  IconMicrophone,
   IconCards,
   IconPuzzle,
   IconLayoutColumns,
@@ -318,6 +319,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconWriting,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertFreetext().run(),
+    },
+    {
+      // LT4: Sprachaufnahme (mündliche Antwort mit Feedback und Punkten)
+      title: "Voice recording",
+      description: "Learners record a spoken answer, you listen and grade.",
+      searchTerms: ["sprachaufnahme", "audio", "aufnahme", "mikrofon", "mündlich", "aussprache", "sprechen", "vorlesen", "voice", "recording", "speaking", "pronunciation", "sprache", "vokabeln"],
+      icon: IconMicrophone,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertVoiceAnswer().run(),
     },
     {
       // LT4: Lernkarten (Karteikarten mit Wiederholung)
