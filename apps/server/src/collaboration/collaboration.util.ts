@@ -78,6 +78,10 @@ import {
   Geometry,
   CodeRun,
   MathTask,
+  ChemEq,
+  Molecule,
+  PhysCalc,
+  Periodic,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -187,6 +191,10 @@ export const tiptapExtensions = [
   Geometry,
   CodeRun,
   MathTask,
+  ChemEq,
+  Molecule,
+  PhysCalc,
+  Periodic,
 ] as any;
 
 export const templateExtensions: Extensions = [
