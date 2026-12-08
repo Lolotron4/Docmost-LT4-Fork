@@ -23,6 +23,15 @@ für private Notizen und für kleine Teams wie ein Minecraft-Serverteam.
 
 Die Versionsnummer von LT4-Docs steht in den Einstellungen unter der Docmost-Version.
 
+## Neu in v1.28.0
+
+- **Prüfungsmodus**: Seite mit Zeitlimit, Warteseite, automatischer Abgabe und gesperrten Lösungen ([Anleitung](docs/lt4/pruefungsmodus.md))
+- **Mindmap**: gemeinsam live Ideen sammeln, auch in der Client-App ([Anleitung](docs/lt4/mindmap.md))
+- **Chemie und Physik**: Reaktionsgleichungen ausgleichen, Moleküle, Physik-Formeln mit Einheiten, Periodensystem ([Anleitung](docs/lt4/chemie-physik.md))
+- **Vorlesen und Sprachaufnahme**: Seiten vorlesen lassen, mündliche Antworten aufnehmen und bewerten ([Anleitung](docs/lt4/vorlesen-sprachaufnahme.md))
+- **Sitzplan und Anwesenheit** mit Zufallsgruppen ([Anleitung](docs/lt4/sitzplan-anwesenheit.md))
+- **Push-Benachrichtigungen** im Browser und in der Client-App ([Anleitung](docs/lt4/push.md))
+
 ## Funktionen
 
 ### Aus dem Docmost-Kern
