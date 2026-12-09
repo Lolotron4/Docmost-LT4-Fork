@@ -962,6 +962,18 @@ export interface Lt4PushDevices {
   createdAt: Generated<Timestamp>;
 }
 
+// LT4-Fork: Schaltungssimulator – eigene Bausteine
+export interface Lt4CircuitChips {
+  id: Generated<string>;
+  workspaceId: string;
+  creatorId: string | null;
+  name: string;
+  description: string | null;
+  definition: Json;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
 // LT4-Fork: Umfragen
 export interface Lt4PollVotes {
   id: Generated<string>;
@@ -1250,6 +1262,7 @@ export interface DB {
   lt4ReadConfirmations: Lt4ReadConfirmations;
   lt4ClozeAnswers: Lt4ClozeAnswers;
   lt4PollVotes: Lt4PollVotes;
+  lt4CircuitChips: Lt4CircuitChips;
   lt4Attendance: Lt4Attendance;
   lt4PushVapid: Lt4PushVapid;
   lt4PushDevices: Lt4PushDevices;

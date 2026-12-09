@@ -33,6 +33,7 @@ import {
   IconCalculator,
   IconFlask,
   IconAtom,
+  IconCircuitResistor,
   IconCode,
   IconSchool,
   IconUser,
@@ -107,6 +108,8 @@ export function useBlockLabel() {
         return t("Physics formula");
       case "molecule":
         return t("Molecule");
+      case "circuit":
+        return t("Circuit simulator");
       default:
         return b.type;
     }
@@ -120,6 +123,7 @@ function BlockIcon({ type }: { type: string }) {
   if (type === "mathtask") return <IconCalculator size={14} stroke={1.6} />;
   if (type === "chemeq" || type === "molecule") return <IconFlask size={14} stroke={1.6} />;
   if (type === "physcalc") return <IconAtom size={14} stroke={1.6} />;
+  if (type === "circuit") return <IconCircuitResistor size={14} stroke={1.6} />;
   if (type === "codeRun") return <IconCode size={14} stroke={1.6} />;
   return <IconListCheck size={14} stroke={1.6} />;
 }

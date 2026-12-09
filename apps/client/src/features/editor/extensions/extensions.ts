@@ -91,6 +91,7 @@ import {
   ChemEq,
   Molecule,
   PhysCalc,
+  Circuit,
   Periodic,
   Mindmap,
   DateNode,
@@ -142,6 +143,7 @@ import MathTaskView from "@/lt4/mathtask/mathtask-view";
 import ChemEqView from "@/lt4/science/chemeq-view";
 import MoleculeView from "@/lt4/science/molecule-view";
 import PhysCalcView from "@/lt4/science/physcalc-view";
+import CircuitView from "@/lt4/circuit/circuit-view";
 import PeriodicBlock from "@/lt4/science/periodic-block";
 import MindmapView from "@/lt4/mindmap/mindmap-view";
 import DateView from "@/features/editor/components/date/date-view";
@@ -563,6 +565,8 @@ export const mainExtensions = [
   Molecule.configure({ view: MoleculeView }),
   PhysCalc.configure({ view: PhysCalcView }),
   Periodic.configure({ view: PeriodicBlock }),
+  // LT4: Schaltungssimulator (v1.32.0)
+  Circuit.configure({ view: CircuitView }),
   // LT4: Mindmap zum gemeinsamen Ideensammeln (live über das Seiten-Dokument)
   Mindmap.configure({
     view: MindmapView,
