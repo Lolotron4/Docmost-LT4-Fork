@@ -702,7 +702,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             onSelect={setSelectedIds}
             zoom={zoom}
             onZoom={setZoom}
-            onChange={(next) => setElements(next)}
+            onChange={(next, extra) => setElements(next, extra)}
             onToggle={toggle}
             onPress={press}
             onHover={setHoverId}
@@ -793,7 +793,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
           {selectedIds.length > 1 && !hoverId ? (
             <Text size="xs" c="dimmed">
               {t(
-                "{{count}} components selected: drag to move, arrow keys, Del deletes",
+                "{{count}} components selected: drag or arrow keys move, Ctrl+C/X/V copies, Del deletes",
                 { count: selectedIds.length },
               )}
             </Text>

@@ -27,6 +27,8 @@ Im Bearbeiten-Modus hat der Block eine Werkzeugleiste:
   einzelne hinzunehmen oder abwählen, `Strg + A` wählt alles. Die Auswahl gemeinsam ziehen oder mit
   den Pfeiltasten verschieben, `Entf` löscht sie. Leitungen, die an verschobenen Bauteilen hängen,
   werden mitgezogen.
+- **Kopieren**: `Strg + C` kopiert, `Strg + X` schneidet aus, `Strg + V` fügt an der Mausposition ein –
+  auch in eine andere Schaltung (eigene Bausteine werden mitkopiert).
 - **Zoom**: Lupen-Knöpfe unter der Schaltung oder `Strg` + Mausrad (50 % bis 400 %, Klick auf die
   Prozentzahl setzt zurück). Vergrößert lässt sich die Fläche mit der mittleren Maustaste verschieben,
   im Lesemodus auch durch Ziehen auf freier Fläche.

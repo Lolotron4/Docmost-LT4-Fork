@@ -5476,5 +5476,5 @@
   "Pins mark the connections of an own chip. Pins with the symbol on the left (inputs) become the left side of the chip from the top, the others the right side from the bottom.": "Pins markieren die Anschlüsse eines eigenen Bausteins. Pins mit dem Symbol links (Eingänge) kommen auf die linke Seite (von oben), die anderen auf die rechte Seite (von unten).",
   "Use the measuring devices": "Miss mit den Messgeräten",
   "Reset zoom (Ctrl + mouse wheel zooms)": "Zoom zurücksetzen (Strg + Mausrad zoomt)",
-  "{{count}} components selected: drag to move, arrow keys, Del deletes": "{{count}} Bauteile ausgewählt: ziehen oder Pfeiltasten verschiebt, Entf löscht"
+  "{{count}} components selected: drag or arrow keys move, Ctrl+C/X/V copies, Del deletes": "{{count}} Bauteile ausgewählt: ziehen oder Pfeiltasten verschiebt, Strg+C/X/V kopiert, Entf löscht"
 }

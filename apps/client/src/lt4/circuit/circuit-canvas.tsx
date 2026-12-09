@@ -73,6 +73,35 @@ export function zoomStep(z: number, dir: 1 | -1): number {
   return [...ZOOM_LEVELS].reverse().find((l) => l < z - 1e-6) ?? ZOOM_MIN;
 }
 
+/** Zwischenablage für Bauteile (über alle Schaltungen der Sitzung, auch andere Tabs) */
+type CircuitClip = {
+  elements: CircuitElement[];
+  chips: Record<string, CircuitChipDef>;
+};
+const CLIP_KEY = "lt4-circuit-clipboard";
+let memClip: CircuitClip | null = null;
+function writeClip(c: CircuitClip) {
+  memClip = c;
+  try {
+    localStorage.setItem(CLIP_KEY, JSON.stringify(c));
+  } catch {
+    /* Speicher voll oder gesperrt: nur im Speicher */
+  }
+}
+function readClip(): CircuitClip | null {
+  try {
+    const raw = localStorage.getItem(CLIP_KEY);
+    if (raw) {
+      const c = JSON.parse(raw);
+      if (Array.isArray(c?.elements))
+        return { elements: c.elements, chips: c.chips ?? {} };
+    }
+  } catch {
+    /* ignorieren */
+  }
+  return memClip;
+}
+
 /** Leitungen, deren Enden an verschobenen Bauteilen hängen, werden mitgezogen */
 type Stretch = { orig: CircuitElement; a: boolean; b: boolean };
 
@@ -116,7 +145,10 @@ export default function CircuitCanvas(props: {
   onSelect: (ids: string[]) => void;
   zoom: number;
   onZoom: (z: number) => void;
-  onChange: (elements: CircuitElement[]) => void;
+  onChange: (
+    elements: CircuitElement[],
+    extraChips?: Record<string, CircuitChipDef>,
+  ) => void;
   onToggle: (el: CircuitElement) => void;
   onPress: (el: CircuitElement, down: boolean) => void;
   onHover: (id: string | null) => void;
@@ -131,6 +163,8 @@ export default function CircuitCanvas(props: {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [draft, setDraft] = useState<CircuitElement[] | null>(null);
   const [cursor, setCursor] = useState<Pt | null>(null);
+  const lastPt = useRef<Pt | null>(null);
+  const pasteCount = useRef(0);
   const elements = draft ?? props.elements;
   const selectedIds = props.selectedIds;
   const selSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -368,6 +402,7 @@ export default function CircuitCanvas(props: {
       return;
     }
     const { x, y, p } = toGrid(e);
+    lastPt.current = p;
     if (drag?.mode === "box") {
       setDrag({ ...drag, x1: x, y1: y });
       return;
@@ -488,8 +523,71 @@ export default function CircuitCanvas(props: {
     setDraft(null);
   };
 
+  const copySelection = () => {
+    const els = props.elements.filter((x) => selSet.has(x.id));
+    if (!els.length) return false;
+    const chips: Record<string, CircuitChipDef> = {};
+    for (const el of els) {
+      if (el.type === "chip" && el.chip && props.chips[el.chip])
+        chips[el.chip] = props.chips[el.chip];
+    }
+    writeClip({ elements: JSON.parse(JSON.stringify(els)), chips });
+    pasteCount.current = 0;
+    return true;
+  };
+
+  const paste = () => {
+    const clip = readClip();
+    if (!clip?.elements.length) return;
+    const pts = clip.elements.flatMap((el) => [el.a, el.b, ...elTerminals(el)]);
+    const minX = Math.min(...pts.map((q) => q[0]));
+    const minY = Math.min(...pts.map((q) => q[1]));
+    const maxX = Math.max(...pts.map((q) => q[0]));
+    const maxY = Math.max(...pts.map((q) => q[1]));
+    // an die Mausposition, sonst leicht versetzt zum Original
+    pasteCount.current += 1;
+    const target: Pt = lastPt.current ?? [
+      minX + 2 * pasteCount.current,
+      minY + 2 * pasteCount.current,
+    ];
+    const dx = Math.max(-minX, Math.min(props.width - maxX, target[0] - minX));
+    const dy = Math.max(-minY, Math.min(props.height - maxY, target[1] - minY));
+    const mv = (q: Pt): Pt => [q[0] + dx, q[1] + dy];
+    const fresh = clip.elements.map((el) => ({
+      ...el,
+      id: createElementId(),
+      a: mv(el.a),
+      b: mv(el.b),
+      ...(el.pts ? { pts: el.pts.map(mv) } : {}),
+    }));
+    const extra: Record<string, CircuitChipDef> = {};
+    for (const [id, def] of Object.entries(clip.chips ?? {}))
+      if (!props.chips[id]) extra[id] = def;
+    props.onChange(
+      [...props.elements, ...fresh],
+      Object.keys(extra).length ? extra : undefined,
+    );
+    props.onSelect(fresh.map((x) => x.id));
+  };
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!editable) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (mod && (k === "c" || k === "x")) {
+      if (!copySelection()) return;
+      e.preventDefault();
+      if (k === "x") {
+        props.onChange(props.elements.filter((x) => !selSet.has(x.id)));
+        props.onSelect([]);
+      }
+      return;
+    }
+    if (mod && k === "v") {
+      e.preventDefault();
+      paste();
+      return;
+    }
     if ((e.key === "Delete" || e.key === "Backspace") && selectedIds.length) {
       e.preventDefault();
       props.onChange(props.elements.filter((x) => !selSet.has(x.id)));
@@ -594,6 +692,7 @@ export default function CircuitCanvas(props: {
       onPointerCancel={finish}
       onPointerLeave={() => {
         setCursor(null);
+        lastPt.current = null;
         props.onHover(null);
       }}
       onKeyDown={onKeyDown}
