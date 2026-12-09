@@ -3246,5 +3246,8 @@
   "You are editing the chip {{name}}. The circuit of this block stays unchanged until you finish.": "You are editing the chip {{name}}. The circuit of this block stays unchanged until you finish.",
   "A newer version of {{names}} is in the library.": "A newer version of {{names}} is in the library.",
   "Automatic order": "Automatic order",
-  "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip).": "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip)."
+  "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip).": "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip).",
+  "Redo (Ctrl+Y)": "Redo (Ctrl+Y)",
+  "Select and move (S; R rotates, Del deletes)": "Select and move (S; R rotates, Del deletes)",
+  "Draw wire (W)": "Draw wire (W)"
 }

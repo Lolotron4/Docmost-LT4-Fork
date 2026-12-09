@@ -20,6 +20,7 @@ import {
 } from "@mantine/core";
 import {
   IconArrowBackUp,
+  IconArrowForwardUp,
   IconCheck,
   IconChevronDown,
   IconCircuitResistor,
@@ -255,6 +256,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   const [showSolution, setShowSolution] = useState(false);
   const [saveChipOpen, setSaveChipOpen] = useState(false);
   const history = useRef<CircuitElement[][]>([]);
+  const future = useRef<CircuitElement[][]>([]);
 
   // Schalterstellungen der Lesenden zurücksetzen, wenn sich die Schaltung ändert
   useEffect(() => {
@@ -286,6 +288,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   ) => {
     history.current.push(elements);
     if (history.current.length > 60) history.current.shift();
+    future.current = [];
     if (writesDoc) {
       const patch: Partial<CircuitAttributes> = { elements: next };
       if (extraChips) patch.chips = { ...storedChips, ...extraChips };
@@ -295,11 +298,45 @@ export default function CircuitBlock(props: CircuitBlockProps) {
       if (extraChips) setLocalChips((c) => ({ ...c, ...extraChips }));
     }
   };
+  const applyElements = (next: CircuitElement[]) => {
+    if (writesDoc) updateAttributes({ elements: next });
+    else setLocalElements(next);
+  };
   const undo = () => {
     const prev = history.current.pop();
     if (!prev) return;
-    if (writesDoc) updateAttributes({ elements: prev });
-    else setLocalElements(prev);
+    future.current.push(elements);
+    applyElements(prev);
+    setSelectedIds([]);
+  };
+  const redo = () => {
+    const next = future.current.pop();
+    if (!next) return;
+    history.current.push(elements);
+    applyElements(next);
+    setSelectedIds([]);
+  };
+
+  // Tastenkürzel im ganzen Block (auch nach Klick auf die Werkzeugleiste)
+  const onBodyKey = (e: React.KeyboardEvent) => {
+    if (!structureEditable) return;
+    const tgt = e.target as HTMLElement;
+    if (tgt.closest("input, textarea, select")) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (mod && (k === "y" || (k === "z" && e.shiftKey))) {
+      e.preventDefault();
+      redo();
+    } else if (mod && k === "z") {
+      e.preventDefault();
+      undo();
+    } else if (!mod && !e.altKey && k === "w") {
+      e.preventDefault();
+      setTool({ kind: "place", type: "wire" });
+    } else if (!mod && !e.altKey && k === "s") {
+      e.preventDefault();
+      setTool({ kind: "select" });
+    }
   };
 
   const toggle = (el: CircuitElement) => {
@@ -350,6 +387,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
     setSelectedId(null);
     setTool({ kind: "select" });
     history.current = [];
+    future.current = [];
   };
 
   const loadExample = (id: string) => {
@@ -426,6 +464,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
     setSelectedIds([]);
     setTool({ kind: "select" });
     history.current = [];
+    future.current = [];
   };
   const endChipEdit = (saved?: CircuitChipDef) => {
     if (!chipEdit) return;
@@ -437,6 +476,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
     setSelectedIds([]);
     setTool({ kind: "select" });
     history.current = [];
+    future.current = [];
     if (saved && editing && storedChips[saved.id])
       updateAttributes(chipUpdatePatch(saved));
     libraryQuery.refresh();
@@ -580,11 +620,15 @@ export default function CircuitBlock(props: CircuitBlockProps) {
         </Text>
       )}
 
-      <div data-circuit-interactive className={classes.body}>
+      <div
+        data-circuit-interactive
+        className={classes.body}
+        onKeyDown={onBodyKey}
+      >
         {structureEditable && (
           <div className={classes.toolbar}>
             <Tooltip
-              label={t("Select and move (R rotates, Del deletes)")}
+              label={t("Select and move (S; R rotates, Del deletes)")}
               withArrow
             >
               <ActionIcon
@@ -595,7 +639,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                 <IconHandFinger size={16} />
               </ActionIcon>
             </Tooltip>
-            <Tooltip label={t("Draw wire")} withArrow>
+            <Tooltip label={t("Draw wire (W)")} withArrow>
               <ActionIcon
                 variant={
                   tool.kind === "place" && tool.type === "wire"
@@ -816,13 +860,22 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                 <IconTrash size={16} />
               </ActionIcon>
             </Tooltip>
-            <Tooltip label={t("Undo")} withArrow>
+            <Tooltip label={t("Undo (Ctrl+Z)")} withArrow>
               <ActionIcon
                 variant="default"
                 onClick={undo}
                 aria-label={t("Undo")}
               >
                 <IconArrowBackUp size={16} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label={t("Redo (Ctrl+Y)")} withArrow>
+              <ActionIcon
+                variant="default"
+                onClick={redo}
+                aria-label={t("Redo")}
+              >
+                <IconArrowForwardUp size={16} />
               </ActionIcon>
             </Tooltip>
             <div className={classes.toolSep} />

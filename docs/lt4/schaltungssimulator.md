@@ -22,7 +22,8 @@ Im Bearbeiten-Modus hat der Block eine Werkzeugleiste:
 - **Auswählen/Verschieben**: Bauteil anklicken, ziehen verschiebt es, die Endpunkte ziehen ändert
   Länge und Richtung. Rechts erscheinen die Eigenschaften (Name, Werte mit Einheiten wie `4,7k`,
   `100m`, `2,2µ`, Farbe der LED …).
-- **Drehen** (Taste `R`), **Löschen** (`Entf`), **Rückgängig**, `Esc` bricht ab.
+- **Drehen** (Taste `R`), **Löschen** (`Entf`), **Rückgängig** (`Strg + Z`), **Wiederholen** (`Strg + Y`
+  oder `Strg + Umschalt + Z`), `Esc` bricht ab. `W` wählt das Draht-Werkzeug, `S` das Auswahl-Werkzeug.
 - **Mehrere Bauteile**: auf freier Fläche einen Rahmen aufziehen, mit `Shift`/`Strg` + Klick
   einzelne hinzunehmen oder abwählen, `Strg + A` wählt alles. Die Auswahl gemeinsam ziehen oder mit
   den Pfeiltasten verschieben, `Entf` löscht sie. Leitungen, die an verschobenen Bauteilen hängen,
