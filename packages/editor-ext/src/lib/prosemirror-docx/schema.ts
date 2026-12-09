@@ -48,6 +48,7 @@ import { mathTaskToPlainText } from '../mathtask/mathtask-utils';
 import { chemEqToPlainText } from '../science/chemeq-utils';
 import { moleculeToPlainText } from '../science/molecule-utils';
 import { physCalcToPlainText } from '../science/physcalc-utils';
+import { circuitToPlainText } from '../circuit/circuit-model';
 import { periodicToPlainText } from '../science/periodic';
 import { mindmapToLines } from '../mindmap/mindmap-utils';
 
@@ -514,6 +515,10 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
         state.text(line, i === 0 ? { bold: true } : {});
         state.closeBlock(node);
       });
+  },
+  circuit(state, node) {
+    state.text(circuitToPlainText(node.attrs as any), { bold: true });
+    state.closeBlock(node);
   },
   periodic(state, node) {
     state.text(periodicToPlainText(node.attrs as any), { bold: true });

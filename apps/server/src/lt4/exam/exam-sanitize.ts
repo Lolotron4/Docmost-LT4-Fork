@@ -174,6 +174,15 @@ function sanitizeAttrs(type: string, attrs: Json, random: () => number): Json {
       a.allowSolution = false;
       return a;
     }
+    case 'circuit': {
+      // Lösungen ergeben sich aus der Schaltung: während der Prüfung keine
+      // Messwerte, kein Ausprobieren, kein Prüfen/Lösung
+      a.allowCheck = false;
+      a.allowSolution = false;
+      a.allowExplore = false;
+      if (a.taskMode) a.hideReadings = true;
+      return a;
+    }
     default:
       return a;
   }

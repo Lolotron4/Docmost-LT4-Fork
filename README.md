@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.31.1</b> · basiert auf Docmost v0.98.0 · Client-App v0.18.0</p>
+    <p><b>LT4-Docs v1.32.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.19.0</p>
 </div>
 <br />
 
@@ -22,6 +22,10 @@ Dazu kommen eigene Funktionen, vor allem für den Einsatz in der Schule (Übunge
 für private Notizen und für kleine Teams wie ein Minecraft-Serverteam.
 
 Die Versionsnummer von LT4-Docs steht in den Einstellungen unter der Docmost-Version.
+
+## Neu in v1.32.0
+
+- **Schaltungssimulator** (Lernfeld 2): Stromkreise zusammenklicken und live simulieren – Spannungsquellen, Widerstände, Lampen, Schalter, LEDs, Kondensatoren, Spulen, Messgeräte, mit sichtbarem Stromfluss; Logikgatter und 74xx-Bausteine; eigene Schaltungen als Baustein speichern; Aufgaben mit Messwerten und Wahrheitstabellen ([Anleitung](docs/lt4/schaltungssimulator.md))
 
 ## Neu in v1.30.0
 
@@ -98,6 +102,7 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 | Code ausführen | Python (auch mit numpy und matplotlib), JavaScript, HTML/CSS, Blöcke (wie Scratch), C, C++ und Rust direkt im Browser, mit eigener Kopie für Schülerinnen und Schüler, Eingaben, Fehlerhinweisen und Aufgabe „erwartete Ausgabe“ | [code-ausfuehren.md](docs/lt4/code-ausfuehren.md), [code-sprachen.md](docs/lt4/code-sprachen.md) |
 | Programmieraufgaben | Code-Block mit Testfällen (Eingaben, erwartete Ausgabe, Prüfcode), versteckten Tests, Musterlösung, Abgabe pro Person/Gruppe, „Alle prüfen“, Feedback und Punkten in der Notenübersicht | [programmieraufgaben.md](docs/lt4/programmieraufgaben.md) |
 | Rechenaufgaben | Feste Aufgaben oder Zufallszahlen (jede Person eigene Zahlen), automatische Prüfung | [rechenaufgaben.md](docs/lt4/rechenaufgaben.md) |
+| Schaltungssimulator | Stromkreise und Logikschaltungen live simulieren (Stromfluss, Messgeräte, 74xx-Bausteine, eigene Bausteine als Bibliothek), Aufgaben „Größe berechnen“, „Ausgang bestimmen“ und Wahrheitstabelle | [schaltungssimulator.md](docs/lt4/schaltungssimulator.md) |
 | Reaktionsgleichung | Gleichungen schön gesetzt, Atombilanz, automatisches Ausgleichen, molare Massen, Stoffmengen-Rechner und Aufgabe „Koeffizienten eintragen“ | [chemie-physik.md](docs/lt4/chemie-physik.md) |
 | Molekül | Strukturformel aus Stoffliste, Name (PubChem) oder SMILES, mit Summenformel und molarer Masse; Aufgabe „Name“ oder „Summenformel“ | [chemie-physik.md](docs/lt4/chemie-physik.md) |
 | Physik-Formel | Formelrechner mit Einheiten (jede Größe gesucht), Einheitenrechner, über 20 Formelvorlagen, Aufgaben mit Toleranz | [chemie-physik.md](docs/lt4/chemie-physik.md) |

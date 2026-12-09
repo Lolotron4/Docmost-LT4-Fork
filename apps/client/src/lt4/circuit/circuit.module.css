@@ -1,0 +1,210 @@
+/* LT4-Fork: Schaltungssimulator */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.toolSep {
+  width: 1px;
+  height: 22px;
+  background: var(--mantine-color-default-border);
+  margin: 0 4px;
+}
+
+.canvasWrap {
+  position: relative;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(#fbfcfd, #15171a);
+  overflow: auto;
+  max-height: 75vh;
+}
+
+.canvas {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: light-dark(#1f2328, #e6e8eb);
+}
+
+.canvas text {
+  font-family: var(--mantine-font-family);
+  pointer-events: none;
+}
+
+.canvasEdit {
+  cursor: crosshair;
+}
+
+.el {
+  cursor: pointer;
+}
+
+.canvas :global(.lt4-hit) {
+  stroke: transparent;
+  stroke-width: 14px;
+  stroke-linecap: round;
+}
+
+.canvas .elSelected :global(.lt4-hit) {
+  stroke: var(--mantine-primary-color-filled);
+  stroke-opacity: 0.22;
+}
+
+.handle {
+  fill: var(--mantine-color-body);
+  stroke: var(--mantine-primary-color-filled);
+  stroke-width: 2px;
+  cursor: move;
+}
+
+.toggle {
+  cursor: pointer;
+}
+
+.statusBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 6px;
+  min-height: 28px;
+}
+
+.readout {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.readout b {
+  font-weight: 600;
+}
+
+.warn {
+  color: var(--mantine-color-red-filled);
+}
+
+.panel {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
+}
+
+.truth {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.truth th,
+.truth td {
+  border: 1px solid var(--mantine-color-default-border);
+  padding: 2px 10px;
+  text-align: center;
+  min-width: 36px;
+}
+
+.truth th {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.truthOut {
+  background: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.12));
+}
+
+.bitBtn {
+  min-width: 30px;
+  height: 24px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 4px;
+  background: var(--mantine-color-body);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bitBtn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.cellOk {
+  background: light-dark(var(--mantine-color-green-1), rgba(64, 192, 87, 0.2));
+}
+
+.cellWrong {
+  background: light-dark(var(--mantine-color-red-1), rgba(250, 82, 82, 0.2));
+}
+
+.zoomText {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  min-width: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.selBox {
+  fill: var(--mantine-primary-color-filled);
+  fill-opacity: 0.08;
+  stroke: var(--mantine-primary-color-filled);
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.canvasPan {
+  cursor: grabbing;
+}
+
+/* Vollbild: Block über dem ganzen Fenster */
+.fullscreen {
+  position: fixed !important;
+  inset: 0;
+  z-index: 190;
+  margin: 0 !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--mantine-color-body);
+}
+
+.fullscreen > .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fullscreen .canvasWrap {
+  flex: 1 1 0;
+  min-height: 300px;
+  max-height: none;
+}
+
+.chipEditBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-blue-light);
+}

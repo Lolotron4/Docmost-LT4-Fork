@@ -41,7 +41,7 @@ function answersOf(value: unknown): string[] {
 @Injectable()
 export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
   readonly id = 'cloze';
-  readonly nodeTypes = ['cloze', 'quiz', 'matching', 'plot', 'mathtask', 'chemeq', 'physcalc', 'molecule'];
+  readonly nodeTypes = ['cloze', 'quiz', 'matching', 'plot', 'mathtask', 'chemeq', 'physcalc', 'molecule', 'circuit'];
 
   constructor(
     @InjectKysely() private readonly db: KyselyDB,

@@ -35,6 +35,7 @@ import {
   PhysCalc,
   Periodic,
   Mindmap,
+  Circuit,
   LinkCard,
   LinkMention,
   Column,
@@ -87,6 +88,7 @@ import CodeRunView from "./code-run-view";
 import MathTaskView from "./mathtask-view";
 import { ChemEqView, MoleculeView, PeriodicView, PhysCalcView } from "./science-views";
 import MindmapView from "./mindmap-view";
+import CircuitView from "./circuit-view";
 import { LinkCardView, LinkMentionView } from "./link-preview-view";
 
 // Zellen erlauben im Server weitere Knoten (Video, Mathe ...), die der Client
@@ -155,6 +157,7 @@ export function buildExtensions(opts: { placeholder?: string } = {}) {
     PhysCalc.configure({ view: PhysCalcView }),
     Periodic.configure({ view: PeriodicView }),
     Mindmap.configure({ view: MindmapView }),
+    Circuit.configure({ view: CircuitView }),
     LinkCard.configure({ view: LinkCardView }),
     LinkMention.configure({ view: LinkMentionView }),
     BaseEmbed.extend({

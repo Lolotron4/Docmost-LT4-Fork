@@ -28,7 +28,7 @@ function write(id: string, v: Record<string, string> | null) {
   }
 }
 
-function useLocalTask(id: string, saveMode: unknown): SciTaskApi {
+export function useLocalTask(id: string, saveMode: unknown): SciTaskApi {
   const mode = normalizeSciSaveMode(saveMode);
   const solutionOnly = mode === "all";
   const persist = mode !== "none" && !solutionOnly;

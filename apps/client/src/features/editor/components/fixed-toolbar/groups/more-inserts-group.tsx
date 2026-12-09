@@ -23,6 +23,7 @@ import {
   IconFlask,
   IconAtom2,
   IconRulerMeasure,
+  IconCircuitResistor,
   IconRotate2,
   IconSitemap,
   IconSuperscript,
@@ -285,6 +286,9 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
         </Menu.Item>
         <Menu.Item leftSection={<IconRulerMeasure size={16} />} onClick={() => editor.chain().focus().insertPhysCalc().run()}>
           {t("Physics formula")}
+        </Menu.Item>
+        <Menu.Item leftSection={<IconCircuitResistor size={16} />} onClick={() => editor.chain().focus().insertCircuit().run()}>
+          {t("Circuit simulator")}
         </Menu.Item>
         <Menu.Item leftSection={<IconTable size={16} />} onClick={() => editor.chain().focus().insertPeriodic().run()}>
           {t("Periodic table")}

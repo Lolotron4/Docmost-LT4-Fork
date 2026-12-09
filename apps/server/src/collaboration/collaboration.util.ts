@@ -85,6 +85,7 @@ import {
   PhysCalc,
   Periodic,
   Mindmap,
+  Circuit,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -201,6 +202,7 @@ export const tiptapExtensions = [
   PhysCalc,
   Periodic,
   Mindmap,
+  Circuit,
 ] as any;
 
 export const templateExtensions: Extensions = [

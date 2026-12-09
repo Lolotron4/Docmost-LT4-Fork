@@ -49,6 +49,8 @@ import {
   IconScale,
   IconAtom2,
   IconRulerMeasure,
+  IconCircuitResistor,
+  IconCpu,
   IconArrowsExchange,
   IconMathXDivideY2,
   IconPercentage,
@@ -674,6 +676,22 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconArrowsExchange,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertPhysCalc({ kind: "convert" }).run(),
+    },
+    {
+      title: "Circuit simulator",
+      description: "Build circuits with sources, resistors, lamps, meters and logic gates, with animated current.",
+      searchTerms: ["schaltung", "stromkreis", "elektro", "elektrotechnik", "widerstand", "ohm", "reihenschaltung", "parallelschaltung", "logik", "gatter", "falstad", "circuit", "simulator", "lernfeld"],
+      icon: IconCircuitResistor,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCircuit().run(),
+    },
+    {
+      title: "Logic circuit",
+      description: "Logic gates, 74xx chips and own chips with truth tables.",
+      searchTerms: ["logik", "gatter", "und", "oder", "nand", "wahrheitstabelle", "7408", "7432", "ic", "digital", "logic", "gate"],
+      icon: IconCpu,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertCircuit({ example: "and" }).run(),
     },
     {
       title: "Periodic table",
