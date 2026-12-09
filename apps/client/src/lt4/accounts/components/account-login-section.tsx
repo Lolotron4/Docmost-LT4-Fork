@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import api from "@/lib/api-client";
 import { USERNAME_PATTERN } from "../username";
 
-type LoginInfo = { email: string | null; username: string | null };
+type LoginInfo = { email: string | null; username: string | null; canRemoveEmail?: boolean };
 
 const KEY = ["lt4-account-login"];
 const getInfo = async () => (await api.post<LoginInfo>("/account-login/info")).data;
@@ -66,7 +66,7 @@ export function AccountLoginSection() {
           </Text>
         </div>
         <Group gap="xs" wrap="nowrap">
-          {data.email && data.username && (
+          {data.email && data.username && data.canRemoveEmail !== false && (
             <Button variant="subtle" color="red" onClick={() => open("remove-email")}>
               {t("Remove")}
             </Button>

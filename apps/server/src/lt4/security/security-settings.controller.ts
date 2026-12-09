@@ -12,6 +12,12 @@ import { User } from '@docmost/db/types/entity.types';
 import { AUDIT_SERVICE, IAuditService } from '../../integrations/audit/audit.service';
 import { AuditEvent, AuditResource } from '../../common/events/audit-events';
 import { getPasswordPolicy, normalizePolicy } from './password-policy';
+import { getAccountPolicy, normalizeAccountPolicy } from './account-policy';
+
+class AccountPolicyDto {
+  @IsBoolean()
+  preventEmailRemoval: boolean;
+}
 
 class PasswordPolicyDto {
   @IsInt()
@@ -65,6 +71,36 @@ export class SecuritySettingsController {
       resourceType: AuditResource.WORKSPACE,
       resourceId: user.workspaceId,
       changes: { before: { passwordPolicy: before }, after: { passwordPolicy: policy } },
+    });
+    return policy;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Post('account-policy')
+  async accountPolicy(@AuthUser() user: User) {
+    return getAccountPolicy(this.db, user.workspaceId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Post('account-policy/update')
+  async updateAccountPolicy(@Body() dto: AccountPolicyDto, @AuthUser() user: User) {
+    if (!hasPermission(user, 'settings')) throw new ForbiddenException();
+    const before = await getAccountPolicy(this.db, user.workspaceId);
+    const policy = normalizeAccountPolicy(dto);
+    await this.db
+      .updateTable('workspaces')
+      .set({
+        settings: sql`jsonb_set(coalesce(settings, '{}'::jsonb), '{security}', coalesce(settings->'security', '{}'::jsonb) || jsonb_build_object('accountPolicy', ${JSON.stringify(policy)}::text::jsonb))`,
+      })
+      .where('id', '=', user.workspaceId)
+      .execute();
+    this.auditService.log({
+      event: AuditEvent.WORKSPACE_UPDATED,
+      resourceType: AuditResource.WORKSPACE,
+      resourceId: user.workspaceId,
+      changes: { before: { accountPolicy: before }, after: { accountPolicy: policy } },
     });
     return policy;
   }

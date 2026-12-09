@@ -5323,5 +5323,8 @@
   "Add an email address before removing your username": "Füge erst eine E-Mail-Adresse hinzu, bevor du den Benutzernamen entfernst",
   "Set a username before removing your email address": "Lege erst einen Benutzernamen fest, bevor du die E-Mail-Adresse entfernst",
   "Username: 3–32 characters, lowercase letters, digits, dot, dash or underscore": "Benutzername: 3–32 Zeichen, Kleinbuchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich",
-  "Invalid email address": "Ungültige E-Mail-Adresse"
+  "Invalid email address": "Ungültige E-Mail-Adresse",
+  "Members cannot remove their email address": "Mitglieder dürfen ihre E-Mail-Adresse nicht entfernen",
+  "Members with an email address keep it. They can still change it or add a username.": "Wer eine E-Mail-Adresse hat, behält sie. Ändern und einen Benutzernamen festlegen geht weiterhin.",
+  "Removing the email address is disabled in this workspace": "Das Entfernen der E-Mail-Adresse ist in diesem Workspace gesperrt"
 }

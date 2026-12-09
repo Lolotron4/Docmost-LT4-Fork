@@ -100,3 +100,8 @@ Seit v1.31.0 sind beide optional, eins muss bleiben:
 
 Technisch: Konten nur mit Benutzername speichern ihn weiter als `name@benutzer.invalid`,
 zusätzliche Benutzernamen liegen in der Tabelle `lt4_usernames` (Migration 20261209T090000).
+
+**Sperre:** Unter Einstellungen > Sicherheit lässt sich „Mitglieder dürfen ihre E-Mail-Adresse
+nicht entfernen“ einschalten (`settings.security.accountPolicy.preventEmailRemoval`, Standard aus).
+Dann verschwindet „Entfernen“ bei der E-Mail im Profil, und der Server lehnt es ab.
+Ändern der E-Mail und Benutzernamen bleiben erlaubt.

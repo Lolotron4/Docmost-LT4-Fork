@@ -24,8 +24,14 @@ import {
   usernameToEmail,
 } from './username';
 import { isUsernameTaken, usernameOf } from './username-store';
+import { getAccountPolicy } from '../security/account-policy';
 
-export type AccountLoginInfo = { email: string | null; username: string | null };
+export type AccountLoginInfo = {
+  email: string | null;
+  username: string | null;
+  /** Darf die E-Mail entfernt werden (Einstellungen > Sicherheit)? */
+  canRemoveEmail?: boolean;
+};
 
 @Injectable()
 export class AccountLoginService {
@@ -36,9 +42,11 @@ export class AccountLoginService {
   ) {}
 
   async info(user: User): Promise<AccountLoginInfo> {
+    const policy = await getAccountPolicy(this.db, user.workspaceId);
     return {
       email: isUsernameEmail(user.email) ? null : user.email,
       username: await usernameOf(this.db, user),
+      canRemoveEmail: !policy.preventEmailRemoval,
     };
   }
 
@@ -109,6 +117,9 @@ export class AccountLoginService {
 
     if (!value) {
       if (usernameOnly) return before;
+      if ((await getAccountPolicy(this.db, workspace.id)).preventEmailRemoval) {
+        throw new BadRequestException('Removing the email address is disabled in this workspace');
+      }
       const name = before.username;
       if (!name) {
         throw new BadRequestException('Set a username before removing your email address');
