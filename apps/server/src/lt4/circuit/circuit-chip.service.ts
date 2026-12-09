@@ -27,7 +27,7 @@ export class CircuitChipService {
     if (json.length > MAX_DEFINITION_BYTES) throw new BadRequestException('Baustein ist zu groß');
     const parsed = normalizeChips([{ ...(raw as object), id: 'tmp', name: name || 'Baustein', pins: ['x'] }])['tmp'];
     if (!parsed?.elements?.length) throw new BadRequestException('Baustein ohne Schaltung');
-    const pins = customChipPins(parsed.elements).map((p) => p.label || '');
+    const pins = customChipPins(parsed.elements, parsed.pinOrder).map((p) => p.label || '');
     if (!pins.length) throw new BadRequestException('Baustein braucht mindestens einen Pin');
     if (pins.length > 40) throw new BadRequestException('Höchstens 40 Pins');
     return { ...parsed, name: name.trim().slice(0, 40), description: description?.trim().slice(0, 200) || undefined, pins };

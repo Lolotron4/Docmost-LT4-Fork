@@ -96,6 +96,9 @@ Eine eigene Schaltung lässt sich als Baustein speichern und wiederverwenden:
    (z. B. `A`, `B`, `S`, `C`). Pins, deren Symbol links liegt (Eingänge), kommen von oben nach unten
    auf die linke Seite des Bausteins, die anderen von unten nach oben auf die rechte Seite.
 2. *Bausteine → Als Baustein speichern*: Name und Beschreibung eingeben.
+   Die **Pin-Reihenfolge** lässt sich dort mit den Pfeilen ändern; eine Vorschau zeigt das Gehäuse
+   (Pins 1 … n/2 links von oben, die übrigen rechts von unten, bei ungerader Anzahl bleibt rechts oben
+   ein Pin frei). *Automatische Reihenfolge* stellt die Anordnung nach Lage wieder her.
 3. Der Baustein landet in der **Baustein-Bibliothek des Arbeitsbereichs** und steht allen in allen
    Schaltungen unter *Bausteine* zur Verfügung. Er wird zusätzlich in den Block kopiert, in dem er
    benutzt wird – die Schaltung funktioniert also weiter, auch wenn der Bibliothekseintrag später

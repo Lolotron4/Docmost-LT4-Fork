@@ -79,6 +79,8 @@ export interface CircuitChipDef {
   elements?: CircuitElement[];
   /** in eigenen Bausteinen verwendete Bausteine */
   chips?: Record<string, CircuitChipDef>;
+  /** eigene Pin-Reihenfolge (IDs der Pin-Elemente, Index = Pin-Nummer − 1) */
+  pinOrder?: string[];
 }
 
 export interface CircuitPropDef {
@@ -621,6 +623,10 @@ function normalizeChipDef(raw: any, depth: number): CircuitChipDef | null {
   }
   if (Array.isArray(raw.elements)) {
     def.elements = normalizeElements(raw.elements);
+    if (Array.isArray(raw.pinOrder)) {
+      const ids = raw.pinOrder.filter((x: unknown) => typeof x === 'string').slice(0, 40).map((x: string) => x.slice(0, 40));
+      if (ids.length) def.pinOrder = ids;
+    }
     if (depth < 3 && raw.chips && typeof raw.chips === 'object') {
       const inner = normalizeChips(raw.chips, depth + 1);
       if (Object.keys(inner).length) def.chips = inner;
@@ -655,11 +661,17 @@ export function chipDefFor(el: CircuitElement, chips: Record<string, CircuitChip
 }
 
 /** Pins eines eigenen Bausteins: Pin-Elemente der Schaltung in Pin-Reihenfolge */
-export function customChipPins(elements: CircuitElement[]): CircuitElement[] {
+export function customChipPins(elements: CircuitElement[], pinOrder?: string[]): CircuitElement[] {
   const labels = circuitLabels(elements);
+  const rank = (e: CircuitElement) => {
+    const i = pinOrder ? pinOrder.indexOf(e.id) : -1;
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
   return elements
     .filter((e) => e.type === 'pin')
     .sort((p, q) => {
+      // eigene Reihenfolge hat Vorrang
+      if (rank(p) !== rank(q)) return rank(p) - rank(q);
       // Symbol links vom Anschluss (Eingänge) = linke Seite von oben,
       // die übrigen = rechte Seite von unten (wie DIP)
       const left = (e: CircuitElement) => e.b[0] <= e.a[0];
@@ -710,7 +722,7 @@ export function flattenCircuit(elements: CircuitElement[], chips: Record<string,
         ...(e.pts ? { pts: e.pts.map(shift) } : {}),
         ...(e.pw ? { pw: [shift(e.pw[0]), shift(e.pw[1])] as [Pt, Pt] } : {}),
       }));
-      const pins = customChipPins(def.elements);
+      const pins = customChipPins(def.elements, def.pinOrder);
       pins.forEach((p, k) => {
         const outer = pinPts[k];
         if (!outer) return;

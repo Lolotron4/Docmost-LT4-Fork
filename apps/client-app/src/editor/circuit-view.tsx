@@ -22,7 +22,7 @@ const appLibrary: ChipLibraryApi = {
   list: async () => readLib(),
   save: async (input) => {
     const id = Math.random().toString(36).slice(2, 10);
-    const pins = (await import("@docmost/editor-ext")).customChipPins(input.definition.elements).map((p) => p.label || "");
+    const pins = (await import("@docmost/editor-ext")).customChipPins(input.definition.elements, input.definition.pinOrder).map((p) => p.label || "");
     const def: CircuitChipDef | undefined = normalizeChips([
       { ...input.definition, id: `app:${id}`, name: input.name, description: input.description, pins },
     ])[`app:${id}`];
@@ -32,7 +32,7 @@ const appLibrary: ChipLibraryApi = {
     return def;
   },
   update: async (input) => {
-    const pins = (await import("@docmost/editor-ext")).customChipPins(input.definition.elements).map((p) => p.label || "");
+    const pins = (await import("@docmost/editor-ext")).customChipPins(input.definition.elements, input.definition.pinOrder).map((p) => p.label || "");
     const defId = `app:${input.id}`;
     const def: CircuitChipDef | undefined = normalizeChips([
       { ...input.definition, id: defId, name: input.name, description: input.description, pins },

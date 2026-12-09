@@ -5488,5 +5488,7 @@
   "Edit chip": "Baustein bearbeiten",
   "Save chip": "Baustein speichern",
   "You are editing the chip {{name}}. The circuit of this block stays unchanged until you finish.": "Du bearbeitest den Baustein „{{name}}“. Die Schaltung dieses Blocks bleibt bis dahin unverändert.",
-  "A newer version of {{names}} is in the library.": "In der Bibliothek gibt es eine neuere Fassung von {{names}}."
+  "A newer version of {{names}} is in the library.": "In der Bibliothek gibt es eine neuere Fassung von {{names}}.",
+  "Automatic order": "Automatische Reihenfolge",
+  "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip).": "Pins 1 bis {{half}} liegen links von oben, die übrigen rechts von unten (wie bei einem echten IC)."
 }

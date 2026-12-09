@@ -2,6 +2,7 @@
 /** Aktuelle Schaltung als eigenen Baustein in der Bibliothek speichern. Web + App. */
 import { useMemo, useState } from "react";
 import {
+  ActionIcon,
   Alert,
   Button,
   Group,
@@ -11,6 +12,7 @@ import {
   TextInput,
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
 import {
   type CircuitChipDef,
   type CircuitElement,
@@ -36,7 +38,27 @@ export default function ChipSaveModal(props: {
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const pins = useMemo(() => customChipPins(props.elements), [props.elements]);
+  // Pin-Reihenfolge: gespeicherte Reihenfolge oder automatisch nach Lage
+  const [order, setOrder] = useState<string[] | undefined>(() => {
+    const saved = props.existing?.definition.pinOrder;
+    return saved?.length ? saved : undefined;
+  });
+  const pins = useMemo(
+    () => customChipPins(props.elements, order),
+    [props.elements, order],
+  );
+  const move = (k: number, d: -1 | 1) => {
+    const ids = pins.map((p) => p.id);
+    const j = k + d;
+    if (j < 0 || j >= ids.length) return;
+    [ids[k], ids[j]] = [ids[j], ids[k]];
+    setOrder(ids);
+  };
+  // DIP-Ansicht: links 1…n/2 von oben, rechts weiter von unten
+  // ungerade Anzahl: das Gehäuse bekommt einen freien Pin (rechts oben)
+  const total = pins.length + (pins.length % 2);
+  const half = total / 2;
+  const rows = Array.from({ length: half }, (_, r) => ({ l: r, r: total - 1 - r }));
   const dupes = pins
     .map((p) => p.label)
     .filter((l, i, all) => all.indexOf(l) !== i);
@@ -62,7 +84,11 @@ export default function ChipSaveModal(props: {
       const input = {
         name: name.trim(),
         description: description.trim(),
-        definition: { elements: props.elements, chips: used },
+        definition: {
+          elements: props.elements,
+          chips: used,
+          ...(order ? { pinOrder: pins.map((p) => p.id) } : {}),
+        },
       };
       const def =
         props.existing && props.library.update
@@ -99,11 +125,92 @@ export default function ChipSaveModal(props: {
           onChange={(e) => setDescription(e.currentTarget.value)}
         />
         <div>
-          <Text size="sm" fw={500} mb={4}>
-            {t("Pins ({{count}})", { count: pins.length })}
-          </Text>
-          <Text size="sm" c="dimmed">
-            {pins.map((p, i) => `${i + 1}: ${p.label}`).join(" · ")}
+          <Group justify="space-between" mb={4}>
+            <Text size="sm" fw={500}>
+              {t("Pins ({{count}})", { count: pins.length })}
+            </Text>
+            {order && (
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                onClick={() => setOrder(undefined)}
+              >
+                {t("Automatic order")}
+              </Button>
+            )}
+          </Group>
+          <Group align="flex-start" gap="lg" wrap="nowrap">
+            <Stack gap={2} style={{ minWidth: 150 }}>
+              {pins.map((p, k) => (
+                <Group key={p.id} gap={4} wrap="nowrap">
+                  <Text size="sm" w={24} ta="right" c="dimmed">
+                    {k + 1}
+                  </Text>
+                  <Text size="sm" fw={500} style={{ flex: 1 }}>
+                    {p.label}
+                  </Text>
+                  <ActionIcon
+                    size="sm"
+                    variant="subtle"
+                    color="gray"
+                    disabled={k === 0}
+                    onClick={() => move(k, -1)}
+                    aria-label={t("Move up")}
+                  >
+                    <IconArrowUp size={14} />
+                  </ActionIcon>
+                  <ActionIcon
+                    size="sm"
+                    variant="subtle"
+                    color="gray"
+                    disabled={k === pins.length - 1}
+                    onClick={() => move(k, 1)}
+                    aria-label={t("Move down")}
+                  >
+                    <IconArrowDown size={14} />
+                  </ActionIcon>
+                </Group>
+              ))}
+            </Stack>
+            <div
+              style={{
+                border: "2px solid var(--mantine-color-default-border)",
+                borderRadius: 6,
+                padding: "6px 8px",
+                minWidth: 150,
+              }}
+            >
+              <Text size="xs" c="dimmed" ta="center" mb={2}>
+                {name.trim() || t("Chip")}
+              </Text>
+              {rows.map((row) => (
+                <Group
+                  key={row.l}
+                  justify="space-between"
+                  gap={12}
+                  wrap="nowrap"
+                >
+                  <Text size="xs">
+                    <Text span c="dimmed" size="xs">
+                      {row.l + 1}
+                    </Text>{" "}
+                    {pins[row.l]?.label}
+                  </Text>
+                  <Text size="xs" ta="right">
+                    {pins[row.r]?.label ?? "–"}{" "}
+                    <Text span c="dimmed" size="xs">
+                      {row.r + 1}
+                    </Text>
+                  </Text>
+                </Group>
+              ))}
+            </div>
+          </Group>
+          <Text size="xs" c="dimmed" mt={4}>
+            {t(
+              "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip).",
+              { half },
+            )}
           </Text>
         </div>
         {dupes.length > 0 && (

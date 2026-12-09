@@ -166,6 +166,19 @@ describe('LT4 Schaltungssimulator – Logik und Bausteine', () => {
     expect(tt.rows.map((r) => r.out[0])).toEqual([0, 0, 0, 1]);
   });
 
+  it('Eigene Pin-Reihenfolge eines Bausteins', () => {
+    const inner = normalizeElements([
+      { id: 'pa', type: 'pin', a: [4, 2], b: [2, 2], label: 'A' },
+      { id: 'pb', type: 'pin', a: [4, 4], b: [2, 4], label: 'B' },
+      { id: 'py', type: 'pin', a: [10, 3], b: [12, 3], label: 'Y' },
+      { id: 'pv', type: 'pin', a: [10, 6], b: [12, 6], label: 'VCC' },
+    ]);
+    expect(customChipPins(inner).map((p) => p.label)).toEqual(['A', 'B', 'VCC', 'Y']);
+    expect(customChipPins(inner, ['pv', 'pa', 'pb', 'py']).map((p) => p.label)).toEqual(['VCC', 'A', 'B', 'Y']);
+    // unbekannte/fehlende IDs: Rest automatisch dahinter
+    expect(customChipPins(inner, ['py']).map((p) => p.label)).toEqual(['Y', 'A', 'B', 'VCC']);
+  });
+
   it('Dezimalanzeige zeigt die Eingänge als Zahl (dezimal, hex, BCD)', () => {
     const base = circuitExample('binary')!.elements;
     const set = (on: number[]) =>

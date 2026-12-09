@@ -109,6 +109,7 @@ export type ChipLibraryApi = {
     definition: {
       elements: CircuitElement[];
       chips: Record<string, CircuitChipDef>;
+      pinOrder?: string[];
     };
   }) => Promise<CircuitChipDef>;
   remove: (id: string) => Promise<void>;
@@ -120,6 +121,7 @@ export type ChipLibraryApi = {
     definition: {
       elements: CircuitElement[];
       chips: Record<string, CircuitChipDef>;
+      pinOrder?: string[];
     };
   }) => Promise<CircuitChipDef>;
   /** Hinweis, wo gespeichert wird */
