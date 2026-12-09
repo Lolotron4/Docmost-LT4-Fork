@@ -17,6 +17,8 @@ import { MAIN_CONTENT_ID, SkipToMain } from "@/components/ui/skip-to-main.tsx";
 import { AvatarIconType } from "@/features/attachments/types/attachment.types.ts";
 import AnnouncementBanners from "@/lt4/announcement/components/announcement-banners.tsx";
 import styles from "@/features/public-space/components/docs/docs-hub.module.css";
+import { LT4_APP_NAME } from "@/lt4/branding/lt4-brand.tsx";
+import { LT4_REPO_URL, LT4_VERSION } from "@/lt4/version.ts";
 
 const TILE_COLORS = [
   "#1f9d55",
@@ -227,7 +229,20 @@ export default function PublicSpaceDirectoryPage() {
                 rel="noreferrer"
               >
                 Docmost
-              </a>
+              </a>{" "}
+              v{APP_VERSION}
+              {/* LT4: eigener Fork-Name + Version unter dem Docmost-Hinweis */}
+              <div className={styles.footerLt4}>
+                <a
+                  className={styles.footerBranding}
+                  href={LT4_REPO_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {LT4_APP_NAME}
+                </a>{" "}
+                v{LT4_VERSION}
+              </div>
             </div>
           </div>
         </footer>

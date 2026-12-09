@@ -460,6 +460,16 @@
   }
 }
 
+.footerLt4 {
+  margin-top: rem(2px);
+  font-size: rem(13px);
+  text-align: right;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    text-align: center;
+  }
+}
+
 .footerBranding {
   color: var(--docs-hub-fg);
   font-weight: 600;
