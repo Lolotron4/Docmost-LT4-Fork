@@ -12,6 +12,7 @@ import api from "@/lib/api-client";
 import { workspaceAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { updateWorkspace } from "@/features/workspace/services/workspace-service.ts";
 import { ShareLinkPolicySection } from "@/lt4/share-guard/share-link-policy-section.tsx";
+import { LoginGuardSection } from "@/lt4/login-guard/login-guard-section.tsx";
 
 export type PasswordPolicy = {
   minLength: number;
@@ -178,6 +179,8 @@ export function WorkspaceSecuritySections() {
       <DataSection />
       <Divider my="xl" />
       <ShareLinkPolicySection />
+      <Divider my="xl" />
+      <LoginGuardSection />
     </>
   );
 }

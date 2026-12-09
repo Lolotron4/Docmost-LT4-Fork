@@ -1,3 +1,4 @@
+import { isUsernameEmail } from '../../../lt4/accounts/username';
 import { assertPasswordPolicy } from '../../../lt4/security/password-policy';
 import {
   BadRequestException,
@@ -189,7 +190,8 @@ export class AuthService {
       workspace.id,
     );
 
-    if (!user || isUserDisabled(user)) {
+    // LT4-Fork: Konten ohne E-Mail (Benutzername) können keine Mail empfangen.
+    if (!user || isUserDisabled(user) || isUsernameEmail(user.email)) {
       return;
     }
 

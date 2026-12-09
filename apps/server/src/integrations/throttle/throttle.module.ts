@@ -19,7 +19,15 @@ import {
   UNSPLASH_THROTTLER,
   TEMPLATE_USE_THROTTLER,
   LINK_PREVIEW_THROTTLER,
+  LOGIN_ACCOUNT_THROTTLER,
 } from './throttler-names';
+import {
+  LOGIN_ACCOUNT_LIMIT,
+  LOGIN_WINDOW_MS,
+  isLoginGuardPaused,
+  loginAccountTracker,
+  lt4ThrottleKey,
+} from '../../lt4/login-guard/login-limits';
 import Redis from 'ioredis';
 
 @Module({
@@ -31,7 +39,14 @@ import Redis from 'ioredis';
 
         return {
           throttlers: [
-            { name: AUTH_THROTTLER, ttl: 60_000, limit: 10 },
+            // LT4-Fork: lesbare Schlüssel (IP gezielt freigeben) und Pause über Einstellungen > Sicherheit.
+            {
+              name: AUTH_THROTTLER,
+              ttl: 60_000,
+              limit: 10,
+              skipIf: () => isLoginGuardPaused(),
+              generateKey: lt4ThrottleKey,
+            },
             { name: AI_CHAT_THROTTLER, ttl: 60_000, limit: 25 },
             { name: OAUTH_REGISTER_THROTTLER, ttl: 3_600_000, limit: 10 },
             { name: OAUTH_TOKEN_THROTTLER, ttl: 60_000, limit: 60 },
@@ -45,6 +60,15 @@ import Redis from 'ioredis';
             { name: UNSPLASH_THROTTLER, ttl: 60_000, limit: 30 },
             { name: TEMPLATE_USE_THROTTLER, ttl: 60_000, limit: 20 },
             { name: LINK_PREVIEW_THROTTLER, ttl: 60_000, limit: 30 },
+            // LT4-Fork: zählt IP + Konto, damit sich Leute hinter derselben IP nicht gegenseitig sperren.
+            {
+              name: LOGIN_ACCOUNT_THROTTLER,
+              ttl: LOGIN_WINDOW_MS,
+              limit: LOGIN_ACCOUNT_LIMIT,
+              getTracker: loginAccountTracker,
+              generateKey: lt4ThrottleKey,
+              skipIf: () => isLoginGuardPaused(),
+            },
           ],
           errorMessage: 'Too many requests',
           storage: new ThrottlerStorageRedisService(

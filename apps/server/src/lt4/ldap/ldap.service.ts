@@ -25,6 +25,7 @@ import {
   WorkspaceCaslSubject,
 } from '../../core/casl/interfaces/workspace-ability.type';
 import { isUserDisabled } from '../../common/helpers';
+import { LoginGuardService } from '../login-guard/login-guard.service';
 import { MfaService } from '../mfa/mfa.service';
 import {
   decryptClientSecret,
@@ -86,6 +87,7 @@ export class LdapService {
     private readonly userRepo: UserRepo,
     private readonly signupService: SignupService,
     private readonly mfaService: MfaService,
+    private readonly loginGuard: LoginGuardService,
   ) {}
 
   // ------------------------------------------------------------ Verwaltung
@@ -219,7 +221,10 @@ export class LdapService {
     try {
       entry = await this.authenticate(cfg, username, password);
     } catch (err: any) {
-      if (err instanceof UnauthorizedException) throw err;
+      if (err instanceof UnauthorizedException) {
+        await this.loginGuard.record(username, false);
+        throw err;
+      }
       this.logger.warn(`LDAP-Anmeldung fehlgeschlagen: ${this.describeError(err)}`);
       throw new BadRequestException('The directory server could not be reached. Please try again later.');
     }
@@ -232,6 +237,7 @@ export class LdapService {
       throw err;
     }
 
+    await this.loginGuard.record(username, true);
     const mfa = await this.mfaService.startSecondFactor(user.id, workspace, res);
     if (mfa?.userHasMfa) return { userHasMfa: true };
     if (mfa?.requiresMfaSetup) return { requiresMfaSetup: true };

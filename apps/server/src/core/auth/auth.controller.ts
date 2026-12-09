@@ -10,11 +10,13 @@ import {
   UseGuards,
   Logger,
 } from '@nestjs/common';
-import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';
+import { SkipThrottle, Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import {
   ALL_NAMED_THROTTLERS_SKIPPED,
   AUTH_THROTTLER,
+  LOGIN_ACCOUNT_THROTTLER,
 } from '../../integrations/throttle/throttler-names';
+import { LOGIN_IP_LIMIT, LOGIN_WINDOW_MS } from '../../lt4/login-guard/login-limits';
 import { LoginDto } from './dto/login.dto';
 import { AuthService } from './services/auth.service';
 import { SessionService } from '../session/session.service';
@@ -53,6 +55,9 @@ export class AuthController {
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
   ) {}
 
+  // LT4-Fork: Anmeldung grob pro IP (LT4_LOGIN_IP_LIMIT) und fein pro IP + Konto.
+  @SkipThrottle({ [LOGIN_ACCOUNT_THROTTLER]: false })
+  @Throttle({ [AUTH_THROTTLER]: { limit: LOGIN_IP_LIMIT, ttl: LOGIN_WINDOW_MS } })
   @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(

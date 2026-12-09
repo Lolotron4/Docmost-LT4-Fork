@@ -49,6 +49,7 @@ import {
   TOTP_PERIOD,
   validateTotp,
 } from './mfa.util';
+import { LoginGuardService } from '../login-guard/login-guard.service';
 
 export const MFA_COOKIE = 'mfaToken';
 const MAX_FAILED_ATTEMPTS = 5;
@@ -79,6 +80,7 @@ export class MfaService {
     private readonly workspaceAbility: WorkspaceAbilityFactory,
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
+    private readonly loginGuard: LoginGuardService,
   ) {}
 
   // ---------------------------------------------------------------- Login
@@ -99,8 +101,13 @@ export class MfaService {
       { includePassword: true, includeUserMfa: true },
     );
 
+    // LT4-Fork: Kontosperre nach zu vielen falschen Passwörtern (lt4/login-guard).
+    // Gilt auch für unbekannte Konten, damit das Verhalten nichts verrät.
+    await this.loginGuard.assertNotLocked(workspace.id, loginInput.email);
+
     const errorMessage = 'Email or password does not match';
     if (!user || isUserDisabled(user)) {
+      await this.loginGuard.registerFailure(workspace.id, loginInput.email);
       throw new UnauthorizedException(errorMessage);
     }
     const isPasswordMatch = await comparePasswordHash(
@@ -108,8 +115,10 @@ export class MfaService {
       user.password,
     );
     if (!isPasswordMatch) {
+      await this.loginGuard.registerFailure(workspace.id, loginInput.email);
       throw new UnauthorizedException(errorMessage);
     }
+    await this.loginGuard.registerSuccess(workspace.id, loginInput.email);
 
     throwIfEmailNotVerified({
       isCloud: this.environmentService.isCloud(),

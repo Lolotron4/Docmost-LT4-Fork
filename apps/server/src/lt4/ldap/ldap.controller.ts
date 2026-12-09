@@ -10,12 +10,14 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';
+import { SkipThrottle, Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { FastifyReply } from 'fastify';
 import {
   ALL_NAMED_THROTTLERS_SKIPPED,
   AUTH_THROTTLER,
+  LOGIN_ACCOUNT_THROTTLER,
 } from '../../integrations/throttle/throttler-names';
+import { LOGIN_IP_LIMIT, LOGIN_WINDOW_MS } from '../login-guard/login-limits';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AuthUser } from '../../common/decorators/auth-user.decorator';
 import { AuthWorkspace } from '../../common/decorators/auth-workspace.decorator';
@@ -36,6 +38,9 @@ export class LdapController {
   constructor(private readonly ldap: LdapService) {}
 
   /** Anmeldung mit Benutzername und Passwort aus dem Verzeichnis. */
+  // LT4-Fork: Anmeldung grob pro IP (LT4_LOGIN_IP_LIMIT) und fein pro IP + Konto.
+  @SkipThrottle({ [LOGIN_ACCOUNT_THROTTLER]: false })
+  @Throttle({ [AUTH_THROTTLER]: { limit: LOGIN_IP_LIMIT, ttl: LOGIN_WINDOW_MS } })
   @HttpCode(HttpStatus.OK)
   @Post(':id/login')
   login(
