@@ -112,6 +112,12 @@ Der Block, in dem bearbeitet wurde, übernimmt die neue Fassung sofort. Andere S
 Kopie; wer sie bearbeitet, sieht den Hinweis „neuere Fassung in der Bibliothek“ und kann mit
 *Aktualisieren* übernehmen.
 
+**Hineinschauen**: Ein Doppelklick auf einen eigenen Baustein öffnet ein Fenster mit seiner inneren
+Schaltung – auch im Lesemodus. Die Ansicht ist schreibgeschützt und läuft live mit: Leitungen und
+Ausgänge zeigen die aktuellen Pegel, schaltet man außen einen Eingang um, ändert sich auch die
+Innenansicht. Enthaltene eigene Bausteine öffnet ein weiterer Doppelklick (Pfad oben zum Zurückgehen).
+Verborgene Messwerte bleiben auch hier verborgen; 74xx-Bausteine haben keine Innenansicht.
+
 **Exportieren/Importieren**: Im Menü *Bausteine* lädt *Eigene Bausteine exportieren* alle Bausteine der
 Bibliothek als Datei `bausteine.lt4chips.json` herunter, der Pfeil an einem Eintrag nur diesen einen.
 *Bausteine importieren* liest so eine Datei ein (auch auf einem anderen Server oder in der Client-App);

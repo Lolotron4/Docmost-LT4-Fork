@@ -156,6 +156,8 @@ export default function CircuitCanvas(props: {
   onToggle: (el: CircuitElement) => void;
   onPress: (el: CircuitElement, down: boolean) => void;
   onHover: (id: string | null) => void;
+  /** Doppelklick auf einen Baustein */
+  onOpenChip?: (el: CircuitElement) => void;
   showCurrent: boolean;
   showVoltage: boolean;
   showValues: boolean;
@@ -726,6 +728,17 @@ export default function CircuitCanvas(props: {
         props.onHover(null);
       }}
       onKeyDown={onKeyDown}
+      onDoubleClick={(e) => {
+        // Ziel per Position suchen (Zeigerfang beim Verschieben ändert e.target)
+        const hit = document
+          .elementsFromPoint(e.clientX, e.clientY)
+          .find((n) => svgRef.current?.contains(n) && n.closest("[data-el]"));
+        const el = elOf(hit ?? e.target);
+        if (el?.type === "chip" && props.onOpenChip) {
+          e.preventDefault();
+          props.onOpenChip(el);
+        }
+      }}
       onDragStart={(e) => e.preventDefault()}
     >
       <defs>

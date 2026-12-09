@@ -3256,5 +3256,7 @@
   "{{ok}} chips imported, {{failed}} could not be imported.": "{{ok}} chips imported, {{failed}} could not be imported.",
   "{{ok}} chips imported.": "{{ok}} chips imported.",
   "The file is not a chip export.": "The file is not a chip export.",
-  "{{count}} already in the library.": "{{count}} already in the library."
+  "{{count}} already in the library.": "{{count}} already in the library.",
+  "Inside the chip: {{name}}": "Inside the chip: {{name}}",
+  "Live view, read only. Double-click a chip inside to look into it as well.": "Live view, read only. Double-click a chip inside to look into it as well."
 }

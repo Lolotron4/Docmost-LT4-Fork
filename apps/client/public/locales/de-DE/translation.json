@@ -5500,5 +5500,7 @@
   "{{ok}} chips imported, {{failed}} could not be imported.": "{{ok}} Bausteine importiert, {{failed}} konnten nicht importiert werden.",
   "{{ok}} chips imported.": "{{ok}} Bausteine importiert.",
   "The file is not a chip export.": "Die Datei ist kein Baustein-Export.",
-  "{{count}} already in the library.": "{{count}} schon in der Bibliothek."
+  "{{count}} already in the library.": "{{count}} schon in der Bibliothek.",
+  "Inside the chip: {{name}}": "Im Baustein: {{name}}",
+  "Live view, read only. Double-click a chip inside to look into it as well.": "Live-Ansicht, nur lesen. Ein Doppelklick auf einen inneren Baustein öffnet auch diesen."
 }

@@ -90,6 +90,10 @@ import CircuitEditModal from "./circuit-edit-modal";
 import CircuitElementPanel from "./circuit-element-panel";
 import CircuitTaskList from "./circuit-task-list";
 import ChipSaveModal from "./chip-save-modal";
+import ChipViewModal, {
+  type ChipViewEntry,
+  chipViewEntry,
+} from "./chip-view-modal";
 import { EXAMPLE_LABEL, PALETTE, TYPE_LABEL } from "./circuit-texts";
 import { useCircuitSim } from "./use-circuit-sim";
 import classes from "./circuit.module.css";
@@ -229,6 +233,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
     height: number;
   } | null>(null);
   const writesDoc = editing && !chipEdit;
+  const [chipView, setChipView] = useState<ChipViewEntry | null>(null);
   const skipPlace = useRef(false);
   const elements =
     (chipEdit || (!editing && explore)) && localElements
@@ -1117,6 +1122,10 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             onToggle={toggle}
             onPress={press}
             onHover={setHoverId}
+            onOpenChip={(el) => {
+              const entry = chipViewEntry(el, chips);
+              if (entry) setChipView(entry);
+            }}
             showCurrent={attrs.showCurrent !== false}
             showVoltage={attrs.showVoltage !== false}
             showValues={attrs.showValues !== false}
@@ -1379,6 +1388,19 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             updateAttributes(next);
             setEditOpen(false);
           }}
+        />
+      )}
+      {chipView && (
+        <ChipViewModal
+          entry={chipView}
+          flat={flat}
+          result={result}
+          phases={phases}
+          showCurrent={attrs.showCurrent !== false}
+          showVoltage={attrs.showVoltage !== false}
+          showValues={attrs.showValues !== false}
+          hideReadings={readingsHidden}
+          onClose={() => setChipView(null)}
         />
       )}
       {saveChipOpen && library && (
