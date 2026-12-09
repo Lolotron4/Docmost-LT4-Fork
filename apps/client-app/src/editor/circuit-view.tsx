@@ -31,6 +31,19 @@ const appLibrary: ChipLibraryApi = {
     localStorage.setItem(LIB_KEY, JSON.stringify(items));
     return def;
   },
+  update: async (input) => {
+    const pins = (await import("@docmost/editor-ext")).customChipPins(input.definition.elements).map((p) => p.label || "");
+    const defId = `app:${input.id}`;
+    const def: CircuitChipDef | undefined = normalizeChips([
+      { ...input.definition, id: defId, name: input.name, description: input.description, pins },
+    ])[defId];
+    if (!def) throw new Error("Baustein ungültig");
+    localStorage.setItem(
+      LIB_KEY,
+      JSON.stringify(readLib().map((i) => (i.id === input.id ? { ...i, name: def.name, description: def.description, definition: def } : i))),
+    );
+    return def;
+  },
   remove: async (id) => {
     localStorage.setItem(LIB_KEY, JSON.stringify(readLib().filter((i) => i.id !== id)));
   },

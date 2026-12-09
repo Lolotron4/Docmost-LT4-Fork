@@ -17,6 +17,13 @@ export const webChipLibrary: ChipLibraryApi = {
     );
     return res.data.definition;
   },
+  update: async (input) => {
+    const res = await api.post<{ definition: any }>(
+      "/circuit-chips/update",
+      input,
+    );
+    return res.data.definition;
+  },
   remove: async (id) => {
     await api.post("/circuit-chips/delete", { id });
   },

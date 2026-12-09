@@ -17,19 +17,23 @@ import {
   BUILTIN_CHIPS,
   customChipPins,
 } from "@docmost/editor-ext";
-import type { ChipLibraryApi } from "./circuit-block";
+import type { ChipLibraryApi, ChipLibraryItem } from "./circuit-block";
 
 export default function ChipSaveModal(props: {
   opened: boolean;
   elements: CircuitElement[];
   chips: Record<string, CircuitChipDef>;
   library: ChipLibraryApi;
+  /** vorhandenen Baustein ändern statt neu anlegen */
+  existing?: ChipLibraryItem;
   onClose: () => void;
   onSaved: (def: CircuitChipDef) => void;
 }) {
   const { t } = useTranslation();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState(props.existing?.name ?? "");
+  const [description, setDescription] = useState(
+    props.existing?.description ?? "",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pins = useMemo(() => customChipPins(props.elements), [props.elements]);
@@ -53,11 +57,17 @@ export default function ChipSaveModal(props: {
         const def = props.chips[el.chip];
         if (def) used[def.id] = def;
       }
-      const def = await props.library.save({
+      // Ein Baustein darf sich nicht selbst enthalten
+      if (props.existing) delete used[props.existing.definition.id];
+      const input = {
         name: name.trim(),
         description: description.trim(),
         definition: { elements: props.elements, chips: used },
-      });
+      };
+      const def =
+        props.existing && props.library.update
+          ? await props.library.update({ id: props.existing.id, ...input })
+          : await props.library.save(input);
       props.onSaved(def);
     } catch (e: any) {
       setError(e?.response?.data?.message || e?.message || t("Could not save"));
@@ -70,7 +80,7 @@ export default function ChipSaveModal(props: {
     <Modal
       opened={props.opened}
       onClose={props.onClose}
-      title={t("Save as chip")}
+      title={props.existing ? t("Save chip") : t("Save as chip")}
       size="md"
     >
       <Stack gap="sm">

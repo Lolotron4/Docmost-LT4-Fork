@@ -5484,5 +5484,9 @@
   "Hexadecimal": "Hexadezimal",
   "BCD (4 bits per digit)": "BCD (4 Bit je Ziffer)",
   "Binary": "Binär",
-  "Binary to decimal": "Binär → Dezimal"
+  "Binary to decimal": "Binär → Dezimal",
+  "Edit chip": "Baustein bearbeiten",
+  "Save chip": "Baustein speichern",
+  "You are editing the chip {{name}}. The circuit of this block stays unchanged until you finish.": "Du bearbeitest den Baustein „{{name}}“. Die Schaltung dieses Blocks bleibt bis dahin unverändert.",
+  "A newer version of {{names}} is in the library.": "In der Bibliothek gibt es eine neuere Fassung von {{names}}."
 }

@@ -101,12 +101,13 @@ export class CircuitChipService {
       description: dto.description?.trim().slice(0, 200) || null,
       updatedAt: new Date(),
     };
+    let def: any = null;
     if (dto.definition !== undefined) {
-      const def = this.clean(dto.definition, dto.name, dto.description);
+      def = this.clean(dto.definition, dto.name, dto.description);
       patch.definition = sql`${JSON.stringify(def)}::text::jsonb`;
     }
     await this.db.updateTable('lt4CircuitChips').set(patch as any).where('id', '=', dto.id).execute();
-    return { ok: true };
+    return { ok: true, definition: def ? { ...def, id: `lib:${dto.id}`, name: patch.name } : null };
   }
 
   async remove(id: string, user: User) {

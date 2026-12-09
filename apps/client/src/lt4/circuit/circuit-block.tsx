@@ -62,6 +62,7 @@ import {
   normalizeChips,
   normalizeCircuitQuestions,
   normalizeCircuitTolerance,
+  elTerminals,
   normalizeElements,
   rheostatValue,
   switch2Pos,
@@ -111,6 +112,16 @@ export type ChipLibraryApi = {
     };
   }) => Promise<CircuitChipDef>;
   remove: (id: string) => Promise<void>;
+  /** Baustein in der Bibliothek ändern (liefert die neue Fassung) */
+  update?: (input: {
+    id: string;
+    name: string;
+    description: string;
+    definition: {
+      elements: CircuitElement[];
+      chips: Record<string, CircuitChipDef>;
+    };
+  }) => Promise<CircuitChipDef>;
   /** Hinweis, wo gespeichert wird */
   scopeHint?: string;
 };
@@ -204,13 +215,26 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   const [localChips, setLocalChips] = useState<Record<string, CircuitChipDef>>(
     {},
   );
+  // Eigenen Baustein bearbeiten: seine Schaltung wird lokal geöffnet, der Block bleibt unverändert
+  const [chipEdit, setChipEdit] = useState<{
+    item: ChipLibraryItem;
+    prevLocal: CircuitElement[] | null;
+    prevChips: Record<string, CircuitChipDef>;
+    width: number;
+    height: number;
+  } | null>(null);
+  const writesDoc = editing && !chipEdit;
+  const skipPlace = useRef(false);
   const elements =
-    !editing && explore && localElements ? localElements : storedElements;
+    (chipEdit || (!editing && explore)) && localElements
+      ? localElements
+      : storedElements;
   const chips = useMemo(
     () => ({ ...storedChips, ...localChips }),
     [storedChips, localChips],
   );
-  const structureEditable = editing || (explore && attrs.allowExplore);
+  const structureEditable =
+    editing || (explore && attrs.allowExplore) || !!chipEdit;
 
   const [controls, setControls] = useState<CircuitControls>({});
   const [running, setRunning] = useState(true);
@@ -260,7 +284,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   ) => {
     history.current.push(elements);
     if (history.current.length > 60) history.current.shift();
-    if (editing) {
+    if (writesDoc) {
       const patch: Partial<CircuitAttributes> = { elements: next };
       if (extraChips) patch.chips = { ...storedChips, ...extraChips };
       updateAttributes(patch);
@@ -272,7 +296,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   const undo = () => {
     const prev = history.current.pop();
     if (!prev) return;
-    if (editing) updateAttributes({ elements: prev });
+    if (writesDoc) updateAttributes({ elements: prev });
     else setLocalElements(prev);
   };
 
@@ -332,7 +356,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
     setSelectedId(null);
     setControls({});
     reset();
-    if (editing) {
+    if (writesDoc) {
       history.current.push(elements);
       updateAttributes({
         elements: ex.elements,
@@ -345,21 +369,87 @@ export default function CircuitBlock(props: CircuitBlockProps) {
 
   const libraryQuery = useLibrary(library, structureEditable);
   const placeChip = (def: CircuitChipDef) => {
-    // Beschreibung in den Block übernehmen (eigene Bausteine)
-    if (!BUILTIN_CHIPS.some((b) => b.id === def.id) && !chips[def.id]) {
-      if (editing)
-        updateAttributes({ chips: { ...storedChips, [def.id]: def } });
+    // Beschreibung in den Block übernehmen (eigene Bausteine, immer die aktuelle Fassung)
+    if (
+      !BUILTIN_CHIPS.some((b) => b.id === def.id) &&
+      !sameChip(chips[def.id], def)
+    ) {
+      if (writesDoc) updateAttributes(chipUpdatePatch(def));
       else setLocalChips((c) => ({ ...c, [def.id]: def }));
     }
     setTool({ kind: "chip", chipId: def.id, pins: def.pins.length });
+  };
+
+  /** Block-Kopie eines Bausteins ersetzen und Pin-Anzahl der Instanzen anpassen */
+  const chipUpdatePatch = (
+    def: CircuitChipDef,
+  ): Partial<CircuitAttributes> => ({
+    chips: { ...storedChips, [def.id]: def },
+    elements: storedElements.map((e) =>
+      e.type === "chip" && e.chip === def.id
+        ? { ...e, v: { ...e.v, pins: def.pins.length } }
+        : e,
+    ),
+  });
+
+  // Bausteine, deren Fassung in der Bibliothek neuer ist als die Kopie im Block
+  const outdatedChips =
+    editing && !chipEdit
+      ? libraryQuery.items.filter(
+          (i) =>
+            storedChips[i.definition.id] &&
+            !sameChip(storedChips[i.definition.id], i.definition),
+        )
+      : [];
+
+  const startChipEdit = (item: ChipLibraryItem) => {
+    const def = item.definition;
+    const els = normalizeElements(def.elements ?? []);
+    let maxX = 0;
+    let maxY = 0;
+    for (const e of els)
+      for (const p of [e.a, e.b, ...elTerminals(e)]) {
+        maxX = Math.max(maxX, p[0]);
+        maxY = Math.max(maxY, p[1]);
+      }
+    setChipEdit({
+      item,
+      prevLocal: localElements,
+      prevChips: localChips,
+      width: Math.max(40, Math.min(120, maxX + 4)),
+      height: Math.max(22, Math.min(120, maxY + 4)),
+    });
+    setLocalElements(els);
+    setLocalChips((c) => ({ ...c, ...(def.chips ?? {}) }));
+    setSelectedIds([]);
+    setTool({ kind: "select" });
+    history.current = [];
+  };
+  const endChipEdit = (saved?: CircuitChipDef) => {
+    if (!chipEdit) return;
+    setLocalElements(chipEdit.prevLocal);
+    setLocalChips(
+      saved ? { ...chipEdit.prevChips, [saved.id]: saved } : chipEdit.prevChips,
+    );
+    setChipEdit(null);
+    setSelectedIds([]);
+    setTool({ kind: "select" });
+    history.current = [];
+    if (saved && editing && storedChips[saved.id])
+      updateAttributes(chipUpdatePatch(saved));
+    libraryQuery.refresh();
   };
 
   const selectedEl = elements.find((e) => e.id === selectedId) ?? null;
   const infoEl = elements.find((e) => e.id === (hoverId ?? selectedId)) ?? null;
   const hasPins = elements.some((e) => e.type === "pin");
   const warnings = result?.warnings ?? [];
-  const width = Math.max(8, Math.min(120, Number(attrs.width) || 40));
-  const height = Math.max(8, Math.min(120, Number(attrs.height) || 22));
+  const width = chipEdit
+    ? chipEdit.width
+    : Math.max(8, Math.min(120, Number(attrs.width) || 40));
+  const height = chipEdit
+    ? chipEdit.height
+    : Math.max(8, Math.min(120, Number(attrs.height) || 22));
 
   // Aufgaben
   const taskMode =
@@ -422,7 +512,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
               {full ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
             </ActionIcon>
           </Tooltip>
-          {!editing && (exploreAllowed || explore) && (
+          {!editing && !chipEdit && (exploreAllowed || explore) && (
             <Tooltip
               label={
                 explore
@@ -585,32 +675,56 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                       <Menu.Item
                         key={c.id}
                         component="div"
-                        onClick={() => placeChip(c.definition)}
+                        onClick={() => {
+                          if (skipPlace.current) {
+                            skipPlace.current = false;
+                            return;
+                          }
+                          placeChip(c.definition);
+                        }}
                         rightSection={
                           c.canEdit ? (
-                            <ActionIcon
-                              size="sm"
-                              variant="subtle"
-                              color="red"
-                              aria-label={t("Delete")}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (
-                                  window.confirm(
-                                    t(
-                                      "Delete the chip {{name}} from the library?",
-                                      { name: c.name },
-                                    ),
-                                  )
-                                ) {
-                                  library
-                                    .remove(c.id)
-                                    .then(libraryQuery.refresh);
-                                }
-                              }}
-                            >
-                              <IconTrash size={14} />
-                            </ActionIcon>
+                            <Group gap={2} wrap="nowrap">
+                              {library.update && (
+                                <ActionIcon
+                                  size="sm"
+                                  variant="subtle"
+                                  color="gray"
+                                  aria-label={t("Edit chip")}
+                                  title={t("Edit chip")}
+                                  onClick={() => {
+                                    // Menü schließen lassen, aber nicht platzieren
+                                    skipPlace.current = true;
+                                    startChipEdit(c);
+                                  }}
+                                >
+                                  <IconPencil size={14} />
+                                </ActionIcon>
+                              )}
+                              <ActionIcon
+                                size="sm"
+                                variant="subtle"
+                                color="red"
+                                aria-label={t("Delete")}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (
+                                    window.confirm(
+                                      t(
+                                        "Delete the chip {{name}} from the library?",
+                                        { name: c.name },
+                                      ),
+                                    )
+                                  ) {
+                                    library
+                                      .remove(c.id)
+                                      .then(libraryQuery.refresh);
+                                  }
+                                }}
+                              >
+                                <IconTrash size={14} />
+                              </ActionIcon>
+                            </Group>
                           ) : undefined
                         }
                       >
@@ -748,6 +862,62 @@ export default function CircuitBlock(props: CircuitBlockProps) {
           </div>
         )}
 
+        {chipEdit && (
+          <div className={classes.chipEditBar}>
+            <Text size="sm">
+              {t(
+                "You are editing the chip {{name}}. The circuit of this block stays unchanged until you finish.",
+                {
+                  name: chipEdit.item.name,
+                },
+              )}
+            </Text>
+            <Group gap={6} wrap="nowrap">
+              <Button size="xs" variant="default" onClick={() => endChipEdit()}>
+                {t("Cancel")}
+              </Button>
+              <Button
+                size="xs"
+                leftSection={<IconDeviceFloppy size={14} />}
+                disabled={!hasPins}
+                onClick={() => setSaveChipOpen(true)}
+              >
+                {t("Save chip")}
+              </Button>
+            </Group>
+          </div>
+        )}
+        {outdatedChips.length > 0 && (
+          <div className={classes.chipEditBar}>
+            <Text size="sm">
+              {t("A newer version of {{names}} is in the library.", {
+                names: outdatedChips.map((i) => i.name).join(", "),
+              })}
+            </Text>
+            <Button
+              size="xs"
+              variant="light"
+              onClick={() => {
+                let patch: Partial<CircuitAttributes> = {};
+                let chipsNow = storedChips;
+                let elsNow = storedElements;
+                for (const i of outdatedChips) {
+                  const d = i.definition;
+                  chipsNow = { ...chipsNow, [d.id]: d };
+                  elsNow = elsNow.map((e) =>
+                    e.type === "chip" && e.chip === d.id
+                      ? { ...e, v: { ...e.v, pins: d.pins.length } }
+                      : e,
+                  );
+                }
+                patch = { chips: chipsNow, elements: elsNow };
+                updateAttributes(patch);
+              }}
+            >
+              {t("Update")}
+            </Button>
+          </div>
+        )}
         <div className={classes.canvasWrap} ref={wrapRef}>
           <CircuitCanvas
             elements={elements}
@@ -1040,15 +1210,28 @@ export default function CircuitBlock(props: CircuitBlockProps) {
           elements={elements}
           chips={chips}
           library={library}
+          existing={chipEdit?.item}
           onClose={() => setSaveChipOpen(false)}
-          onSaved={() => {
+          onSaved={(def) => {
             setSaveChipOpen(false);
-            libraryQuery.refresh();
+            if (chipEdit) endChipEdit(def);
+            else libraryQuery.refresh();
           }}
         />
       )}
     </NodeViewWrapper>
   );
+}
+
+/** Zwei Fassungen eines Bausteins vergleichen (normalisiert) */
+function sameChip(
+  a: CircuitChipDef | undefined,
+  b: CircuitChipDef | undefined,
+): boolean {
+  if (!a || !b) return a === b;
+  const na = normalizeChips([a])[a.id];
+  const nb = normalizeChips([b])[b.id];
+  return JSON.stringify(na) === JSON.stringify(nb);
 }
 
 function useLibrary(library: ChipLibraryApi | undefined, enabled: boolean) {

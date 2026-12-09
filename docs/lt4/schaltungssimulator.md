@@ -101,6 +101,13 @@ Eine eigene Schaltung lässt sich als Baustein speichern und wiederverwenden:
    benutzt wird – die Schaltung funktioniert also weiter, auch wenn der Bibliothekseintrag später
    gelöscht oder geändert wird.
 
+**Bearbeiten**: Im Menü *Bausteine* steht bei eigenen Einträgen ein Stift. Damit öffnet sich die
+Schaltung des Bausteins im Block (die Schaltung des Blocks bleibt solange unverändert). Nach den
+Änderungen *Baustein speichern* – Name und Beschreibung lassen sich dabei anpassen – oder *Abbrechen*.
+Der Block, in dem bearbeitet wurde, übernimmt die neue Fassung sofort. Andere Schaltungen behalten ihre
+Kopie; wer sie bearbeitet, sieht den Hinweis „neuere Fassung in der Bibliothek“ und kann mit
+*Aktualisieren* übernehmen.
+
 Eigene Bausteine dürfen auch andere Bausteine enthalten (z. B. ein Volladdierer aus zwei
 Halbaddierern). Eigene Einträge kann jede Person löschen; fremde Einträge nur, wer das Rollenrecht
 *Vorlagen verwalten* hat. In der Client-App liegt die Bibliothek lokal auf dem Gerät.
