@@ -32,6 +32,7 @@ Im Bearbeiten-Modus hat der Block eine Werkzeugleiste:
 - **Zoom**: Lupen-Knöpfe unter der Schaltung oder `Strg` + Mausrad (50 % bis 400 %, Klick auf die
   Prozentzahl setzt zurück). Vergrößert lässt sich die Fläche mit der mittleren Maustaste verschieben,
   im Lesemodus auch durch Ziehen auf freier Fläche.
+- **Vollbild**: Knopf oben rechts im Block; die Schaltung füllt dann den ganzen Bildschirm, `Esc` beendet es.
 - **Beispiele**: Reihenschaltung, Parallelschaltung, LED mit Vorwiderstand, Kondensator laden,
   Wechselschaltung, Leistung messen, UND-Gatter, Halbaddierer, 7408 mit Versorgung, Leer.
 - **Einstellungen** (Zahnrad): Titel, Aufgabentext, Größe der Zeichenfläche, Stromfluss/Spannung/Werte

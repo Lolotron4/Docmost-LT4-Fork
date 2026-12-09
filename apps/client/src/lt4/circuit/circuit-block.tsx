@@ -35,6 +35,8 @@ import {
   IconRefresh,
   IconRotateClockwise,
   IconTemplate,
+  IconMaximize,
+  IconMinimize,
   IconTestPipe,
   IconTrash,
   IconZoomIn,
@@ -144,6 +146,49 @@ export default function CircuitBlock(props: CircuitBlockProps) {
     editing,
   );
   const containerRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  // Vollbild: Block deckt das Fenster ab (Menüs bleiben sichtbar), zusätzlich Browser-Vollbild
+  const [full, setFull] = useState(false);
+  const [fit, setFit] = useState<{ w: number; h: number } | null>(null);
+  const enterFull = () => {
+    setFull(true);
+    document.documentElement.requestFullscreen?.().catch(() => undefined);
+  };
+  const exitFull = () => {
+    setFull(false);
+    if (document.fullscreenElement)
+      document.exitFullscreen?.().catch(() => undefined);
+  };
+  useEffect(() => {
+    if (!full) {
+      setFit(null);
+      return;
+    }
+    const onFs = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("fullscreenchange", onFs);
+    window.addEventListener("keydown", onKey);
+    const wrap = wrapRef.current;
+    const ro = wrap
+      ? new ResizeObserver(() =>
+          setFit({ w: wrap.clientWidth, h: wrap.clientHeight }),
+        )
+      : null;
+    if (wrap && ro) ro.observe(wrap);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("fullscreenchange", onFs);
+      window.removeEventListener("keydown", onKey);
+      ro?.disconnect();
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [full]);
 
   const storedElements = useMemo(
     () => normalizeElements(attrs.elements),
@@ -345,6 +390,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
       className={clsx(
         sciClasses.wrapper,
         selected && editing && sciClasses.selected,
+        full && classes.fullscreen,
       )}
       contentEditable={false}
       data-circuit-id={blockId}
@@ -363,6 +409,19 @@ export default function CircuitBlock(props: CircuitBlockProps) {
         </Group>
         <Group gap={2} wrap="nowrap" data-circuit-interactive>
           {taskMode && task.headerExtras}
+          <Tooltip
+            label={full ? t("Exit full screen (Esc)") : t("Full screen")}
+            withArrow
+          >
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              onClick={() => (full ? exitFull() : enterFull())}
+              aria-label={full ? t("Exit full screen (Esc)") : t("Full screen")}
+            >
+              {full ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
+            </ActionIcon>
+          </Tooltip>
           {!editing && (exploreAllowed || explore) && (
             <Tooltip
               label={
@@ -429,7 +488,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
         </Text>
       )}
 
-      <div data-circuit-interactive>
+      <div data-circuit-interactive className={classes.body}>
         {structureEditable && (
           <div className={classes.toolbar}>
             <Tooltip
@@ -685,7 +744,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
           </div>
         )}
 
-        <div className={classes.canvasWrap}>
+        <div className={classes.canvasWrap} ref={wrapRef}>
           <CircuitCanvas
             elements={elements}
             chips={chips}
@@ -701,6 +760,7 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             selectedIds={selectedIds}
             onSelect={setSelectedIds}
             zoom={zoom}
+            fit={fit}
             onZoom={setZoom}
             onChange={(next, extra) => setElements(next, extra)}
             onToggle={toggle}

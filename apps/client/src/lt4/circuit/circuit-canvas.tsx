@@ -144,6 +144,8 @@ export default function CircuitCanvas(props: {
   selectedIds: string[];
   onSelect: (ids: string[]) => void;
   zoom: number;
+  /** Vollbild: verfügbare Fläche, die Schaltung wird eingepasst */
+  fit?: { w: number; h: number } | null;
   onZoom: (z: number) => void;
   onChange: (
     elements: CircuitElement[],
@@ -675,12 +677,24 @@ export default function CircuitCanvas(props: {
       ].join(" ")}
       width={W}
       height={H}
-      style={{
-        width: `${props.zoom * 100}%`,
-        height: "auto",
-        maxWidth: W * 1.5 * props.zoom,
-        minWidth: Math.min(W, 480) * props.zoom,
-      }}
+      style={
+        props.fit
+          ? {
+              width:
+                Math.max(
+                  200,
+                  Math.min(props.fit.w - 2, ((props.fit.h - 2) * W) / H),
+                ) * props.zoom,
+              height: "auto",
+              margin: props.zoom <= 1 ? "0 auto" : undefined,
+            }
+          : {
+              width: `${props.zoom * 100}%`,
+              height: "auto",
+              maxWidth: W * 1.5 * props.zoom,
+              minWidth: Math.min(W, 480) * props.zoom,
+            }
+      }
       viewBox={`0 0 ${W} ${H}`}
       tabIndex={0}
       role="application"
