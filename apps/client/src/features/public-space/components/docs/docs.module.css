@@ -557,6 +557,12 @@
   border-top: 1px solid var(--docs-border);
 }
 
+.footerBrandingLt4 {
+  display: inline-block;
+  margin-top: rem(2px);
+  font-size: rem(13px);
+}
+
 .footerBranding {
   font-size: rem(14px);
   color: var(--docs-muted);
