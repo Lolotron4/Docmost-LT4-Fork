@@ -26,6 +26,8 @@ import {
   IconCircuitResistor,
   IconCpu,
   IconDeviceFloppy,
+  IconDownload,
+  IconUpload,
   IconEye,
   IconEyeOff,
   IconHandFinger,
@@ -408,6 +410,72 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   };
 
   const libraryQuery = useLibrary(library, structureEditable);
+  const importRef = useRef<HTMLInputElement>(null);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+  const importChips = async (file: File) => {
+    if (!library) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const list: any[] = Array.isArray(data?.chips)
+        ? data.chips
+        : Array.isArray(data)
+          ? data
+          : [];
+      let ok = 0;
+      let failed = 0;
+      let skipped = 0;
+      const known = new Set(
+        libraryQuery.items.map(
+          (i) =>
+            `${i.name}\u0000${JSON.stringify(normalizeElements(i.definition.elements ?? []))}`,
+        ),
+      );
+      for (const c of list.slice(0, 200)) {
+        if (!c?.name || !Array.isArray(c?.definition?.elements)) {
+          failed += 1;
+          continue;
+        }
+        if (
+          known.has(
+            `${String(c.name).slice(0, 40)}\u0000${JSON.stringify(normalizeElements(c.definition.elements))}`,
+          )
+        ) {
+          skipped += 1;
+          continue;
+        }
+        try {
+          await library.save({
+            name: String(c.name).slice(0, 40),
+            description: String(c.description ?? "").slice(0, 200),
+            definition: {
+              elements: c.definition.elements,
+              chips: c.definition.chips ?? {},
+              ...(Array.isArray(c.definition.pinOrder)
+                ? { pinOrder: c.definition.pinOrder }
+                : {}),
+            },
+          });
+          ok += 1;
+        } catch {
+          failed += 1;
+        }
+      }
+      setImportMsg(
+        (skipped
+          ? t("{{count}} already in the library.", { count: skipped }) + " "
+          : "") +
+          (failed
+            ? t("{{ok}} chips imported, {{failed}} could not be imported.", {
+                ok,
+                failed,
+              })
+            : t("{{ok}} chips imported.", { ok })),
+      );
+      libraryQuery.refresh();
+    } catch {
+      setImportMsg(t("The file is not a chip export."));
+    }
+  };
   const placeChip = (def: CircuitChipDef) => {
     // Beschreibung in den Block übernehmen (eigene Bausteine, immer die aktuelle Fassung)
     if (
@@ -729,24 +797,37 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                           placeChip(c.definition);
                         }}
                         rightSection={
-                          c.canEdit ? (
-                            <Group gap={2} wrap="nowrap">
-                              {library.update && (
-                                <ActionIcon
-                                  size="sm"
-                                  variant="subtle"
-                                  color="gray"
-                                  aria-label={t("Edit chip")}
-                                  title={t("Edit chip")}
-                                  onClick={() => {
-                                    // Menü schließen lassen, aber nicht platzieren
-                                    skipPlace.current = true;
-                                    startChipEdit(c);
-                                  }}
-                                >
-                                  <IconPencil size={14} />
-                                </ActionIcon>
-                              )}
+                          <Group gap={2} wrap="nowrap">
+                            <ActionIcon
+                              size="sm"
+                              variant="subtle"
+                              color="gray"
+                              aria-label={t("Export chip")}
+                              title={t("Export chip")}
+                              onClick={() => {
+                                skipPlace.current = true;
+                                exportChips([c]);
+                              }}
+                            >
+                              <IconDownload size={14} />
+                            </ActionIcon>
+                            {c.canEdit && library.update && (
+                              <ActionIcon
+                                size="sm"
+                                variant="subtle"
+                                color="gray"
+                                aria-label={t("Edit chip")}
+                                title={t("Edit chip")}
+                                onClick={() => {
+                                  // Menü schließen lassen, aber nicht platzieren
+                                  skipPlace.current = true;
+                                  startChipEdit(c);
+                                }}
+                              >
+                                <IconPencil size={14} />
+                              </ActionIcon>
+                            )}
+                            {c.canEdit && (
                               <ActionIcon
                                 size="sm"
                                 variant="subtle"
@@ -770,8 +851,8 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                               >
                                 <IconTrash size={14} />
                               </ActionIcon>
-                            </Group>
-                          ) : undefined
+                            )}
+                          </Group>
                         }
                       >
                         <b>{c.name}</b>{" "}
@@ -802,6 +883,24 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                           <b>{c.name}</b>
                         </Menu.Item>
                       ))}
+                  </>
+                )}
+                {library && (
+                  <>
+                    <Menu.Divider />
+                    <Menu.Item
+                      leftSection={<IconDownload size={14} />}
+                      disabled={libraryQuery.items.length === 0}
+                      onClick={() => exportChips(libraryQuery.items)}
+                    >
+                      {t("Export own chips")}
+                    </Menu.Item>
+                    <Menu.Item
+                      leftSection={<IconUpload size={14} />}
+                      onClick={() => importRef.current?.click()}
+                    >
+                      {t("Import chips")}
+                    </Menu.Item>
                   </>
                 )}
                 <Menu.Divider />
@@ -940,6 +1039,29 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                 {t("Save chip")}
               </Button>
             </Group>
+          </div>
+        )}
+        <input
+          ref={importRef}
+          type="file"
+          accept=".json,application/json"
+          style={{ display: "none" }}
+          onChange={(e) => {
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = "";
+            if (file) importChips(file);
+          }}
+        />
+        {importMsg && (
+          <div className={classes.chipEditBar}>
+            <Text size="sm">{importMsg}</Text>
+            <Button
+              size="xs"
+              variant="subtle"
+              onClick={() => setImportMsg(null)}
+            >
+              {t("Close")}
+            </Button>
           </div>
         )}
         {outdatedChips.length > 0 && (
@@ -1276,6 +1398,38 @@ export default function CircuitBlock(props: CircuitBlockProps) {
       )}
     </NodeViewWrapper>
   );
+}
+
+/** Eigene Bausteine als JSON-Datei herunterladen */
+function exportChips(items: ChipLibraryItem[]) {
+  const data = {
+    format: "lt4-circuit-chips",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    chips: items.map((i) => ({
+      name: i.name,
+      description: i.description ?? "",
+      definition: {
+        elements: i.definition.elements ?? [],
+        chips: i.definition.chips ?? {},
+        ...(i.definition.pinOrder ? { pinOrder: i.definition.pinOrder } : {}),
+      },
+    })),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download =
+    items.length === 1
+      ? `${items[0].name.replace(/[^\w\-äöüÄÖÜß ]+/g, "_")}.lt4chips.json`
+      : "bausteine.lt4chips.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** Zwei Fassungen eines Bausteins vergleichen (normalisiert) */

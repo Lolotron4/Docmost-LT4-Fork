@@ -3249,5 +3249,12 @@
   "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip).": "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip).",
   "Redo (Ctrl+Y)": "Redo (Ctrl+Y)",
   "Select and move (S; R rotates, Del deletes)": "Select and move (S; R rotates, Del deletes)",
-  "Draw wire (W)": "Draw wire (W)"
+  "Draw wire (W)": "Draw wire (W)",
+  "Export own chips": "Export own chips",
+  "Import chips": "Import chips",
+  "Export chip": "Export chip",
+  "{{ok}} chips imported, {{failed}} could not be imported.": "{{ok}} chips imported, {{failed}} could not be imported.",
+  "{{ok}} chips imported.": "{{ok}} chips imported.",
+  "The file is not a chip export.": "The file is not a chip export.",
+  "{{count}} already in the library.": "{{count}} already in the library."
 }

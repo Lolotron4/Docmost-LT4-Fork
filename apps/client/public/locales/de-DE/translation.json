@@ -5493,5 +5493,12 @@
   "Pins 1 to {{half}} are on the left from the top, the others on the right from the bottom (like a real chip).": "Pins 1 bis {{half}} liegen links von oben, die übrigen rechts von unten (wie bei einem echten IC).",
   "Redo (Ctrl+Y)": "Wiederholen (Strg+Y)",
   "Select and move (S; R rotates, Del deletes)": "Auswählen und verschieben (S; R dreht, Entf löscht)",
-  "Draw wire (W)": "Draht zeichnen (W)"
+  "Draw wire (W)": "Draht zeichnen (W)",
+  "Export own chips": "Eigene Bausteine exportieren",
+  "Import chips": "Bausteine importieren",
+  "Export chip": "Baustein exportieren",
+  "{{ok}} chips imported, {{failed}} could not be imported.": "{{ok}} Bausteine importiert, {{failed}} konnten nicht importiert werden.",
+  "{{ok}} chips imported.": "{{ok}} Bausteine importiert.",
+  "The file is not a chip export.": "Die Datei ist kein Baustein-Export.",
+  "{{count}} already in the library.": "{{count}} schon in der Bibliothek."
 }
