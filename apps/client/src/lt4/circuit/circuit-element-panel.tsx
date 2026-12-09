@@ -15,9 +15,14 @@ import {
 import { LED_COLOR_LABEL, TYPE_LABEL, propLabel } from "./circuit-texts";
 import classes from "./circuit.module.css";
 
-const HIDDEN_PROPS = new Set(["closed", "pos", "on", "color"]);
+const HIDDEN_PROPS = new Set(["closed", "pos", "on", "color", "mode"]);
 
-function ValueField(props: { label: string; unit: string; value: number; onCommit: (v: number) => void }) {
+function ValueField(props: {
+  label: string;
+  unit: string;
+  value: number;
+  onCommit: (v: number) => void;
+}) {
   const { t } = useTranslation();
   const [text, setText] = useState(formatSI(props.value, props.unit, 4));
   const [error, setError] = useState(false);
@@ -68,7 +73,8 @@ export default function CircuitElementPanel(props: {
   const def = CIRCUIT_TYPES[el.type];
   const [label, setLabel] = useState(el.label ?? "");
   useEffect(() => setLabel(el.label ?? ""), [el.id, el.label]);
-  const setV = (key: string, v: number) => props.onChange({ ...el, v: { ...el.v, [key]: v } });
+  const setV = (key: string, v: number) =>
+    props.onChange({ ...el, v: { ...el.v, [key]: v } });
   if (el.type === "wire") {
     return (
       <div className={classes.panel}>
@@ -96,26 +102,55 @@ export default function CircuitElementPanel(props: {
             onChange={(e) => setLabel(e.currentTarget.value)}
             onBlur={() => {
               const next = label.trim();
-              if (next !== (el.label ?? "")) props.onChange({ ...el, label: next || undefined });
+              if (next !== (el.label ?? ""))
+                props.onChange({ ...el, label: next || undefined });
             }}
           />
         )}
         {def.props
           .filter((p) => !HIDDEN_PROPS.has(p.key))
           .map((p) => (
-            <ValueField key={p.key} label={propLabel(el.type, p.key)} unit={p.unit} value={elValue(el, p.key)} onCommit={(v) => setV(p.key, v)} />
+            <ValueField
+              key={p.key}
+              label={propLabel(el.type, p.key)}
+              unit={p.unit}
+              value={elValue(el, p.key)}
+              onCommit={(v) => setV(p.key, v)}
+            />
           ))}
+        {el.type === "display" && (
+          <Select
+            size="xs"
+            w={150}
+            label={t("Display as")}
+            value={String(Math.round(elValue(el, "mode")))}
+            data={[
+              { value: "0", label: t("Decimal") },
+              { value: "1", label: t("Hexadecimal") },
+              { value: "2", label: t("BCD (4 bits per digit)") },
+            ]}
+            onChange={(v) => v !== null && setV("mode", Number(v))}
+            allowDeselect={false}
+            comboboxProps={{ withinPortal: true }}
+          />
+        )}
         {el.type === "led" && (
           <Select
             size="xs"
             w={120}
             label={t("Colour")}
             value={String(Math.round(elValue(el, "color")))}
-            data={LED_COLORS.map((c, i) => ({ value: String(i), label: t(LED_COLOR_LABEL[i] ?? c.name) }))}
+            data={LED_COLORS.map((c, i) => ({
+              value: String(i),
+              label: t(LED_COLOR_LABEL[i] ?? c.name),
+            }))}
             onChange={(v) => {
               if (v === null) return;
               const i = Number(v);
-              props.onChange({ ...el, v: { ...el.v, color: i, Uf: LED_COLORS[i].uf } });
+              props.onChange({
+                ...el,
+                v: { ...el.v, color: i, Uf: LED_COLORS[i].uf },
+              });
             }}
             allowDeselect={false}
             comboboxProps={{ withinPortal: true }}
@@ -127,7 +162,12 @@ export default function CircuitElementPanel(props: {
             mb={6}
             label={t("Hide value from readers")}
             checked={!!el.hideValue}
-            onChange={(e) => props.onChange({ ...el, hideValue: e.currentTarget.checked || undefined })}
+            onChange={(e) =>
+              props.onChange({
+                ...el,
+                hideValue: e.currentTarget.checked || undefined,
+              })
+            }
           />
         )}
       </Group>
@@ -138,7 +178,9 @@ export default function CircuitElementPanel(props: {
       )}
       {el.type === "pin" && (
         <Text size="xs" c="dimmed" mt={4}>
-          {t("Pins mark the connections of an own chip. Pins with the symbol on the left (inputs) become the left side of the chip from the top, the others the right side from the bottom.")}
+          {t(
+            "Pins mark the connections of an own chip. Pins with the symbol on the left (inputs) become the left side of the chip from the top, the others the right side from the bottom.",
+          )}
         </Text>
       )}
     </div>

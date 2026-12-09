@@ -25,12 +25,16 @@ export default function CircuitView(props: NodeViewProps) {
   const attrs = node.attrs as CircuitAttributes;
   const [currentUser] = useAtom(currentUserAtom);
   const items = useMemo(
-    () => (attrs.taskMode ? circuitTaskItems(attrs).filter((i) => i.expected !== null) : []),
+    () =>
+      attrs.taskMode
+        ? circuitTaskItems(attrs).filter((i) => i.expected !== null)
+        : [],
     [attrs.taskMode, attrs.questions, attrs.elements, attrs.chips],
   );
   const canControl = useEditorState({
     editor,
-    selector: (ctx) => !!ctx.editor?.isEditable || !!(ctx.editor?.storage as any)?.lt4CanWrite,
+    selector: (ctx) =>
+      !!ctx.editor?.isEditable || !!(ctx.editor?.storage as any)?.lt4CanWrite,
   });
   const { api, resultsOpen, closeResults, pageId } = useSciTaskWeb({
     editor,
@@ -49,11 +53,22 @@ export default function CircuitView(props: NodeViewProps) {
       const qi = questions.findIndex((x) => x.id === it.questionId) + 1;
       if (it.kind === "truth") {
         const [, r, o] = it.key.split(".");
-        return { key: it.key, label: `${qi}.${Number(r) + 1}/${Number(o) + 1}`, tip: `= ${it.expected}` };
+        return {
+          key: it.key,
+          label: `${qi}.${Number(r) + 1}/${Number(o) + 1}`,
+          tip: `= ${it.expected}`,
+        };
       }
-      const name = q?.el ? labels[q.el] ?? "?" : "?";
-      const sol = it.kind === "logic" ? String(it.expected) : formatSI(it.expected ?? 0, CIRCUIT_QUANTITY_UNIT[q?.q ?? "U"], 4);
-      return { key: it.key, label: `${qi}.`, tip: `${it.kind === "logic" ? "Pegel" : q?.q} ${name} = ${sol}` };
+      const name = q?.el ? (labels[q.el] ?? "?") : "?";
+      const sol =
+        it.kind === "logic"
+          ? String(it.expected)
+          : formatSI(it.expected ?? 0, CIRCUIT_QUANTITY_UNIT[q?.q ?? "U"], 4);
+      return {
+        key: it.key,
+        label: `${qi}.`,
+        tip: `${it.kind === "logic" ? "Pegel" : q?.q} ${name} = ${sol}`,
+      };
     });
   }, [items, attrs.questions, attrs.elements]);
   return (
@@ -66,7 +81,14 @@ export default function CircuitView(props: NodeViewProps) {
         library={currentUser?.user?.id ? webChipLibrary : undefined}
       />
       {resultsOpen && pageId && (
-        <SciResultsModal opened={resultsOpen} pageId={pageId} blockId={attrs.circuitId || ""} title={attrs.title} onClose={closeResults} columns={columns} />
+        <SciResultsModal
+          opened={resultsOpen}
+          pageId={pageId}
+          blockId={attrs.circuitId || ""}
+          title={attrs.title}
+          onClose={closeResults}
+          columns={columns}
+        />
       )}
     </>
   );

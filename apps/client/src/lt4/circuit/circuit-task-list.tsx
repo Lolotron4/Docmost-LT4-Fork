@@ -20,7 +20,12 @@ import sciClasses from "../science/science.module.css";
 import { TYPE_LABEL } from "./circuit-texts";
 import classes from "./circuit.module.css";
 
-const Q_LABEL: Record<string, string> = { U: "Voltage", I: "Electric current", P: "Power", R: "Resistance" };
+const Q_LABEL: Record<string, string> = {
+  U: "Voltage",
+  I: "Electric current",
+  P: "Power",
+  R: "Resistance",
+};
 
 export default function CircuitTaskList(props: {
   attrs: CircuitAttributes;
@@ -38,15 +43,28 @@ export default function CircuitTaskList(props: {
   tolerance: number;
 }) {
   const { t } = useTranslation();
-  const questions = useMemo(() => normalizeCircuitQuestions(props.attrs.questions), [props.attrs.questions]);
+  const questions = useMemo(
+    () => normalizeCircuitQuestions(props.attrs.questions),
+    [props.attrs.questions],
+  );
   const truth = useMemo(
-    () => (questions.some((q) => q.kind === "truth") ? circuitTruthTable(props.elements, props.chips) : null),
+    () =>
+      questions.some((q) => q.kind === "truth")
+        ? circuitTruthTable(props.elements, props.chips)
+        : null,
     [questions, props.elements, props.chips],
   );
-  const byKey = useMemo(() => new Map(props.items.map((i) => [i.key, i])), [props.items]);
+  const byKey = useMemo(
+    () => new Map(props.items.map((i) => [i.key, i])),
+    [props.items],
+  );
   const resultOf = (it: CircuitTaskItem | undefined) => {
     if (!it || !props.checked || props.seeSolutions) return null;
-    const c = checkCircuitAnswer(it, props.values[it.key] ?? "", props.tolerance);
+    const c = checkCircuitAnswer(
+      it,
+      props.values[it.key] ?? "",
+      props.tolerance,
+    );
     return c.empty ? null : c.ok;
   };
 
@@ -58,13 +76,19 @@ export default function CircuitTaskList(props: {
             return (
               <div key={q.id} className={sciClasses.taskItem}>
                 <Text size="sm" c="red">
-                  {t("For a truth table the circuit needs logic inputs and logic probes.")}
+                  {t(
+                    "For a truth table the circuit needs logic inputs and logic probes.",
+                  )}
                 </Text>
               </div>
             );
           }
           return (
-            <div key={q.id} className={sciClasses.taskItem} style={{ display: "block" }}>
+            <div
+              key={q.id}
+              className={sciClasses.taskItem}
+              style={{ display: "block" }}
+            >
               <Text size="sm" mb={6}>
                 <b>{n + 1}.</b> {q.text || t("Complete the truth table.")}
               </Text>
@@ -93,21 +117,45 @@ export default function CircuitTaskList(props: {
                         const res = resultOf(it);
                         const val = props.values[key] ?? "";
                         return (
-                          <td key={o} className={clsx(classes.truthOut, res === true && classes.cellOk, res === false && classes.cellWrong)}>
+                          <td
+                            key={o}
+                            className={clsx(
+                              classes.truthOut,
+                              res === true && classes.cellOk,
+                              res === false && classes.cellWrong,
+                            )}
+                          >
                             {props.hideInput ? (
-                              <b>{props.seeSolutions && exp !== null ? exp : ""}</b>
+                              <b>
+                                {props.seeSolutions && exp !== null ? exp : ""}
+                              </b>
                             ) : (
                               <Group gap={4} wrap="nowrap" justify="center">
                                 <button
                                   type="button"
                                   className={classes.bitBtn}
                                   disabled={props.disabled}
-                                  aria-label={t("Output {{name}} in row {{row}}", { name: truth.outputs[o].label, row: r + 1 })}
-                                  onClick={() => props.onValue(key, val === "" ? "0" : val === "0" ? "1" : "")}
+                                  aria-label={t(
+                                    "Output {{name}} in row {{row}}",
+                                    {
+                                      name: truth.outputs[o].label,
+                                      row: r + 1,
+                                    },
+                                  )}
+                                  onClick={() =>
+                                    props.onValue(
+                                      key,
+                                      val === "" ? "0" : val === "0" ? "1" : "",
+                                    )
+                                  }
                                 >
                                   {val || "·"}
                                 </button>
-                                {props.seeSolutions && exp !== null && <span className={sciClasses.solution}>{exp}</span>}
+                                {props.seeSolutions && exp !== null && (
+                                  <span className={sciClasses.solution}>
+                                    {exp}
+                                  </span>
+                                )}
                               </Group>
                             )}
                           </td>
@@ -122,13 +170,34 @@ export default function CircuitTaskList(props: {
         }
         const it = byKey.get(q.id);
         const el = props.elements.find((e) => e.id === q.el);
-        const name = el ? `${props.labels[el.id] ?? ""}${el ? ` (${t(TYPE_LABEL[el.type])})` : ""}` : t("deleted component");
+        const name = el
+          ? `${props.labels[el.id] ?? ""}${el ? ` (${t(TYPE_LABEL[el.type])})` : ""}`
+          : t("deleted component");
         const res = resultOf(it);
-        const c = it ? checkCircuitAnswer(it, props.values[it.key] ?? "", props.tolerance) : null;
-        const sym = q.kind === "logic" ? t("Level") : q.q === "R" && el && (el.type === "battery" || el.type === "acsource") ? "R" : q.q;
-        const unit = q.kind === "logic" ? "" : q.unit ?? CIRCUIT_QUANTITY_UNIT[q.q ?? "U"];
+        const c = it
+          ? checkCircuitAnswer(it, props.values[it.key] ?? "", props.tolerance)
+          : null;
+        const sym =
+          q.kind === "logic"
+            ? t("Level")
+            : q.q === "R" &&
+                el &&
+                (el.type === "battery" || el.type === "acsource")
+              ? "R"
+              : q.q;
+        const unit =
+          q.kind === "logic"
+            ? ""
+            : (q.unit ?? CIRCUIT_QUANTITY_UNIT[q.q ?? "U"]);
         return (
-          <div key={q.id} className={clsx(sciClasses.taskItem, res === true && sciClasses.taskOk, res === false && sciClasses.taskWrong)}>
+          <div
+            key={q.id}
+            className={clsx(
+              sciClasses.taskItem,
+              res === true && sciClasses.taskOk,
+              res === false && sciClasses.taskWrong,
+            )}
+          >
             <Text size="sm" fw={600} c="dimmed" w={22}>
               {n + 1}.
             </Text>
@@ -137,9 +206,14 @@ export default function CircuitTaskList(props: {
               <Text size="sm" c="dimmed">
                 {q.kind === "logic"
                   ? t("Logic level (0 or 1) at {{name}}", { name })
-                  : q.q === "R" && el && (el.type === "battery" || el.type === "acsource")
+                  : q.q === "R" &&
+                      el &&
+                      (el.type === "battery" || el.type === "acsource")
                     ? t("Total resistance seen by {{name}}", { name })
-                    : t("{{quantity}} at {{name}}", { quantity: t(Q_LABEL[q.q ?? "U"]), name })}
+                    : t("{{quantity}} at {{name}}", {
+                        quantity: t(Q_LABEL[q.q ?? "U"]),
+                        name,
+                      })}
               </Text>
             </div>
             {it?.error ? (
@@ -175,11 +249,29 @@ export default function CircuitTaskList(props: {
                 {props.seeSolutions && it && it.expected !== null && (
                   <Text size="sm" className={sciClasses.solution}>
                     {props.hideInput ? "" : "→ "}
-                    {q.kind === "logic" ? it.expected : formatSI(it.expected, CIRCUIT_QUANTITY_UNIT[q.q ?? "U"], 4)}
+                    {q.kind === "logic"
+                      ? it.expected
+                      : formatSI(
+                          it.expected,
+                          CIRCUIT_QUANTITY_UNIT[q.q ?? "U"],
+                          4,
+                        )}
                   </Text>
                 )}
-                {res === true && <IconCheck size={20} color="var(--mantine-color-green-filled)" aria-label={t("Correct")} />}
-                {res === false && <IconX size={20} color="var(--mantine-color-red-filled)" aria-label={t("Wrong")} />}
+                {res === true && (
+                  <IconCheck
+                    size={20}
+                    color="var(--mantine-color-green-filled)"
+                    aria-label={t("Correct")}
+                  />
+                )}
+                {res === false && (
+                  <IconX
+                    size={20}
+                    color="var(--mantine-color-red-filled)"
+                    aria-label={t("Wrong")}
+                  />
+                )}
               </Group>
             )}
           </div>

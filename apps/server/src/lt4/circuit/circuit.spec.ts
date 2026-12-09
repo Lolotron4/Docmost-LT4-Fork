@@ -6,6 +6,7 @@ import {
   circuitOperatingPoint,
   circuitTaskItems,
   circuitTruthTable,
+  displayText,
   createCircuitState,
   customChipPins,
   encodeSciAnswers,
@@ -163,6 +164,20 @@ describe('LT4 Schaltungssimulator – Logik und Bausteine', () => {
     expect(flat.some((e) => e.type === 'and')).toBe(true);
     const tt = circuitTruthTable(outer, { 'lib:x': def });
     expect(tt.rows.map((r) => r.out[0])).toEqual([0, 0, 0, 1]);
+  });
+
+  it('Dezimalanzeige zeigt die Eingänge als Zahl (dezimal, hex, BCD)', () => {
+    const base = circuitExample('binary')!.elements;
+    const set = (on: number[]) =>
+      base.map((e) => (e.type === 'logicin' ? { ...e, v: { on: on[['D3', 'D2', 'D1', 'D0'].indexOf(e.label!)] } } : e));
+    const d = base.find((e) => e.type === 'display')!;
+    const r = circuitOperatingPoint(set([1, 1, 0, 1]));
+    expect(r.readings[d.id].bits).toEqual([1, 1, 0, 1]);
+    expect(r.readings[d.id].u).toBe(13);
+    expect(displayText(d, [1, 1, 0, 1]).trim()).toBe('13');
+    expect(displayText({ ...d, v: { bits: 4, mode: 1 } }, [1, 1, 0, 1])).toBe('D');
+    expect(displayText({ ...d, v: { bits: 8, mode: 2 } }, [0, 1, 0, 0, 0, 1, 1, 1])).toBe('47');
+    expect(displayText({ ...d, v: { bits: 4, mode: 2 } }, [1, 1, 0, 0])).toBe('E');
   });
 
   it('NOR-Flipflop speichert im Zeitbetrieb', () => {

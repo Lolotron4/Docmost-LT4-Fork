@@ -3233,5 +3233,12 @@
   "Use the measuring devices": "Use the measuring devices",
   "Reset zoom (Ctrl + mouse wheel zooms)": "Reset zoom (Ctrl + mouse wheel zooms)",
   "{{count}} components selected: drag or arrow keys move, Ctrl+C/X/V copies, Del deletes": "{{count}} components selected: drag or arrow keys move, Ctrl+C/X/V copies, Del deletes",
-  "Exit full screen (Esc)": "Exit full screen (Esc)"
+  "Exit full screen (Esc)": "Exit full screen (Esc)",
+  "Decimal display": "Decimal display",
+  "Inputs (bits)": "Inputs (bits)",
+  "Decimal": "Decimal",
+  "Hexadecimal": "Hexadecimal",
+  "BCD (4 bits per digit)": "BCD (4 bits per digit)",
+  "Binary": "Binary",
+  "Binary to decimal": "Binary to decimal"
 }

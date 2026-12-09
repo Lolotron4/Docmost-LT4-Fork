@@ -14,6 +14,7 @@ import {
   type CircuitElement,
   CIRCUIT_TYPES,
   elTerminals,
+  displayPinPoints,
   elValue,
   isGateType,
   LED_COLORS,
@@ -54,6 +55,8 @@ export interface ElementReading {
   p: number;
   /** Lampe/LED: Helligkeit 0…1 */
   glow?: number;
+  /** Dezimalanzeige: Eingangsbits (MSB zuerst) */
+  bits?: number[];
   /** Effektivwerte bei Wechselspannung */
   uRms?: number;
   iRms?: number;
@@ -493,6 +496,9 @@ function simulateCore(
     } else if (el.type === 'logicout') {
       const u = vPt(el.a);
       readings[el.id] = { u, i: 0, p: 0, glow: u > LOGIC_HIGH / 2 ? 1 : 0 };
+    } else if (el.type === 'display') {
+      const bits = displayPinPoints(el).map((p) => (vPt(p) > LOGIC_HIGH / 2 ? 1 : 0));
+      readings[el.id] = { u: bits.reduce<number>((acc, b) => acc * 2 + b, 0), i: 0, p: 0, bits };
     } else if (el.type === 'pin') {
       readings[el.id] = { u: vPt(el.a), i: 0, p: 0 };
     } else if (!isLinkType(el.type) && el.type !== 'ground') {

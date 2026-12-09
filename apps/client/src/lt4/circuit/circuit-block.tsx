@@ -665,7 +665,11 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             <Tooltip label={t("Rotate (R)")} withArrow>
               <ActionIcon
                 variant="default"
-                disabled={!selectedEl || selectedEl.type === "chip"}
+                disabled={
+                  !selectedEl ||
+                  selectedEl.type === "chip" ||
+                  selectedEl.type === "display"
+                }
                 onClick={() =>
                   selectedEl &&
                   setElements(
@@ -1085,7 +1089,8 @@ function Readout(props: {
     el.type === "ammeter" ||
     el.type === "voltmeter" ||
     el.type === "wattmeter" ||
-    el.type === "logicout";
+    el.type === "logicout" ||
+    el.type === "display";
   if (props.metersOnly && !props.hidden && !meterLike) {
     return (
       <Text size="sm" className={classes.readout}>
@@ -1122,7 +1127,10 @@ function Readout(props: {
     el.type === "clock" ||
     isGateType(el.type);
   const parts: string[] = [];
-  if (isLogic)
+  if (el.type === "display") {
+    const bits = r.bits ?? [];
+    parts.push(`${t("Value")} ${r.u}`, `${t("Binary")} ${bits.join("")}`);
+  } else if (isLogic)
     parts.push(
       `U = ${formatSI(r.u, "V")}`,
       `${t("Level")} ${r.u > 2.5 ? "1" : "0"}`,

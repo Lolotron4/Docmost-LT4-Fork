@@ -31,6 +31,7 @@ export const TYPE_LABEL: Record<CircuitElType, string> = {
   logicin: "Logic input",
   clock: "Clock",
   logicout: "Logic probe",
+  display: "Decimal display",
   pin: "Chip pin",
   chip: "Chip",
 };
@@ -63,6 +64,8 @@ export function propLabel(type: CircuitElType, key: string): string {
       return "Inductance";
     case "In":
       return "Rated current";
+    case "bits":
+      return "Inputs (bits)";
     default:
       return key;
   }
@@ -74,7 +77,23 @@ export const PALETTE: { group: string; types: CircuitElType[] }[] = [
   { group: "Switches", types: ["switch", "button", "switch2", "fuse"] },
   { group: "Energy storage", types: ["capacitor", "inductor"] },
   { group: "Measuring devices", types: ["ammeter", "voltmeter", "wattmeter"] },
-  { group: "Logic", types: ["logicin", "clock", "logicout", "and", "or", "not", "nand", "nor", "xor", "xnor", "pin"] },
+  {
+    group: "Logic",
+    types: [
+      "logicin",
+      "clock",
+      "logicout",
+      "display",
+      "and",
+      "or",
+      "not",
+      "nand",
+      "nor",
+      "xor",
+      "xnor",
+      "pin",
+    ],
+  },
 ];
 
 export const EXAMPLE_LABEL: Record<string, string> = {
@@ -85,6 +104,7 @@ export const EXAMPLE_LABEL: Record<string, string> = {
   staircase: "Two-way switching",
   power: "Measuring power",
   and: "AND gate",
+  binary: "Binary to decimal",
   halfadder: "Half adder",
   chip7408: "7408 with power supply",
   empty: "Empty",

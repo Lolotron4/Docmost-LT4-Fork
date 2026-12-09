@@ -34,7 +34,7 @@ Im Bearbeiten-Modus hat der Block eine Werkzeugleiste:
   im Lesemodus auch durch Ziehen auf freier Fläche.
 - **Vollbild**: Knopf oben rechts im Block; die Schaltung füllt dann den ganzen Bildschirm, `Esc` beendet es.
 - **Beispiele**: Reihenschaltung, Parallelschaltung, LED mit Vorwiderstand, Kondensator laden,
-  Wechselschaltung, Leistung messen, UND-Gatter, Halbaddierer, 7408 mit Versorgung, Leer.
+  Wechselschaltung, Leistung messen, UND-Gatter, Binär → Dezimal, Halbaddierer, 7408 mit Versorgung, Leer.
 - **Einstellungen** (Zahnrad): Titel, Aufgabentext, Größe der Zeichenfläche, Stromfluss/Spannung/Werte
   anzeigen, Geschwindigkeit, Ausprobieren erlauben, Messwerte verbergen, Aufgaben.
 
@@ -62,8 +62,12 @@ mit sichtbarer Lösung möglich, damit niemand einfach selbst nachmisst.
 | Halbleiter | Diode, LED (5 Farben, Flussspannung, max. Strom) |
 | Energiespeicher | Kondensator, Spule |
 | Messgeräte | Amperemeter, Voltmeter, Leistungsmesser (mit Effektivwerten bei Wechselspannung) |
-| Logik | UND, ODER, NICHT, NAND, NOR, XOR, XNOR, Logikeingang, Takt, Logikausgang (Lampe) |
+| Logik | UND, ODER, NICHT, NAND, NOR, XOR, XNOR, Logikeingang, Takt, Logikausgang (Lampe), Dezimalanzeige (LCD) |
 | Bausteine | 7400, 7402, 7404, 7408, 7432, 7486 und eigene Bausteine |
+
+Die **Dezimalanzeige** hat 1 bis 8 Eingänge (höchstwertiges Bit oben, die Wertigkeit steht am Eingang)
+und zeigt die Zahl auf einem LCD mit 7-Segment-Ziffern – wahlweise dezimal, hexadezimal oder als BCD
+(je 4 Bit eine Ziffer, ungültige Tetraden als „E“). Beispiel: *Binär → Dezimal*.
 
 Logikgatter arbeiten mit 5 V (≥ 2,5 V gilt als 1). Ein Logikeingang ist ein Schalter zwischen 0 V und
 5 V, ein Logikausgang eine Anzeige-Lampe.

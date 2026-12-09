@@ -12,6 +12,7 @@ import {
   type CircuitResult,
   type Pt,
   CHIP_WIDTH,
+  DISPLAY_WIDTH,
   CIRCUIT_TYPES,
   chipDefFor,
   chipPinCount,
@@ -45,7 +46,8 @@ export function meterText(
   result: CircuitResult | null,
   hidden: boolean,
 ): string | undefined {
-  if (!isMeterType(el.type) && el.type !== "logicout") return undefined;
+  if (!isMeterType(el.type) && el.type !== "logicout" && el.type !== "display")
+    return undefined;
   if (hidden) return "?";
   const r = result?.readings[el.id];
   if (!r) return undefined;
@@ -59,7 +61,7 @@ export function meterText(
 }
 
 export function rotateElement(el: CircuitElement): CircuitElement {
-  if (el.type === "chip") return el;
+  if (el.type === "chip" || el.type === "display") return el;
   const dx = el.b[0] - el.a[0];
   const dy = el.b[1] - el.a[1];
   return { ...el, b: [el.a[0] - dy, el.a[1] + dx] };
@@ -288,6 +290,20 @@ export default function CircuitCanvas(props: {
       | "b"
       | null;
 
+    if (editable && tool.kind === "place" && tool.type === "display") {
+      e.preventDefault();
+      const el: CircuitElement = {
+        id: createElementId(),
+        type: "display",
+        a: p,
+        b: [p[0] + DISPLAY_WIDTH, p[1]],
+        v: { bits: 4 },
+      };
+      props.onChange([...props.elements, el]);
+      props.onSelect([el.id]);
+      props.onToolDone();
+      return;
+    }
     if (editable && tool.kind === "place") {
       e.preventDefault();
       const def = CIRCUIT_TYPES[tool.type];
@@ -744,7 +760,7 @@ export default function CircuitCanvas(props: {
         };
         if (el.type === "wattmeter") colors.c = colorAt(thirdPoint(el));
         const chipColors: Record<number, string> = {};
-        if (el.type === "chip")
+        if (el.type === "chip" || el.type === "display")
           terms.forEach((p, k) => (chipColors[k] = colorAt(p)));
         const label = props.labels[el.id] ?? "";
         const valueText =
@@ -755,7 +771,9 @@ export default function CircuitCanvas(props: {
               : elValueText(el);
         const hiddenReading =
           props.hideReadings &&
-          (isMeterType(el.type) || el.type === "logicout");
+          (isMeterType(el.type) ||
+            el.type === "logicout" ||
+            el.type === "display");
         return (
           <g
             key={el.id}
@@ -816,26 +834,29 @@ export default function CircuitCanvas(props: {
         ) : null,
       )}
       {dots}
-      {editable && selected && selected.type !== "chip" && (
-        <>
-          <circle
-            className={classes.handle}
-            data-handle="a"
-            cx={px(selected.a[0])}
-            cy={px(selected.a[1])}
-            r={5}
-          />
-          {!CIRCUIT_TYPES[selected.type].single && (
+      {editable &&
+        selected &&
+        selected.type !== "chip" &&
+        selected.type !== "display" && (
+          <>
             <circle
               className={classes.handle}
-              data-handle="b"
-              cx={px(selected.b[0])}
-              cy={px(selected.b[1])}
+              data-handle="a"
+              cx={px(selected.a[0])}
+              cy={px(selected.a[1])}
               r={5}
             />
-          )}
-        </>
-      )}
+            {!CIRCUIT_TYPES[selected.type].single && (
+              <circle
+                className={classes.handle}
+                data-handle="b"
+                cx={px(selected.b[0])}
+                cy={px(selected.b[1])}
+                r={5}
+              />
+            )}
+          </>
+        )}
       {drag?.mode === "box" && (
         <rect
           className={classes.selBox}

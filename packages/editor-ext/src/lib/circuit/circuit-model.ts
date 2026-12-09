@@ -37,6 +37,7 @@ export type CircuitElType =
   | 'logicin'
   | 'clock'
   | 'logicout'
+  | 'display'
   | 'pin'
   | 'chip';
 
@@ -240,6 +241,16 @@ export const CIRCUIT_TYPES: Record<CircuitElType, CircuitTypeDef> = {
     props: [{ key: 'f', label: 'Frequenz', unit: 'Hz', def: 1, min: 0.01, max: 1e6, main: true }],
   },
   logicout: { type: 'logicout', name: 'Logiksonde', prefix: 'Y', len: 2, single: true, props: [] },
+  display: {
+    type: 'display',
+    name: 'Dezimalanzeige',
+    prefix: 'LCD',
+    len: 6,
+    props: [
+      { key: 'bits', label: 'Bits', unit: '', def: 4, min: 1, max: 8 },
+      { key: 'mode', label: 'Anzeige', unit: '', def: 0, min: 0, max: 2 },
+    ],
+  },
   pin: { type: 'pin', name: 'Baustein-Pin', prefix: 'P', len: 2, single: true, props: [] },
   chip: {
     type: 'chip',
@@ -353,12 +364,47 @@ export function thirdPoint(el: CircuitElement): Pt {
 /** Alle Anschlusspunkte eines Bauteils */
 export function elTerminals(el: CircuitElement): Pt[] {
   if (el.pts) return el.pts;
+  if (el.type === 'display') return displayPinPoints(el);
   const t = CIRCUIT_TYPES[el.type];
   if (t?.single) return [el.a];
   if (el.type === 'chip') return chipPinPoints(el);
   if (isGateType(el.type)) return gateTerminals(el);
   if (el.type === 'switch2' || el.type === 'wattmeter') return [el.a, el.b, thirdPoint(el)];
   return [el.a, el.b];
+}
+
+/** Dezimalanzeige: Breite in Rasterpunkten */
+export const DISPLAY_WIDTH = 6;
+export const DISPLAY_MODES = ['Dezimal', 'Hexadezimal', 'BCD'] as const;
+
+/** Anzahl Eingänge (1…8) */
+export function displayBits(el: CircuitElement): number {
+  return Math.max(1, Math.min(8, Math.round(el.v?.bits ?? 4)));
+}
+
+/** Eingänge links untereinander, höchstwertiges Bit oben */
+export function displayPinPoints(el: CircuitElement): Pt[] {
+  const n = displayBits(el);
+  return Array.from({ length: n }, (_, k) => [el.a[0], el.a[1] + 2 * k] as Pt);
+}
+
+/** Anzeigetext aus den Bits (MSB zuerst) */
+export function displayText(el: CircuitElement, bits: number[]): string {
+  const n = bits.length;
+  const value = bits.reduce((acc, b) => acc * 2 + (b ? 1 : 0), 0);
+  const mode = Math.round(el.v?.mode ?? 0);
+  if (mode === 1) return value.toString(16).toUpperCase().padStart(Math.ceil(n / 4), '0');
+  if (mode === 2) {
+    // BCD: je 4 Bits eine Ziffer, ungültige Tetraden als „E“
+    const digits: string[] = [];
+    for (let end = n; end > 0; end -= 4) {
+      const start = Math.max(0, end - 4);
+      const v = bits.slice(start, end).reduce((acc, b) => acc * 2 + (b ? 1 : 0), 0);
+      digits.unshift(v > 9 ? 'E' : String(v));
+    }
+    return digits.join('');
+  }
+  return String(value).padStart(String(2 ** n - 1).length, ' ');
 }
 
 /** Gatter: Eingänge links (1 bzw. 2), Ausgang an b */
@@ -529,6 +575,7 @@ export function elValueText(el: CircuitElement): string {
   if (el.type === 'acsource') return `${formatSI(elValue(el, 'U'), 'V')} ~ ${formatSI(elValue(el, 'f'), 'Hz')}`;
   if (el.type === 'led') return LED_COLORS[Math.round(elValue(el, 'color'))]?.name ?? '';
   if (el.type === 'chip') return el.chip ?? '';
+  if (el.type === 'display') return `${displayBits(el)} Bit, ${DISPLAY_MODES[Math.round(elValue(el, 'mode'))] ?? ''}`;
   if (el.type === 'logicin') return elValue(el, 'on') >= 0.5 ? '1' : '0';
   const main = def.props.filter((p) => p.main);
   return main.map((p) => formatSI(elValue(el, p.key), p.unit)).join(' / ');

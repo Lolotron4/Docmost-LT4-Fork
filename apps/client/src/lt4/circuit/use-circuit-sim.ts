@@ -56,18 +56,32 @@ export function useCircuitSim(opts: {
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((entries) => setVisible(entries.some((e) => e.isIntersecting)), { rootMargin: "100px" });
+    const io = new IntersectionObserver(
+      (entries) => setVisible(entries.some((e) => e.isIntersecting)),
+      { rootMargin: "100px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [containerRef]);
 
   useEffect(() => {
     const hasAC = elements.some((e) => e.type === "acsource");
-    const dynamic = elements.some((e) => e.type === "capacitor" || e.type === "inductor" || e.type === "acsource");
-    const logic = elements.some((e) => isGateType(e.type) || e.type === "clock");
+    const dynamic = elements.some(
+      (e) =>
+        e.type === "capacitor" ||
+        e.type === "inductor" ||
+        e.type === "acsource",
+    );
+    const logic = elements.some(
+      (e) => isGateType(e.type) || e.type === "clock",
+    );
     let dtTarget = dynamic ? 2e-4 : logic ? 1e-3 : 0.02;
     if (hasAC) {
-      const fMax = Math.max(...elements.filter((e) => e.type === "acsource").map((e) => elValue(e, "f")));
+      const fMax = Math.max(
+        ...elements
+          .filter((e) => e.type === "acsource")
+          .map((e) => elValue(e, "f")),
+      );
       dtTarget = Math.min(dtTarget, 1 / (40 * Math.max(fMax, 1e-3)));
     }
     const clocks = elements.filter((e) => e.type === "clock");
@@ -82,7 +96,8 @@ export function useCircuitSim(opts: {
       const res = simulateCircuit(elements, s, { dt: 1e-9, controls });
       // Logikgatter dürfen sich auch im Stillstand einschwingen
       if (logic) {
-        for (let k = 0; k < 20; k++) simulateCircuit(elements, s, { dt: 1e-9, controls });
+        for (let k = 0; k < 20; k++)
+          simulateCircuit(elements, s, { dt: 1e-9, controls });
         stateRef.current.logic = s.logic;
         setResult(simulateCircuit(elements, s, { dt: 1e-9, controls }));
       } else setResult(res);
@@ -101,7 +116,8 @@ export function useCircuitSim(opts: {
       const n = Math.max(1, Math.min(MAX_STEPS, Math.ceil(simT / dtTarget)));
       const dt = simT / n || 1e-6;
       let res: CircuitResult | null = null;
-      for (let k = 0; k < n; k++) res = simulateCircuit(elements, stateRef.current, { dt, controls });
+      for (let k = 0; k < n; k++)
+        res = simulateCircuit(elements, stateRef.current, { dt, controls });
       if (res) {
         if (res.ok) {
           for (const [id, r] of Object.entries(res.readings)) {

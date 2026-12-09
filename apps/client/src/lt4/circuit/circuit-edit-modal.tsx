@@ -30,7 +30,9 @@ import {
   normalizeSciSaveMode,
 } from "@docmost/editor-ext";
 import type { LoadGroups } from "../science/sci-task";
-import SciTaskSettings, { type SciTaskSettingsValue } from "../science/sci-task-settings";
+import SciTaskSettings, {
+  type SciTaskSettingsValue,
+} from "../science/sci-task-settings";
 import { TYPE_LABEL, UNIT_CHOICES } from "./circuit-texts";
 
 const newId = () => "q" + Math.random().toString(36).slice(2, 8);
@@ -50,15 +52,23 @@ export default function CircuitEditModal(props: {
   const [prompt, setPrompt] = useState(attrs.prompt ?? "");
   const [width, setWidth] = useState<number>(Number(attrs.width) || 40);
   const [height, setHeight] = useState<number>(Number(attrs.height) || 22);
-  const [speed, setSpeed] = useState<string>(String(Number(attrs.speed) > 0 ? attrs.speed : 1));
+  const [speed, setSpeed] = useState<string>(
+    String(Number(attrs.speed) > 0 ? attrs.speed : 1),
+  );
   const [showCurrent, setShowCurrent] = useState(attrs.showCurrent !== false);
   const [showVoltage, setShowVoltage] = useState(attrs.showVoltage !== false);
   const [showValues, setShowValues] = useState(attrs.showValues !== false);
-  const [allowExplore, setAllowExplore] = useState(attrs.allowExplore !== false);
+  const [allowExplore, setAllowExplore] = useState(
+    attrs.allowExplore !== false,
+  );
   const [hideReadings, setHideReadings] = useState(!!attrs.hideReadings);
   const [taskMode, setTaskMode] = useState(!!attrs.taskMode);
-  const [questions, setQuestions] = useState<CircuitQuestion[]>(() => normalizeCircuitQuestions(attrs.questions));
-  const [tolerance, setTolerance] = useState(normalizeCircuitTolerance(attrs.tolerance));
+  const [questions, setQuestions] = useState<CircuitQuestion[]>(() =>
+    normalizeCircuitQuestions(attrs.questions),
+  );
+  const [tolerance, setTolerance] = useState(
+    normalizeCircuitTolerance(attrs.tolerance),
+  );
   const [settings, setSettings] = useState<SciTaskSettingsValue>({
     saveMode: normalizeSciSaveMode(attrs.saveMode),
     groupIds: Array.isArray(attrs.groupIds) ? attrs.groupIds : [],
@@ -69,26 +79,71 @@ export default function CircuitEditModal(props: {
   const valueEls = useMemo(
     () =>
       elements
-        .filter((e) => labels[e.id] && !["logicin", "logicout", "clock", "pin", "chip", "ground"].includes(e.type))
-        .map((e) => ({ value: e.id, label: `${labels[e.id]} – ${t(TYPE_LABEL[e.type])}` })),
+        .filter(
+          (e) =>
+            labels[e.id] &&
+            !["logicin", "logicout", "clock", "pin", "chip", "ground"].includes(
+              e.type,
+            ),
+        )
+        .map((e) => ({
+          value: e.id,
+          label: `${labels[e.id]} – ${t(TYPE_LABEL[e.type])}`,
+        })),
     [elements, labels],
   );
   const probeEls = useMemo(
-    () => elements.filter((e) => e.type === "logicout").map((e) => ({ value: e.id, label: `${labels[e.id]} – ${t(TYPE_LABEL[e.type])}` })),
+    () =>
+      elements
+        .filter((e) => e.type === "logicout")
+        .map((e) => ({
+          value: e.id,
+          label: `${labels[e.id]} – ${t(TYPE_LABEL[e.type])}`,
+        })),
     [elements, labels],
   );
-  const setQ = (id: string, patch: Partial<CircuitQuestion>) => setQuestions((qs) => qs.map((q) => (q.id === id ? { ...q, ...patch } : q)));
+  const setQ = (id: string, patch: Partial<CircuitQuestion>) =>
+    setQuestions((qs) => qs.map((q) => (q.id === id ? { ...q, ...patch } : q)));
 
   return (
-    <Modal opened={props.opened} onClose={props.onClose} title={t("Circuit simulator")} size="xl">
+    <Modal
+      opened={props.opened}
+      onClose={props.onClose}
+      title={t("Circuit simulator")}
+      size="xl"
+    >
       <Stack gap="sm">
-        <TextInput label={t("Title")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} maxLength={120} />
-        <Textarea label={t("Instructions for readers")} value={prompt} onChange={(e) => setPrompt(e.currentTarget.value)} autosize minRows={2} maxRows={6} />
+        <TextInput
+          label={t("Title")}
+          value={title}
+          onChange={(e) => setTitle(e.currentTarget.value)}
+          maxLength={120}
+        />
+        <Textarea
+          label={t("Instructions for readers")}
+          value={prompt}
+          onChange={(e) => setPrompt(e.currentTarget.value)}
+          autosize
+          minRows={2}
+          maxRows={6}
+        />
 
         <Fieldset legend={t("Display")}>
           <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">
-            <NumberInput label={t("Width (grid points)")} value={width} min={8} max={120} onChange={(v) => setWidth(Number(v) || 40)} />
-            <NumberInput label={t("Height (grid points)")} value={height} min={8} max={120} onChange={(v) => setHeight(Number(v) || 22)} />
+            <NumberInput
+              label={t("Width (grid points)")}
+              value={width}
+              min={8}
+              max={120}
+              onChange={(v) => setWidth(Number(v) || 40)}
+            />
+            <NumberInput
+              label={t("Height (grid points)")}
+              value={height}
+              min={8}
+              max={120}
+              onChange={(v) => setHeight(Number(v) || 22)}
+            />
             <Select
               label={t("Simulation speed")}
               value={speed}
@@ -105,9 +160,21 @@ export default function CircuitEditModal(props: {
             />
           </SimpleGrid>
           <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" mt="sm">
-            <Switch label={t("Show current flow")} checked={showCurrent} onChange={(e) => setShowCurrent(e.currentTarget.checked)} />
-            <Switch label={t("Colour voltages")} checked={showVoltage} onChange={(e) => setShowVoltage(e.currentTarget.checked)} />
-            <Switch label={t("Show labels and values")} checked={showValues} onChange={(e) => setShowValues(e.currentTarget.checked)} />
+            <Switch
+              label={t("Show current flow")}
+              checked={showCurrent}
+              onChange={(e) => setShowCurrent(e.currentTarget.checked)}
+            />
+            <Switch
+              label={t("Colour voltages")}
+              checked={showVoltage}
+              onChange={(e) => setShowVoltage(e.currentTarget.checked)}
+            />
+            <Switch
+              label={t("Show labels and values")}
+              checked={showValues}
+              onChange={(e) => setShowValues(e.currentTarget.checked)}
+            />
           </SimpleGrid>
         </Fieldset>
 
@@ -125,16 +192,24 @@ export default function CircuitEditModal(props: {
             />
           </SimpleGrid>
           <Text size="xs" c="dimmed" mt={6}>
-            {t("Switches, push buttons and adjustable resistors can always be operated by readers.")}
+            {t(
+              "Switches, push buttons and adjustable resistors can always be operated by readers.",
+            )}
           </Text>
         </Fieldset>
 
-        <Switch label={t("Task mode: readers calculate values")} checked={taskMode} onChange={(e) => setTaskMode(e.currentTarget.checked)} />
+        <Switch
+          label={t("Task mode: readers calculate values")}
+          checked={taskMode}
+          onChange={(e) => setTaskMode(e.currentTarget.checked)}
+        />
         {taskMode && (
           <Fieldset legend={t("Tasks")}>
             <Stack gap="xs">
               <Text size="xs" c="dimmed">
-                {t("The solutions are calculated by the simulator from the saved circuit (switch positions as saved, capacitors charged).")}
+                {t(
+                  "The solutions are calculated by the simulator from the saved circuit (switch positions as saved, capacitors charged).",
+                )}
               </Text>
               {questions.map((q, i) => (
                 <Group key={q.id} gap="xs" align="flex-end" wrap="wrap">
@@ -153,7 +228,15 @@ export default function CircuitEditModal(props: {
                       { value: "logic", label: t("Logic level") },
                       { value: "truth", label: t("Truth table") },
                     ]}
-                    onChange={(v) => v && setQ(q.id, { kind: v as CircuitQuestion["kind"], ...(v === "value" ? { q: q.q ?? "U", unit: q.unit ?? "V" } : {}) })}
+                    onChange={(v) =>
+                      v &&
+                      setQ(q.id, {
+                        kind: v as CircuitQuestion["kind"],
+                        ...(v === "value"
+                          ? { q: q.q ?? "U", unit: q.unit ?? "V" }
+                          : {}),
+                      })
+                    }
                   />
                   {q.kind !== "truth" && (
                     <Select
@@ -182,7 +265,13 @@ export default function CircuitEditModal(props: {
                           { value: "P", label: t("Power P") },
                           { value: "R", label: t("Resistance R") },
                         ]}
-                        onChange={(v) => v && setQ(q.id, { q: v as CircuitQuantity, unit: CIRCUIT_QUANTITY_UNIT[v as CircuitQuantity] })}
+                        onChange={(v) =>
+                          v &&
+                          setQ(q.id, {
+                            q: v as CircuitQuantity,
+                            unit: CIRCUIT_QUANTITY_UNIT[v as CircuitQuantity],
+                          })
+                        }
                       />
                       <Autocomplete
                         size="xs"
@@ -201,23 +290,63 @@ export default function CircuitEditModal(props: {
                     label={t("Text (optional)")}
                     value={q.text ?? ""}
                     maxLength={300}
-                    onChange={(e) => setQ(q.id, { text: e.currentTarget.value })}
+                    onChange={(e) =>
+                      setQ(q.id, { text: e.currentTarget.value })
+                    }
                   />
-                  <ActionIcon variant="subtle" color="red" mb={4} onClick={() => setQuestions((qs) => qs.filter((x) => x.id !== q.id))} aria-label={t("Delete")}>
+                  <ActionIcon
+                    variant="subtle"
+                    color="red"
+                    mb={4}
+                    onClick={() =>
+                      setQuestions((qs) => qs.filter((x) => x.id !== q.id))
+                    }
+                    aria-label={t("Delete")}
+                  >
                     <IconTrash size={16} />
                   </ActionIcon>
                 </Group>
               ))}
               <Group gap="xs">
-                <Button size="xs" variant="light" leftSection={<IconPlus size={14} />} onClick={() => setQuestions((qs) => [...qs, { id: newId(), kind: "value", q: "I", unit: "mA" }])}>
+                <Button
+                  size="xs"
+                  variant="light"
+                  leftSection={<IconPlus size={14} />}
+                  onClick={() =>
+                    setQuestions((qs) => [
+                      ...qs,
+                      { id: newId(), kind: "value", q: "I", unit: "mA" },
+                    ])
+                  }
+                >
                   {t("Add value")}
                 </Button>
                 {probeEls.length > 0 && (
                   <>
-                    <Button size="xs" variant="light" leftSection={<IconPlus size={14} />} onClick={() => setQuestions((qs) => [...qs, { id: newId(), kind: "logic" }])}>
+                    <Button
+                      size="xs"
+                      variant="light"
+                      leftSection={<IconPlus size={14} />}
+                      onClick={() =>
+                        setQuestions((qs) => [
+                          ...qs,
+                          { id: newId(), kind: "logic" },
+                        ])
+                      }
+                    >
                       {t("Add logic level")}
                     </Button>
-                    <Button size="xs" variant="light" leftSection={<IconPlus size={14} />} onClick={() => setQuestions((qs) => [...qs, { id: newId(), kind: "truth" }])}>
+                    <Button
+                      size="xs"
+                      variant="light"
+                      leftSection={<IconPlus size={14} />}
+                      onClick={() =>
+                        setQuestions((qs) => [
+                          ...qs,
+                          { id: newId(), kind: "truth" },
+                        ])
+                      }
+                    >
                       {t("Add truth table")}
                     </Button>
                   </>
@@ -236,7 +365,14 @@ export default function CircuitEditModal(props: {
             </Stack>
           </Fieldset>
         )}
-        {taskMode && <SciTaskSettings value={settings} onChange={setSettings} loadGroups={props.loadGroups} opened={props.opened} />}
+        {taskMode && (
+          <SciTaskSettings
+            value={settings}
+            onChange={setSettings}
+            loadGroups={props.loadGroups}
+            opened={props.opened}
+          />
+        )}
 
         <Group justify="flex-end" mt="xs">
           <Button variant="default" onClick={props.onClose}>

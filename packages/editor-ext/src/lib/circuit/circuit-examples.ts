@@ -154,6 +154,23 @@ const EXAMPLES: Record<string, () => CircuitExample> = {
     width: 32,
     height: 16,
   }),
+  binary: () => ({
+    id: 'binary',
+    name: 'Binär → Dezimal',
+    group: 'logic',
+    title: 'Dualzahlen',
+    elements: build((add, wire) => {
+      // vier Logikeingänge (2³ … 2⁰) auf eine Dezimalanzeige
+      ['D3', 'D2', 'D1', 'D0'].forEach((label, k) => {
+        const y = 6 + 2 * k;
+        add('logicin', [12, y], [10, y], { label });
+        wire([12, y], [22, y]);
+      });
+      add('display', [22, 6], [28, 6], { v: { bits: 4, mode: 0 } });
+    }),
+    width: 36,
+    height: 18,
+  }),
   halfadder: () => ({
     id: 'halfadder',
     name: 'Halbaddierer',

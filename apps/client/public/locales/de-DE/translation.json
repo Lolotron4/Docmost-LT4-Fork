@@ -5477,5 +5477,12 @@
   "Use the measuring devices": "Miss mit den Messgeräten",
   "Reset zoom (Ctrl + mouse wheel zooms)": "Zoom zurücksetzen (Strg + Mausrad zoomt)",
   "{{count}} components selected: drag or arrow keys move, Ctrl+C/X/V copies, Del deletes": "{{count}} Bauteile ausgewählt: ziehen oder Pfeiltasten verschiebt, Strg+C/X/V kopiert, Entf löscht",
-  "Exit full screen (Esc)": "Vollbild beenden (Esc)"
+  "Exit full screen (Esc)": "Vollbild beenden (Esc)",
+  "Decimal display": "Dezimalanzeige (LCD)",
+  "Inputs (bits)": "Eingänge (Bits)",
+  "Decimal": "Dezimal",
+  "Hexadecimal": "Hexadezimal",
+  "BCD (4 bits per digit)": "BCD (4 Bit je Ziffer)",
+  "Binary": "Binär",
+  "Binary to decimal": "Binär → Dezimal"
 }

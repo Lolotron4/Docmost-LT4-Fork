@@ -5,11 +5,16 @@ import type { ChipLibraryApi, ChipLibraryItem } from "./circuit-block";
 
 export const webChipLibrary: ChipLibraryApi = {
   list: async () => {
-    const res = await api.post<{ items: ChipLibraryItem[] }>("/circuit-chips/list");
+    const res = await api.post<{ items: ChipLibraryItem[] }>(
+      "/circuit-chips/list",
+    );
     return res.data.items;
   },
   save: async (input) => {
-    const res = await api.post<{ id: string; definition: any }>("/circuit-chips/create", input);
+    const res = await api.post<{ id: string; definition: any }>(
+      "/circuit-chips/create",
+      input,
+    );
     return res.data.definition;
   },
   remove: async (id) => {
