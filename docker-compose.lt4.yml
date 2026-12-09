@@ -40,6 +40,14 @@
 #   LT4_VAPID_PUBLIC_KEY / LT4_VAPID_PRIVATE_KEY  Eigene VAPID-Schlüssel für Web Push. Leer = beim
 #                  ersten Gebrauch automatisch erzeugt und in der Datenbank gespeichert.
 #   LT4_VAPID_SUBJECT  Kontakt für die Push-Dienste (mailto:… oder https://…), Standard APP_URL
+#   LT4_LOGIN_IP_LIMIT / LT4_LOGIN_ACCOUNT_LIMIT  Login-Versuche pro Minute je IP (Standard 60)
+#                  bzw. je IP + Konto (Standard 10). LT4_LOGIN_LOCK_ATTEMPTS / _MINUTES: Kontosperre
+#                  nach so vielen falschen Passwörtern (Standard 20, 0 = aus) für so viele Minuten (15).
+#   LT4_TRUSTED_PROXIES  Welchen Proxys X-Forwarded-For geglaubt wird (Standard: alle privaten Netze).
+#                  Anleitung: docs/lt4/login-drosselung.md
+#   MAIL_DRIVER    smtp (oder postmark), sonst landen Mails (Passwort vergessen, Einladungen) nur im
+#                  Container-Log. Dazu MAIL_FROM_ADDRESS, MAIL_FROM_NAME, SMTP_HOST, SMTP_PORT,
+#                  SMTP_USERNAME, SMTP_PASSWORD, SMTP_SECURE (true bei Port 465), SMTP_IGNORETLS.
 #
 # Optional, Integrationen (Linkvorschauen, Anleitung: docs/lt4/integrationen.md):
 #   INTEGRATION_GITHUB_CLIENT_ID / INTEGRATION_GITHUB_CLIENT_SECRET  GitHub-OAuth-App (für private Repos)
@@ -88,6 +96,22 @@ services:
       LT4_VAPID_PUBLIC_KEY: ${LT4_VAPID_PUBLIC_KEY:-}
       LT4_VAPID_PRIVATE_KEY: ${LT4_VAPID_PRIVATE_KEY:-}
       LT4_VAPID_SUBJECT: ${LT4_VAPID_SUBJECT:-}
+      LT4_LOGIN_IP_LIMIT: ${LT4_LOGIN_IP_LIMIT:-60}
+      LT4_LOGIN_ACCOUNT_LIMIT: ${LT4_LOGIN_ACCOUNT_LIMIT:-10}
+      LT4_LOGIN_LOCK_ATTEMPTS: ${LT4_LOGIN_LOCK_ATTEMPTS:-20}
+      LT4_LOGIN_LOCK_MINUTES: ${LT4_LOGIN_LOCK_MINUTES:-15}
+      LT4_TRUSTED_PROXIES: ${LT4_TRUSTED_PROXIES:-}
+      # E-Mail (Passwort vergessen, Einladungen). Ohne MAIL_DRIVER=smtp werden Mails nur ins Log geschrieben.
+      MAIL_DRIVER: ${MAIL_DRIVER:-log}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-LT4-Docs}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_IGNORETLS: ${SMTP_IGNORETLS:-false}
+      POSTMARK_TOKEN: ${POSTMARK_TOKEN:-}
     expose:
       - "3000"
     restart: unless-stopped

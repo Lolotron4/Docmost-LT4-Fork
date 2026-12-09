@@ -29,12 +29,39 @@ const CLOUDFLARE_RANGES = [
   '2c0f:f248::/32',
 ];
 
-const isTrustedProxy = proxyAddr.compile([
+const DEFAULT_TRUSTED_PROXIES = [
   'loopback',
   'linklocal',
   'uniquelocal',
   '100.64.0.0/10',
-]);
+];
+
+// LT4-Fork: LT4_TRUSTED_PROXIES (Komma-Liste aus IPs, CIDR-Netzen oder
+// loopback/linklocal/uniquelocal) legt fest, welchen Proxys der Server die
+// X-Forwarded-For-Angabe glaubt. Ohne Angabe gelten alle privaten Netze.
+// Enger gefasst (z. B. nur das Docker-Netz des Reverse-Proxys) kann ein
+// Gerät im eigenen LAN seine IP nicht mehr per Header fälschen.
+export function parseTrustedProxies(raw: string | undefined): string[] {
+  const list = String(raw ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (list.length === 0) return DEFAULT_TRUSTED_PROXIES;
+  try {
+    proxyAddr.compile(list);
+    return list;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `LT4_TRUSTED_PROXIES ungültig (${(error as Error).message}), nutze Standard.`,
+    );
+    return DEFAULT_TRUSTED_PROXIES;
+  }
+}
+
+const isTrustedProxy = proxyAddr.compile(
+  parseTrustedProxies(process.env.LT4_TRUSTED_PROXIES),
+);
 
 const cloudflareEdges = new BlockList();
 for (const range of CLOUDFLARE_RANGES) {

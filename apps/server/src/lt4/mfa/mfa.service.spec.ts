@@ -56,7 +56,13 @@ function setup(row?: any) {
     createForUser: () => ({ cannot: () => false }),
   };
   const audit: any = { log: jest.fn(), setActorId: jest.fn() };
-  const service = new MfaService(db, userRepo, sessionService, tokenService, env, ability, cache, audit);
+  const loginGuard: any = {
+    assertNotLocked: jest.fn(),
+    registerFailure: jest.fn(),
+    registerSuccess: jest.fn(),
+    record: jest.fn(),
+  };
+  const service = new MfaService(db, userRepo, sessionService, tokenService, env, ability, cache, audit, loginGuard);
   return { service, updates, userRepo, tokenService, sessionService, cache };
 }
 

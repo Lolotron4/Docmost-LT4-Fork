@@ -1,6 +1,7 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
 // Anmeldung über einen LDAP-Verzeichnisdienst (z. B. OpenLDAP, Active Directory,
 // Univention/IServ-LDAP). Nutzt ldapts (MIT) und die Spalten ldap_* aus dem Core-Schema.
+import { isUsernameTaken } from '../accounts/username-store';
 import {
   BadRequestException,
   ForbiddenException,
@@ -25,6 +26,7 @@ import {
   WorkspaceCaslSubject,
 } from '../../core/casl/interfaces/workspace-ability.type';
 import { isUserDisabled } from '../../common/helpers';
+import { LoginGuardService } from '../login-guard/login-guard.service';
 import { MfaService } from '../mfa/mfa.service';
 import {
   decryptClientSecret,
@@ -86,6 +88,7 @@ export class LdapService {
     private readonly userRepo: UserRepo,
     private readonly signupService: SignupService,
     private readonly mfaService: MfaService,
+    private readonly loginGuard: LoginGuardService,
   ) {}
 
   // ------------------------------------------------------------ Verwaltung
@@ -219,7 +222,10 @@ export class LdapService {
     try {
       entry = await this.authenticate(cfg, username, password);
     } catch (err: any) {
-      if (err instanceof UnauthorizedException) throw err;
+      if (err instanceof UnauthorizedException) {
+        await this.loginGuard.record(username, false);
+        throw err;
+      }
       this.logger.warn(`LDAP-Anmeldung fehlgeschlagen: ${this.describeError(err)}`);
       throw new BadRequestException('The directory server could not be reached. Please try again later.');
     }
@@ -232,6 +238,7 @@ export class LdapService {
       throw err;
     }
 
+    await this.loginGuard.record(username, true);
     const mfa = await this.mfaService.startSecondFactor(user.id, workspace, res);
     if (mfa?.userHasMfa) return { userHasMfa: true };
     if (mfa?.requiresMfaSetup) return { requiresMfaSetup: true };
@@ -392,7 +399,12 @@ export class LdapService {
     const base = usernameBase({ username: entry.username, name: entry.name } as any);
     for (let i = 0; i < 50; i++) {
       const candidate = placeholderEmail(i === 0 ? base : `${base}${i + 1}`);
-      if (!(await this.userRepo.findByEmail(candidate, workspaceId))) return candidate;
+      if (
+        !(await this.userRepo.findByEmail(candidate, workspaceId)) &&
+        !(await isUsernameTaken(this.db, workspaceId, candidate.split('@')[0]))
+      ) {
+        return candidate;
+      }
     }
     return placeholderEmail(`${base}.${randomBytes(3).toString('hex')}`);
   }

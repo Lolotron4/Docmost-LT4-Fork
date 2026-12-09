@@ -59,6 +59,15 @@ export function ForgotPasswordForm() {
             <Text>
               {t(
                 "A password reset link has been sent to your email. Please check your inbox.",
+              )}{" "}
+              {t("If no email arrives within a few minutes, ask an admin to set a new password for you.")}
+            </Text>
+          )}
+
+          {!isTokenSent && (
+            <Text size="xs" c="dimmed" mt="sm">
+              {t(
+                "Account without an email address (username only)? Ask an admin or your teacher to set a new password for you.",
               )}
             </Text>
           )}

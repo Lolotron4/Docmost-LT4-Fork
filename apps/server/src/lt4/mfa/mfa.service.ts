@@ -49,6 +49,9 @@ import {
   TOTP_PERIOD,
   validateTotp,
 } from './mfa.util';
+import { LoginGuardService } from '../login-guard/login-guard.service';
+import { isUsernameEmail } from '../accounts/username';
+import { findUserIdByExtraUsername } from '../accounts/username-store';
 
 export const MFA_COOKIE = 'mfaToken';
 const MAX_FAILED_ATTEMPTS = 5;
@@ -79,6 +82,7 @@ export class MfaService {
     private readonly workspaceAbility: WorkspaceAbilityFactory,
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
+    private readonly loginGuard: LoginGuardService,
   ) {}
 
   // ---------------------------------------------------------------- Login
@@ -93,14 +97,33 @@ export class MfaService {
     workspace: Workspace,
     res: FastifyReply,
   ): Promise<{ authToken: string } | MfaLoginState> {
-    const user = await this.userRepo.findByEmail(
+    let user = await this.userRepo.findByEmail(
       loginInput.email,
       workspace.id,
       { includePassword: true, includeUserMfa: true },
     );
+    // LT4-Fork: Benutzername eines Kontos mit E-Mail (lt4_usernames).
+    if (!user && isUsernameEmail(loginInput.email)) {
+      const userId = await findUserIdByExtraUsername(
+        this.db,
+        workspace.id,
+        loginInput.email.split('@')[0],
+      );
+      if (userId) {
+        user = await this.userRepo.findById(userId, workspace.id, {
+          includePassword: true,
+          includeUserMfa: true,
+        });
+      }
+    }
+
+    // LT4-Fork: Kontosperre nach zu vielen falschen Passwörtern (lt4/login-guard).
+    // Gilt auch für unbekannte Konten, damit das Verhalten nichts verrät.
+    await this.loginGuard.assertNotLocked(workspace.id, loginInput.email);
 
     const errorMessage = 'Email or password does not match';
     if (!user || isUserDisabled(user)) {
+      await this.loginGuard.registerFailure(workspace.id, loginInput.email);
       throw new UnauthorizedException(errorMessage);
     }
     const isPasswordMatch = await comparePasswordHash(
@@ -108,8 +131,10 @@ export class MfaService {
       user.password,
     );
     if (!isPasswordMatch) {
+      await this.loginGuard.registerFailure(workspace.id, loginInput.email);
       throw new UnauthorizedException(errorMessage);
     }
+    await this.loginGuard.registerSuccess(workspace.id, loginInput.email);
 
     throwIfEmailNotVerified({
       isCloud: this.environmentService.isCloud(),

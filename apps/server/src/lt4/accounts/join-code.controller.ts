@@ -112,6 +112,7 @@ export class JoinCodeController {
     return this.joinCodeService.revoke(user, workspace, dto.id);
   }
 
+  @SkipThrottle({ [AUTH_THROTTLER]: true })
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Post('set-member-password')

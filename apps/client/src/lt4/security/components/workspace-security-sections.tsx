@@ -12,6 +12,7 @@ import api from "@/lib/api-client";
 import { workspaceAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { updateWorkspace } from "@/features/workspace/services/workspace-service.ts";
 import { ShareLinkPolicySection } from "@/lt4/share-guard/share-link-policy-section.tsx";
+import { LoginGuardSection } from "@/lt4/login-guard/login-guard-section.tsx";
 
 export type PasswordPolicy = {
   minLength: number;
@@ -169,6 +170,49 @@ function DataSection() {
   );
 }
 
+type AccountPolicy = { preventEmailRemoval: boolean };
+
+function AccountPolicySection() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ["lt4-account-policy"],
+    queryFn: async () => (await api.post<AccountPolicy>("/security-settings/account-policy")).data,
+  });
+  const [busy, setBusy] = useState(false);
+  if (!data) return null;
+
+  const toggle = async (preventEmailRemoval: boolean) => {
+    setBusy(true);
+    try {
+      const res = await api.post<AccountPolicy>("/security-settings/account-policy/update", { preventEmailRemoval });
+      queryClient.setQueryData(["lt4-account-policy"], res.data);
+      notifications.show({ message: t("Saved") });
+    } catch (err) {
+      notifications.show({ message: t(errorMessage(err) ?? "Error"), color: "red" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Group justify="space-between" wrap="nowrap" gap="xl">
+      <div>
+        <Text size="md">{t("Members cannot remove their email address")}</Text>
+        <Text size="sm" c="dimmed">
+          {t("Members with an email address keep it. They can still change it or add a username.")}
+        </Text>
+      </div>
+      <Switch
+        checked={data.preventEmailRemoval}
+        disabled={busy}
+        onChange={(e) => toggle(e.currentTarget.checked)}
+        aria-label={t("Members cannot remove their email address")}
+      />
+    </Group>
+  );
+}
+
 export function WorkspaceSecuritySections() {
   return (
     <>
@@ -177,7 +221,11 @@ export function WorkspaceSecuritySections() {
       <Divider my="xl" />
       <DataSection />
       <Divider my="xl" />
+      <AccountPolicySection />
+      <Divider my="xl" />
       <ShareLinkPolicySection />
+      <Divider my="xl" />
+      <LoginGuardSection />
     </>
   );
 }

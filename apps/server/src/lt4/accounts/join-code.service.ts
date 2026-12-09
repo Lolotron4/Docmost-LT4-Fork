@@ -41,6 +41,7 @@ import {
   UpdateJoinCodeGroupsDto,
 } from './accounts.dto';
 import { isUsernameEmail, usernameToEmail } from './username';
+import { isUsernameTaken } from './username-store';
 import { assertPasswordPolicy } from '../security/password-policy';
 
 // Ohne verwechselbare Zeichen (0/O, 1/I/L).
@@ -228,7 +229,10 @@ export class JoinCodeService {
         ? usernameToEmail(dto.username)
         : dto.email.trim();
 
-    const existing = await this.userRepo.findByEmail(email, workspace.id);
+    const existing =
+      (await this.userRepo.findByEmail(email, workspace.id)) ||
+      (dto.method === 'username' &&
+        (await isUsernameTaken(this.db, workspace.id, dto.username)));
     if (existing) {
       throw new BadRequestException(
         dto.method === 'username'
