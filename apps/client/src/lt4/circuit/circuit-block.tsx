@@ -6,7 +6,18 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NodeViewWrapper } from "@tiptap/react";
-import { ActionIcon, Badge, Button, Group, Menu, Select, Slider, Text, Tooltip } from "@mantine/core";
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  Group,
+  Menu,
+  Select,
+  Slider,
+  Text,
+  Tooltip,
+  UnstyledButton,
+} from "@mantine/core";
 import {
   IconArrowBackUp,
   IconCheck,
@@ -26,6 +37,8 @@ import {
   IconTemplate,
   IconTestPipe,
   IconTrash,
+  IconZoomIn,
+  IconZoomOut,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -53,9 +66,20 @@ import {
   switchClosed,
   checkCircuitAnswer,
 } from "@docmost/editor-ext";
-import { type SciBlockProps, clsx, useEditDialog, useEditable } from "../science/sci-task";
+import {
+  type SciBlockProps,
+  clsx,
+  useEditDialog,
+  useEditable,
+} from "../science/sci-task";
 import sciClasses from "../science/science.module.css";
-import CircuitCanvas, { type CircuitTool, rotateElement } from "./circuit-canvas";
+import CircuitCanvas, {
+  type CircuitTool,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  rotateElement,
+  zoomStep,
+} from "./circuit-canvas";
 import CircuitEditModal from "./circuit-edit-modal";
 import CircuitElementPanel from "./circuit-element-panel";
 import CircuitTaskList from "./circuit-task-list";
@@ -76,7 +100,14 @@ export type ChipLibraryItem = {
 /** Gemeinsame Bibliothek eigener Bausteine (Web: Server, App: Gerät) */
 export type ChipLibraryApi = {
   list: () => Promise<ChipLibraryItem[]>;
-  save: (input: { name: string; description: string; definition: { elements: CircuitElement[]; chips: Record<string, CircuitChipDef> } }) => Promise<CircuitChipDef>;
+  save: (input: {
+    name: string;
+    description: string;
+    definition: {
+      elements: CircuitElement[];
+      chips: Record<string, CircuitChipDef>;
+    };
+  }) => Promise<CircuitChipDef>;
   remove: (id: string) => Promise<void>;
   /** Hinweis, wo gespeichert wird */
   scopeHint?: string;
@@ -93,33 +124,62 @@ const SPEEDS = [
 ];
 
 export default function CircuitBlock(props: CircuitBlockProps) {
-  const { node, editor, updateAttributes, selected, canControl, task, library } = props;
+  const {
+    node,
+    editor,
+    updateAttributes,
+    selected,
+    canControl,
+    task,
+    library,
+  } = props;
   const { t } = useTranslation();
   const attrs = node.attrs as CircuitAttributes;
   const blockId = attrs.circuitId || "";
   const editing = useEditable(editor);
-  const [editOpen, setEditOpen] = useEditDialog(editor, "circuit", blockId, editing);
+  const [editOpen, setEditOpen] = useEditDialog(
+    editor,
+    "circuit",
+    blockId,
+    editing,
+  );
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const storedElements = useMemo(() => normalizeElements(attrs.elements), [attrs.elements]);
+  const storedElements = useMemo(
+    () => normalizeElements(attrs.elements),
+    [attrs.elements],
+  );
   const storedChips = useMemo(() => normalizeChips(attrs.chips), [attrs.chips]);
 
   // Lesende probieren an einer eigenen Kopie
   const [explore, setExplore] = useState(false);
-  const [localElements, setLocalElements] = useState<CircuitElement[] | null>(null);
-  const [localChips, setLocalChips] = useState<Record<string, CircuitChipDef>>({});
-  const elements = !editing && explore && localElements ? localElements : storedElements;
-  const chips = useMemo(() => ({ ...storedChips, ...localChips }), [storedChips, localChips]);
+  const [localElements, setLocalElements] = useState<CircuitElement[] | null>(
+    null,
+  );
+  const [localChips, setLocalChips] = useState<Record<string, CircuitChipDef>>(
+    {},
+  );
+  const elements =
+    !editing && explore && localElements ? localElements : storedElements;
+  const chips = useMemo(
+    () => ({ ...storedChips, ...localChips }),
+    [storedChips, localChips],
+  );
   const structureEditable = editing || (explore && attrs.allowExplore);
 
   const [controls, setControls] = useState<CircuitControls>({});
   const [running, setRunning] = useState(true);
-  const [speed, setSpeed] = useState<number>(Number(attrs.speed) > 0 ? Number(attrs.speed) : 1);
+  const [speed, setSpeed] = useState<number>(
+    Number(attrs.speed) > 0 ? Number(attrs.speed) : 1,
+  );
   useEffect(() => {
     if (Number(attrs.speed) > 0) setSpeed(Number(attrs.speed));
   }, [attrs.speed]);
   const [tool, setTool] = useState<CircuitTool>({ kind: "select" });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const selectedId = selectedIds.length === 1 ? selectedIds[0] : null;
+  const setSelectedId = (id: string | null) => setSelectedIds(id ? [id] : []);
+  const [zoom, setZoom] = useState(1);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [showSolution, setShowSolution] = useState(false);
   const [saveChipOpen, setSaveChipOpen] = useState(false);
@@ -133,14 +193,26 @@ export default function CircuitBlock(props: CircuitBlockProps) {
     if (!editing) setTool({ kind: "select" });
   }, [editing]);
 
-  const flat = useMemo(() => flattenCircuit(elements, chips), [elements, chips]);
-  const { result, time, phases, reset } = useCircuitSim({ elements: flat, controls, speed, running, containerRef });
+  const flat = useMemo(
+    () => flattenCircuit(elements, chips),
+    [elements, chips],
+  );
+  const { result, time, phases, reset } = useCircuitSim({
+    elements: flat,
+    controls,
+    speed,
+    running,
+    containerRef,
+  });
   const labels = useMemo(() => circuitLabels(elements), [elements]);
 
   const seeSolutions = showSolution || task.solutionOnly;
   const readingsHidden = !!attrs.hideReadings && !canControl && !seeSolutions;
 
-  const setElements = (next: CircuitElement[], extraChips?: Record<string, CircuitChipDef>) => {
+  const setElements = (
+    next: CircuitElement[],
+    extraChips?: Record<string, CircuitChipDef>,
+  ) => {
     history.current.push(elements);
     if (history.current.length > 60) history.current.shift();
     if (editing) {
@@ -162,15 +234,34 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   const toggle = (el: CircuitElement) => {
     if (el.type === "switch" || el.type === "logicin") {
       const key = el.type === "switch" ? "closed" : "on";
-      const cur = el.type === "switch" ? switchClosed(el, controls) : (controls.switches?.[el.id] ?? el.v?.on ?? 0) >= 0.5;
+      const cur =
+        el.type === "switch"
+          ? switchClosed(el, controls)
+          : (controls.switches?.[el.id] ?? el.v?.on ?? 0) >= 0.5;
       const next = cur ? 0 : 1;
-      setControls((c) => ({ ...c, switches: { ...c.switches, [el.id]: next } }));
+      setControls((c) => ({
+        ...c,
+        switches: { ...c.switches, [el.id]: next },
+      }));
       // Ausgangsstellung speichern, wenn die Schaltung bearbeitet wird
-      if (editing) setElements(elements.map((x) => (x.id === el.id ? { ...x, v: { ...x.v, [key]: next } } : x)));
+      if (editing)
+        setElements(
+          elements.map((x) =>
+            x.id === el.id ? { ...x, v: { ...x.v, [key]: next } } : x,
+          ),
+        );
     } else if (el.type === "switch2") {
       const next = switch2Pos(el, controls) ? 0 : 1;
-      setControls((c) => ({ ...c, switches: { ...c.switches, [el.id]: next } }));
-      if (editing) setElements(elements.map((x) => (x.id === el.id ? { ...x, v: { ...x.v, pos: next } } : x)));
+      setControls((c) => ({
+        ...c,
+        switches: { ...c.switches, [el.id]: next },
+      }));
+      if (editing)
+        setElements(
+          elements.map((x) =>
+            x.id === el.id ? { ...x, v: { ...x.v, pos: next } } : x,
+          ),
+        );
     }
   };
   const press = (el: CircuitElement, down: boolean) =>
@@ -211,7 +302,8 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   const placeChip = (def: CircuitChipDef) => {
     // Beschreibung in den Block übernehmen (eigene Bausteine)
     if (!BUILTIN_CHIPS.some((b) => b.id === def.id) && !chips[def.id]) {
-      if (editing) updateAttributes({ chips: { ...storedChips, [def.id]: def } });
+      if (editing)
+        updateAttributes({ chips: { ...storedChips, [def.id]: def } });
       else setLocalChips((c) => ({ ...c, [def.id]: def }));
     }
     setTool({ kind: "chip", chipId: def.id, pins: def.pins.length });
@@ -225,23 +317,44 @@ export default function CircuitBlock(props: CircuitBlockProps) {
   const height = Math.max(8, Math.min(120, Number(attrs.height) || 22));
 
   // Aufgaben
-  const taskMode = !!attrs.taskMode && normalizeCircuitQuestions(attrs.questions).length > 0;
+  const taskMode =
+    !!attrs.taskMode && normalizeCircuitQuestions(attrs.questions).length > 0;
   // In Aufgaben würde Ausprobieren (eigene Messgeräte, Bauteilwerte) die Lösung verraten
-  const exploreAllowed = !!attrs.allowExplore && !(taskMode && !canControl && !seeSolutions);
-  const items = useMemo(() => (taskMode ? circuitTaskItems({ ...attrs, elements: storedElements, chips: storedChips }) : []), [taskMode, attrs, storedElements, storedChips]);
+  const exploreAllowed =
+    !!attrs.allowExplore && !(taskMode && !canControl && !seeSolutions);
+  const items = useMemo(
+    () =>
+      taskMode
+        ? circuitTaskItems({
+            ...attrs,
+            elements: storedElements,
+            chips: storedChips,
+          })
+        : [],
+    [taskMode, attrs, storedElements, storedChips],
+  );
   const tol = normalizeCircuitTolerance(attrs.tolerance);
   const scorable = items.filter((i) => i.expected !== null);
-  const score = scorable.filter((i) => checkCircuitAnswer(i, task.values[i.key] ?? "", tol).ok).length;
+  const score = scorable.filter(
+    (i) => checkCircuitAnswer(i, task.values[i.key] ?? "", tol).ok,
+  ).length;
   const anyAnswer = Object.values(task.values).some((v) => String(v).trim());
 
   return (
     <NodeViewWrapper
-      className={clsx(sciClasses.wrapper, selected && editing && sciClasses.selected)}
+      className={clsx(
+        sciClasses.wrapper,
+        selected && editing && sciClasses.selected,
+      )}
       contentEditable={false}
       data-circuit-id={blockId}
       ref={containerRef}
     >
-      <Group justify="space-between" wrap="nowrap" className={sciClasses.header}>
+      <Group
+        justify="space-between"
+        wrap="nowrap"
+        className={sciClasses.header}
+      >
         <Group gap={8} wrap="nowrap" style={{ minWidth: 0 }}>
           <IconCircuitResistor size={18} className={sciClasses.headerIcon} />
           <Text fw={600} truncate>
@@ -251,7 +364,14 @@ export default function CircuitBlock(props: CircuitBlockProps) {
         <Group gap={2} wrap="nowrap" data-circuit-interactive>
           {taskMode && task.headerExtras}
           {!editing && (exploreAllowed || explore) && (
-            <Tooltip label={explore ? t("Back to the original circuit") : t("Try out: change the circuit yourself (not saved)")} withArrow>
+            <Tooltip
+              label={
+                explore
+                  ? t("Back to the original circuit")
+                  : t("Try out: change the circuit yourself (not saved)")
+              }
+              withArrow
+            >
               <Button
                 size="compact-xs"
                 variant={explore ? "light" : "subtle"}
@@ -266,19 +386,35 @@ export default function CircuitBlock(props: CircuitBlockProps) {
           {editing && (
             <>
               {taskMode && (
-                <Tooltip label={showSolution ? t("Hide solutions") : t("Show solutions")} withArrow>
+                <Tooltip
+                  label={
+                    showSolution ? t("Hide solutions") : t("Show solutions")
+                  }
+                  withArrow
+                >
                   <ActionIcon
                     variant={showSolution ? "light" : "subtle"}
                     color={showSolution ? "green" : "gray"}
                     onClick={() => setShowSolution((v) => !v)}
-                    aria-label={showSolution ? t("Hide solutions") : t("Show solutions")}
+                    aria-label={
+                      showSolution ? t("Hide solutions") : t("Show solutions")
+                    }
                   >
-                    {showSolution ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+                    {showSolution ? (
+                      <IconEyeOff size={18} />
+                    ) : (
+                      <IconEye size={18} />
+                    )}
                   </ActionIcon>
                 </Tooltip>
               )}
               <Tooltip label={t("Settings")} withArrow>
-                <ActionIcon variant="subtle" color="gray" onClick={() => setEditOpen(true)} aria-label={t("Settings")}>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  onClick={() => setEditOpen(true)}
+                  aria-label={t("Settings")}
+                >
                   <IconPencil size={18} />
                 </ActionIcon>
               </Tooltip>
@@ -296,14 +432,25 @@ export default function CircuitBlock(props: CircuitBlockProps) {
       <div data-circuit-interactive>
         {structureEditable && (
           <div className={classes.toolbar}>
-            <Tooltip label={t("Select and move (R rotates, Del deletes)")} withArrow>
-              <ActionIcon variant={tool.kind === "select" ? "filled" : "default"} onClick={() => setTool({ kind: "select" })} aria-label={t("Select")}>
+            <Tooltip
+              label={t("Select and move (R rotates, Del deletes)")}
+              withArrow
+            >
+              <ActionIcon
+                variant={tool.kind === "select" ? "filled" : "default"}
+                onClick={() => setTool({ kind: "select" })}
+                aria-label={t("Select")}
+              >
                 <IconHandFinger size={16} />
               </ActionIcon>
             </Tooltip>
             <Tooltip label={t("Draw wire")} withArrow>
               <ActionIcon
-                variant={tool.kind === "place" && tool.type === "wire" ? "filled" : "default"}
+                variant={
+                  tool.kind === "place" && tool.type === "wire"
+                    ? "filled"
+                    : "default"
+                }
                 onClick={() => setTool({ kind: "place", type: "wire" })}
                 aria-label={t("Draw wire")}
               >
@@ -314,10 +461,16 @@ export default function CircuitBlock(props: CircuitBlockProps) {
               <Menu.Target>
                 <Button
                   size="xs"
-                  variant={tool.kind === "place" && tool.type !== "wire" ? "filled" : "default"}
+                  variant={
+                    tool.kind === "place" && tool.type !== "wire"
+                      ? "filled"
+                      : "default"
+                  }
                   rightSection={<IconChevronDown size={14} />}
                 >
-                  {tool.kind === "place" && tool.type !== "wire" ? t(TYPE_LABEL[tool.type]) : t("Components")}
+                  {tool.kind === "place" && tool.type !== "wire"
+                    ? t(TYPE_LABEL[tool.type])
+                    : t("Components")}
                 </Button>
               </Menu.Target>
               <Menu.Dropdown style={{ maxHeight: 420, overflowY: "auto" }}>
@@ -326,7 +479,10 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                     {gi > 0 && <Menu.Divider />}
                     <Menu.Label>{t(g.group)}</Menu.Label>
                     {g.types.map((type) => (
-                      <Menu.Item key={type} onClick={() => setTool({ kind: "place", type })}>
+                      <Menu.Item
+                        key={type}
+                        onClick={() => setTool({ kind: "place", type })}
+                      >
                         {t(TYPE_LABEL[type])}
                       </Menu.Item>
                     ))}
@@ -336,7 +492,12 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             </Menu>
             <Menu shadow="md" width={280} position="bottom-start" withinPortal>
               <Menu.Target>
-                <Button size="xs" variant={tool.kind === "chip" ? "filled" : "default"} leftSection={<IconCpu size={14} />} rightSection={<IconChevronDown size={14} />}>
+                <Button
+                  size="xs"
+                  variant={tool.kind === "chip" ? "filled" : "default"}
+                  leftSection={<IconCpu size={14} />}
+                  rightSection={<IconChevronDown size={14} />}
+                >
                   {t("Chips")}
                 </Button>
               </Menu.Target>
@@ -354,10 +515,13 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                   <>
                     <Menu.Divider />
                     <Menu.Label>{t("Own chips")}</Menu.Label>
-                    {libraryQuery.loading && <Menu.Item disabled>{t("Loading...")}</Menu.Item>}
-                    {!libraryQuery.loading && libraryQuery.items.length === 0 && (
-                      <Menu.Item disabled>{t("No own chips yet")}</Menu.Item>
+                    {libraryQuery.loading && (
+                      <Menu.Item disabled>{t("Loading...")}</Menu.Item>
                     )}
+                    {!libraryQuery.loading &&
+                      libraryQuery.items.length === 0 && (
+                        <Menu.Item disabled>{t("No own chips yet")}</Menu.Item>
+                      )}
                     {libraryQuery.items.map((c) => (
                       <Menu.Item
                         key={c.id}
@@ -372,8 +536,17 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                               aria-label={t("Delete")}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                if (window.confirm(t("Delete the chip {{name}} from the library?", { name: c.name }))) {
-                                  library.remove(c.id).then(libraryQuery.refresh);
+                                if (
+                                  window.confirm(
+                                    t(
+                                      "Delete the chip {{name}} from the library?",
+                                      { name: c.name },
+                                    ),
+                                  )
+                                ) {
+                                  library
+                                    .remove(c.id)
+                                    .then(libraryQuery.refresh);
                                 }
                               }}
                             >
@@ -391,12 +564,20 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                     ))}
                   </>
                 )}
-                {Object.values(storedChips).filter((c) => !libraryQuery.items.some((i) => i.definition.id === c.id)).length > 0 && (
+                {Object.values(storedChips).filter(
+                  (c) =>
+                    !libraryQuery.items.some((i) => i.definition.id === c.id),
+                ).length > 0 && (
                   <>
                     <Menu.Divider />
                     <Menu.Label>{t("Used in this block")}</Menu.Label>
                     {Object.values(storedChips)
-                      .filter((c) => !libraryQuery.items.some((i) => i.definition.id === c.id))
+                      .filter(
+                        (c) =>
+                          !libraryQuery.items.some(
+                            (i) => i.definition.id === c.id,
+                          ),
+                      )
                       .map((c) => (
                         <Menu.Item key={c.id} onClick={() => placeChip(c)}>
                           <b>{c.name}</b>
@@ -414,7 +595,9 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                 </Menu.Item>
                 {!hasPins && (
                   <Text size="xs" c="dimmed" px="sm" pb={6} maw={260}>
-                    {t("Add chip pins (Components → Logic) to mark the connections first.")}
+                    {t(
+                      "Add chip pins (Components → Logic) to mark the connections first.",
+                    )}
                   </Text>
                 )}
               </Menu.Dropdown>
@@ -424,7 +607,14 @@ export default function CircuitBlock(props: CircuitBlockProps) {
               <ActionIcon
                 variant="default"
                 disabled={!selectedEl || selectedEl.type === "chip"}
-                onClick={() => selectedEl && setElements(elements.map((x) => (x.id === selectedEl.id ? rotateElement(x) : x)))}
+                onClick={() =>
+                  selectedEl &&
+                  setElements(
+                    elements.map((x) =>
+                      x.id === selectedEl.id ? rotateElement(x) : x,
+                    ),
+                  )
+                }
                 aria-label={t("Rotate (R)")}
               >
                 <IconRotateClockwise size={16} />
@@ -434,11 +624,13 @@ export default function CircuitBlock(props: CircuitBlockProps) {
               <ActionIcon
                 variant="default"
                 color="red"
-                disabled={!selectedEl}
+                disabled={selectedIds.length === 0}
                 onClick={() => {
-                  if (!selectedEl) return;
-                  setElements(elements.filter((x) => x.id !== selectedEl.id));
-                  setSelectedId(null);
+                  if (!selectedIds.length) return;
+                  setElements(
+                    elements.filter((x) => !selectedIds.includes(x.id)),
+                  );
+                  setSelectedIds([]);
                 }}
                 aria-label={t("Delete")}
               >
@@ -446,31 +638,44 @@ export default function CircuitBlock(props: CircuitBlockProps) {
               </ActionIcon>
             </Tooltip>
             <Tooltip label={t("Undo")} withArrow>
-              <ActionIcon variant="default" onClick={undo} aria-label={t("Undo")}>
+              <ActionIcon
+                variant="default"
+                onClick={undo}
+                aria-label={t("Undo")}
+              >
                 <IconArrowBackUp size={16} />
               </ActionIcon>
             </Tooltip>
             <div className={classes.toolSep} />
             <Menu shadow="md" width={240} position="bottom-start" withinPortal>
               <Menu.Target>
-                <Button size="xs" variant="default" leftSection={<IconTemplate size={14} />} rightSection={<IconChevronDown size={14} />}>
+                <Button
+                  size="xs"
+                  variant="default"
+                  leftSection={<IconTemplate size={14} />}
+                  rightSection={<IconChevronDown size={14} />}
+                >
                   {t("Examples")}
                 </Button>
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>{t("Basics")}</Menu.Label>
-                {CIRCUIT_EXAMPLES.filter((e) => e.group === "basics").map((e) => (
-                  <Menu.Item key={e.id} onClick={() => loadExample(e.id)}>
-                    {t(EXAMPLE_LABEL[e.id] ?? e.name)}
-                  </Menu.Item>
-                ))}
+                {CIRCUIT_EXAMPLES.filter((e) => e.group === "basics").map(
+                  (e) => (
+                    <Menu.Item key={e.id} onClick={() => loadExample(e.id)}>
+                      {t(EXAMPLE_LABEL[e.id] ?? e.name)}
+                    </Menu.Item>
+                  ),
+                )}
                 <Menu.Divider />
                 <Menu.Label>{t("Logic")}</Menu.Label>
-                {CIRCUIT_EXAMPLES.filter((e) => e.group === "logic").map((e) => (
-                  <Menu.Item key={e.id} onClick={() => loadExample(e.id)}>
-                    {t(EXAMPLE_LABEL[e.id] ?? e.name)}
-                  </Menu.Item>
-                ))}
+                {CIRCUIT_EXAMPLES.filter((e) => e.group === "logic").map(
+                  (e) => (
+                    <Menu.Item key={e.id} onClick={() => loadExample(e.id)}>
+                      {t(EXAMPLE_LABEL[e.id] ?? e.name)}
+                    </Menu.Item>
+                  ),
+                )}
                 <Menu.Divider />
                 <Menu.Item color="red" onClick={() => loadExample("empty")}>
                   {t("Clear everything")}
@@ -493,8 +698,10 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             editable={structureEditable}
             tool={tool}
             onToolDone={() => setTool({ kind: "select" })}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
+            selectedIds={selectedIds}
+            onSelect={setSelectedIds}
+            zoom={zoom}
+            onZoom={setZoom}
             onChange={(next) => setElements(next)}
             onToggle={toggle}
             onPress={press}
@@ -510,19 +717,36 @@ export default function CircuitBlock(props: CircuitBlockProps) {
         <div className={classes.statusBar}>
           <Group gap={6} wrap="nowrap">
             <Tooltip label={running ? t("Pause") : t("Run")} withArrow>
-              <ActionIcon variant="default" onClick={() => setRunning((r) => !r)} aria-label={running ? t("Pause") : t("Run")}>
-                {running ? <IconPlayerPause size={16} /> : <IconPlayerPlay size={16} />}
+              <ActionIcon
+                variant="default"
+                onClick={() => setRunning((r) => !r)}
+                aria-label={running ? t("Pause") : t("Run")}
+              >
+                {running ? (
+                  <IconPlayerPause size={16} />
+                ) : (
+                  <IconPlayerPlay size={16} />
+                )}
               </ActionIcon>
             </Tooltip>
-            <Tooltip label={t("Restart (time to 0, repair fuses and components)")} withArrow>
-              <ActionIcon variant="default" onClick={reset} aria-label={t("Restart")}>
+            <Tooltip
+              label={t("Restart (time to 0, repair fuses and components)")}
+              withArrow
+            >
+              <ActionIcon
+                variant="default"
+                onClick={reset}
+                aria-label={t("Restart")}
+              >
                 <IconRefresh size={16} />
               </ActionIcon>
             </Tooltip>
             <Select
               size="xs"
               w={92}
-              value={String(SPEEDS.find((s) => Number(s.value) === speed)?.value ?? "1")}
+              value={String(
+                SPEEDS.find((s) => Number(s.value) === speed)?.value ?? "1",
+              )}
               onChange={(v) => v && setSpeed(Number(v))}
               data={SPEEDS}
               allowDeselect={false}
@@ -532,23 +756,69 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             <Text size="xs" c="dimmed" className={classes.readout}>
               t = {formatSI(time, "s")}
             </Text>
+            <div className={classes.toolSep} />
+            <Tooltip label={t("Zoom out")} withArrow>
+              <ActionIcon
+                variant="default"
+                disabled={zoom <= ZOOM_MIN}
+                onClick={() => setZoom((z) => zoomStep(z, -1))}
+                aria-label={t("Zoom out")}
+              >
+                <IconZoomOut size={16} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip
+              label={t("Reset zoom (Ctrl + mouse wheel zooms)")}
+              withArrow
+            >
+              <UnstyledButton
+                className={classes.zoomText}
+                onClick={() => setZoom(1)}
+                aria-label={t("Reset zoom")}
+              >
+                {Math.round(zoom * 100)} %
+              </UnstyledButton>
+            </Tooltip>
+            <Tooltip label={t("Zoom in")} withArrow>
+              <ActionIcon
+                variant="default"
+                disabled={zoom >= ZOOM_MAX}
+                onClick={() => setZoom((z) => zoomStep(z, 1))}
+                aria-label={t("Zoom in")}
+              >
+                <IconZoomIn size={16} />
+              </ActionIcon>
+            </Tooltip>
           </Group>
-          <Readout
-            el={infoEl}
-            result={result}
-            labels={labels}
-            hidden={readingsHidden}
-            metersOnly={taskMode && !canControl && !seeSolutions}
-            chips={chips}
-          />
+          {selectedIds.length > 1 && !hoverId ? (
+            <Text size="xs" c="dimmed">
+              {t(
+                "{{count}} components selected: drag to move, arrow keys, Del deletes",
+                { count: selectedIds.length },
+              )}
+            </Text>
+          ) : (
+            <Readout
+              el={infoEl}
+              result={result}
+              labels={labels}
+              hidden={readingsHidden}
+              metersOnly={taskMode && !canControl && !seeSolutions}
+              chips={chips}
+            />
+          )}
         </div>
 
         {!result?.ok && result?.error && (
           <Text size="sm" c="red" mt={4}>
-            {t("The circuit cannot be calculated (e.g. ammeters directly in parallel).")}
+            {t(
+              "The circuit cannot be calculated (e.g. ammeters directly in parallel).",
+            )}
           </Text>
         )}
-        {warnings.length > 0 && <Warnings warnings={warnings} labels={labels} />}
+        {warnings.length > 0 && (
+          <Warnings warnings={warnings} labels={labels} />
+        )}
 
         {/* Regler für Lesende */}
         {!structureEditable && elements.some((e) => e.type === "rheostat") && (
@@ -561,7 +831,12 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                   el={e}
                   label={labels[e.id]}
                   value={rheostatValue(e, controls)}
-                  onChange={(v) => setControls((c) => ({ ...c, rheostat: { ...c.rheostat, [e.id]: v } }))}
+                  onChange={(v) =>
+                    setControls((c) => ({
+                      ...c,
+                      rheostat: { ...c.rheostat, [e.id]: v },
+                    }))
+                  }
                 />
               ))}
           </div>
@@ -573,7 +848,9 @@ export default function CircuitBlock(props: CircuitBlockProps) {
             label={labels[selectedEl.id]}
             teacher={editing}
             chipDef={chipDefFor(selectedEl, chips)}
-            onChange={(next) => setElements(elements.map((x) => (x.id === next.id ? next : x)))}
+            onChange={(next) =>
+              setElements(elements.map((x) => (x.id === next.id ? next : x)))
+            }
           />
         )}
 
@@ -585,7 +862,9 @@ export default function CircuitBlock(props: CircuitBlockProps) {
                 ? t("Drag from point to point to draw wires. Esc ends drawing.")
                 : CIRCUIT_TYPES[tool.type].single
                   ? t("Click on a grid point to place it.")
-                  : t("Drag from point to point to place the component (or just click).")}
+                  : t(
+                      "Drag from point to point to place the component (or just click).",
+                    )}
           </Text>
         )}
 
@@ -615,7 +894,11 @@ export default function CircuitBlock(props: CircuitBlockProps) {
         <Group justify="space-between" mt="sm" data-circuit-interactive>
           <Group gap="xs">
             {attrs.allowCheck && !task.solutionOnly && !task.readOnly && (
-              <Button size="xs" leftSection={<IconCheck size={14} />} onClick={task.check}>
+              <Button
+                size="xs"
+                leftSection={<IconCheck size={14} />}
+                onClick={task.check}
+              >
                 {t("Check")}
               </Button>
             )}
@@ -623,22 +906,47 @@ export default function CircuitBlock(props: CircuitBlockProps) {
               <Button
                 size="xs"
                 variant="default"
-                leftSection={showSolution ? <IconEyeOff size={14} /> : <IconEye size={14} />}
+                leftSection={
+                  showSolution ? (
+                    <IconEyeOff size={14} />
+                  ) : (
+                    <IconEye size={14} />
+                  )
+                }
                 onClick={() => setShowSolution((v) => !v)}
               >
                 {showSolution ? t("Hide solution") : t("Show solution")}
               </Button>
             )}
             {!task.readOnly && !task.solutionOnly && anyAnswer && (
-              <Button size="xs" variant="subtle" color="gray" leftSection={<IconTrash size={14} />} onClick={task.clear}>
+              <Button
+                size="xs"
+                variant="subtle"
+                color="gray"
+                leftSection={<IconTrash size={14} />}
+                onClick={task.clear}
+              >
                 {t("Start over")}
               </Button>
             )}
           </Group>
           <Group gap="xs">
             {task.checked && !seeSolutions && (
-              <Badge variant="light" color={score === scorable.length ? "green" : score === 0 ? "red" : "yellow"} tt="none">
-                {t("{{correct}} of {{total}} correct", { correct: score, total: scorable.length })}
+              <Badge
+                variant="light"
+                color={
+                  score === scorable.length
+                    ? "green"
+                    : score === 0
+                      ? "red"
+                      : "yellow"
+                }
+                tt="none"
+              >
+                {t("{{correct}} of {{total}} correct", {
+                  correct: score,
+                  total: scorable.length,
+                })}
               </Badge>
             )}
             <Text size="xs" c="dimmed">
@@ -709,8 +1017,15 @@ function Readout(props: {
   const { t } = useTranslation();
   const { el, result } = props;
   if (!el || el.type === "ground") return <span />;
-  const name = el.type === "wire" ? t("Wire") : `${props.labels[el.id] ?? ""} ${t(TYPE_LABEL[el.type])}`.trim();
-  const meterLike = el.type === "ammeter" || el.type === "voltmeter" || el.type === "wattmeter" || el.type === "logicout";
+  const name =
+    el.type === "wire"
+      ? t("Wire")
+      : `${props.labels[el.id] ?? ""} ${t(TYPE_LABEL[el.type])}`.trim();
+  const meterLike =
+    el.type === "ammeter" ||
+    el.type === "voltmeter" ||
+    el.type === "wattmeter" ||
+    el.type === "logicout";
   if (props.metersOnly && !props.hidden && !meterLike) {
     return (
       <Text size="sm" className={classes.readout}>
@@ -729,25 +1044,58 @@ function Readout(props: {
   if (!r || el.type === "chip") {
     return (
       <Text size="sm" className={classes.readout}>
-        <b>{el.type === "chip" ? chipDefFor(el, props.chips)?.name ?? name : name}</b>
+        <b>
+          {el.type === "chip"
+            ? (chipDefFor(el, props.chips)?.name ?? name)
+            : name}
+        </b>
       </Text>
     );
   }
   const ac = !!result?.hasAC;
-  const u = ac ? r.uRms ?? 0 : r.u;
-  const i = ac ? r.iRms ?? 0 : r.i;
-  const p = ac ? r.pAvg ?? 0 : r.p;
-  const isLogic = el.type === "logicin" || el.type === "logicout" || el.type === "clock" || isGateType(el.type);
+  const u = ac ? (r.uRms ?? 0) : r.u;
+  const i = ac ? (r.iRms ?? 0) : r.i;
+  const p = ac ? (r.pAvg ?? 0) : r.p;
+  const isLogic =
+    el.type === "logicin" ||
+    el.type === "logicout" ||
+    el.type === "clock" ||
+    isGateType(el.type);
   const parts: string[] = [];
-  if (isLogic) parts.push(`U = ${formatSI(r.u, "V")}`, `${t("Level")} ${r.u > 2.5 ? "1" : "0"}`);
-  else if (el.type === "wire" || el.type === "switch" || el.type === "button" || el.type === "switch2" || el.type === "ammeter") {
+  if (isLogic)
+    parts.push(
+      `U = ${formatSI(r.u, "V")}`,
+      `${t("Level")} ${r.u > 2.5 ? "1" : "0"}`,
+    );
+  else if (
+    el.type === "wire" ||
+    el.type === "switch" ||
+    el.type === "button" ||
+    el.type === "switch2" ||
+    el.type === "ammeter"
+  ) {
     parts.push(`I = ${formatSI(Math.abs(i), "A")}${ac ? " eff" : ""}`);
-  } else if (el.type === "voltmeter") parts.push(`U = ${formatSI(Math.abs(u), "V")}${ac ? " eff" : ""}`);
-  else if (el.type === "wattmeter") parts.push(`P = ${formatSI(Math.abs(p), "W")}`, `U = ${formatSI(Math.abs(u), "V")}`, `I = ${formatSI(Math.abs(i), "A")}`);
+  } else if (el.type === "voltmeter")
+    parts.push(`U = ${formatSI(Math.abs(u), "V")}${ac ? " eff" : ""}`);
+  else if (el.type === "wattmeter")
+    parts.push(
+      `P = ${formatSI(Math.abs(p), "W")}`,
+      `U = ${formatSI(Math.abs(u), "V")}`,
+      `I = ${formatSI(Math.abs(i), "A")}`,
+    );
   else {
-    parts.push(`U = ${formatSI(Math.abs(u), "V")}`, `I = ${formatSI(Math.abs(i), "A")}`, `P = ${formatSI(Math.abs(p), "W")}`);
-    if (Math.abs(i) > 1e-12 && el.type !== "battery" && el.type !== "acsource") parts.push(`R = ${formatSI(Math.abs(u / i), "Ω")}`);
-    if ((el.type === "battery" || el.type === "acsource") && Math.abs(i) > 1e-12) parts.push(`${t("R total")} = ${formatSI(Math.abs(u / i), "Ω")}`);
+    parts.push(
+      `U = ${formatSI(Math.abs(u), "V")}`,
+      `I = ${formatSI(Math.abs(i), "A")}`,
+      `P = ${formatSI(Math.abs(p), "W")}`,
+    );
+    if (Math.abs(i) > 1e-12 && el.type !== "battery" && el.type !== "acsource")
+      parts.push(`R = ${formatSI(Math.abs(u / i), "Ω")}`);
+    if (
+      (el.type === "battery" || el.type === "acsource") &&
+      Math.abs(i) > 1e-12
+    )
+      parts.push(`${t("R total")} = ${formatSI(Math.abs(u / i), "Ω")}`);
   }
   return (
     <Text size="sm" className={classes.readout}>
@@ -756,7 +1104,13 @@ function Readout(props: {
   );
 }
 
-function Warnings({ warnings, labels }: { warnings: { id: string; kind: string }[]; labels: Record<string, string> }) {
+function Warnings({
+  warnings,
+  labels,
+}: {
+  warnings: { id: string; kind: string }[];
+  labels: Record<string, string>;
+}) {
   const { t } = useTranslation();
   const seen = new Set<string>();
   const texts: string[] = [];
@@ -765,10 +1119,20 @@ function Warnings({ warnings, labels }: { warnings: { id: string; kind: string }
     if (seen.has(key)) continue;
     seen.add(key);
     const name = labels[w.id] ?? "";
-    if (w.kind === "short") texts.push(t("Short circuit at {{name}}!", { name }));
-    else if (w.kind === "overload") texts.push(t("{{name}} is overloaded.", { name }));
-    else if (w.kind === "blown") texts.push(t("Fuse {{name}} has blown. Restart to replace it.", { name }));
-    else if (w.kind === "broken") texts.push(t("{{name}} is broken (too much current). Restart to replace it.", { name }));
+    if (w.kind === "short")
+      texts.push(t("Short circuit at {{name}}!", { name }));
+    else if (w.kind === "overload")
+      texts.push(t("{{name}} is overloaded.", { name }));
+    else if (w.kind === "blown")
+      texts.push(
+        t("Fuse {{name}} has blown. Restart to replace it.", { name }),
+      );
+    else if (w.kind === "broken")
+      texts.push(
+        t("{{name}} is broken (too much current). Restart to replace it.", {
+          name,
+        }),
+      );
   }
   if (!texts.length) return null;
   return (
@@ -778,12 +1142,18 @@ function Warnings({ warnings, labels }: { warnings: { id: string; kind: string }
   );
 }
 
-function RheostatSlider(props: { el: CircuitElement; label: string; value: number; onChange: (v: number) => void }) {
+function RheostatSlider(props: {
+  el: CircuitElement;
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+}) {
   const { el } = props;
   const lo = Math.max(1e-3, Math.min(el.v?.Rmin ?? 10, el.v?.Rmax ?? 1000));
   const hi = Math.max(el.v?.Rmin ?? 10, el.v?.Rmax ?? 1000);
   // logarithmischer Regler
-  const toPos = (r: number) => (Math.log(r / lo) / Math.log(hi / lo || 1.0001)) * 100;
+  const toPos = (r: number) =>
+    (Math.log(r / lo) / Math.log(hi / lo || 1.0001)) * 100;
   const fromPos = (p: number) => lo * Math.pow(hi / lo, p / 100);
   return (
     <Group gap="sm" wrap="nowrap" mb={4}>

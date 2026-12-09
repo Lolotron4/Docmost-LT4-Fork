@@ -23,6 +23,13 @@ Im Bearbeiten-Modus hat der Block eine Werkzeugleiste:
   Länge und Richtung. Rechts erscheinen die Eigenschaften (Name, Werte mit Einheiten wie `4,7k`,
   `100m`, `2,2µ`, Farbe der LED …).
 - **Drehen** (Taste `R`), **Löschen** (`Entf`), **Rückgängig**, `Esc` bricht ab.
+- **Mehrere Bauteile**: auf freier Fläche einen Rahmen aufziehen, mit `Shift`/`Strg` + Klick
+  einzelne hinzunehmen oder abwählen, `Strg + A` wählt alles. Die Auswahl gemeinsam ziehen oder mit
+  den Pfeiltasten verschieben, `Entf` löscht sie. Leitungen, die an verschobenen Bauteilen hängen,
+  werden mitgezogen.
+- **Zoom**: Lupen-Knöpfe unter der Schaltung oder `Strg` + Mausrad (50 % bis 400 %, Klick auf die
+  Prozentzahl setzt zurück). Vergrößert lässt sich die Fläche mit der mittleren Maustaste verschieben,
+  im Lesemodus auch durch Ziehen auf freier Fläche.
 - **Beispiele**: Reihenschaltung, Parallelschaltung, LED mit Vorwiderstand, Kondensator laden,
   Wechselschaltung, Leistung messen, UND-Gatter, Halbaddierer, 7408 mit Versorgung, Leer.
 - **Einstellungen** (Zahnrad): Titel, Aufgabentext, Größe der Zeichenfläche, Stromfluss/Spannung/Werte

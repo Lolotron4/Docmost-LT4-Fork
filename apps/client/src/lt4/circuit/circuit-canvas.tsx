@@ -3,7 +3,7 @@
  * Zeichenfläche des Schaltungssimulators: Raster, Bauteile, Stromanzeige,
  * Ziehen/Verbinden. Nur relative Importe (auch von der LT4-Docs-App genutzt).
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   type CircuitChipDef,
   type CircuitControls,
@@ -24,22 +24,37 @@ import {
   samePt,
   thirdPoint,
 } from "@docmost/editor-ext";
-import { ElementShape, GRID, currentPath, px, voltColor } from "./circuit-symbols";
+import {
+  ElementShape,
+  GRID,
+  currentPath,
+  px,
+  voltColor,
+} from "./circuit-symbols";
 import classes from "./circuit.module.css";
 
-export type CircuitTool = { kind: "select" } | { kind: "place"; type: CircuitElType } | { kind: "chip"; chipId: string; pins: number };
+export type CircuitTool =
+  | { kind: "select" }
+  | { kind: "place"; type: CircuitElType }
+  | { kind: "chip"; chipId: string; pins: number };
 
 export const TOGGLE_TYPES = new Set(["switch", "button", "switch2", "logicin"]);
 
-export function meterText(el: CircuitElement, result: CircuitResult | null, hidden: boolean): string | undefined {
+export function meterText(
+  el: CircuitElement,
+  result: CircuitResult | null,
+  hidden: boolean,
+): string | undefined {
   if (!isMeterType(el.type) && el.type !== "logicout") return undefined;
   if (hidden) return "?";
   const r = result?.readings[el.id];
   if (!r) return undefined;
   const ac = result?.hasAC;
-  if (el.type === "ammeter") return ac ? `${formatSI(r.iRms ?? 0, "A")} eff` : formatSI(r.i, "A");
-  if (el.type === "voltmeter") return ac ? `${formatSI(r.uRms ?? 0, "V")} eff` : formatSI(r.u, "V");
-  if (el.type === "wattmeter") return formatSI(ac ? r.pAvg ?? 0 : r.p, "W");
+  if (el.type === "ammeter")
+    return ac ? `${formatSI(r.iRms ?? 0, "A")} eff` : formatSI(r.i, "A");
+  if (el.type === "voltmeter")
+    return ac ? `${formatSI(r.uRms ?? 0, "V")} eff` : formatSI(r.u, "V");
+  if (el.type === "wattmeter") return formatSI(ac ? (r.pAvg ?? 0) : r.p, "W");
   return undefined;
 }
 
@@ -50,8 +65,36 @@ export function rotateElement(el: CircuitElement): CircuitElement {
   return { ...el, b: [el.a[0] - dy, el.a[1] + dx] };
 }
 
+export const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+export const ZOOM_MIN = ZOOM_LEVELS[0];
+export const ZOOM_MAX = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+export function zoomStep(z: number, dir: 1 | -1): number {
+  if (dir > 0) return ZOOM_LEVELS.find((l) => l > z + 1e-6) ?? ZOOM_MAX;
+  return [...ZOOM_LEVELS].reverse().find((l) => l < z - 1e-6) ?? ZOOM_MIN;
+}
+
+/** Leitungen, deren Enden an verschobenen Bauteilen hängen, werden mitgezogen */
+type Stretch = { orig: CircuitElement; a: boolean; b: boolean };
+
 type Drag =
-  | { mode: "move"; id: string; start: Pt; orig: CircuitElement; moved: boolean }
+  | {
+      mode: "move";
+      ids: string[];
+      clickId: string;
+      start: Pt;
+      origs: CircuitElement[];
+      stretch: Stretch[];
+      moved: boolean;
+    }
+  | {
+      mode: "box";
+      x0: number;
+      y0: number;
+      x1: number;
+      y1: number;
+      add: boolean;
+    }
+  | { mode: "pan"; cx: number; cy: number; sl: number; st: number }
   | { mode: "end"; id: string; end: "a" | "b"; orig: CircuitElement }
   | { mode: "place"; el: CircuitElement }
   | { mode: "press"; id: string };
@@ -69,8 +112,10 @@ export default function CircuitCanvas(props: {
   editable: boolean;
   tool: CircuitTool;
   onToolDone: () => void;
-  selectedId: string | null;
-  onSelect: (id: string | null) => void;
+  selectedIds: string[];
+  onSelect: (ids: string[]) => void;
+  zoom: number;
+  onZoom: (z: number) => void;
   onChange: (elements: CircuitElement[]) => void;
   onToggle: (el: CircuitElement) => void;
   onPress: (el: CircuitElement, down: boolean) => void;
@@ -87,6 +132,53 @@ export default function CircuitCanvas(props: {
   const [draft, setDraft] = useState<CircuitElement[] | null>(null);
   const [cursor, setCursor] = useState<Pt | null>(null);
   const elements = draft ?? props.elements;
+  const selectedIds = props.selectedIds;
+  const selSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const selectedId = selectedIds.length === 1 ? selectedIds[0] : null;
+
+  // Strg + Mausrad zoomt um die Mausposition
+  const zoomRef = useRef(props.zoom);
+  zoomRef.current = props.zoom;
+  const onZoomRef = useRef(props.onZoom);
+  onZoomRef.current = props.onZoom;
+  const anchor = useRef<{
+    fx: number;
+    fy: number;
+    cx: number;
+    cy: number;
+  } | null>(null);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const next = zoomStep(zoomRef.current, e.deltaY < 0 ? 1 : -1);
+      if (next === zoomRef.current) return;
+      const r = svg.getBoundingClientRect();
+      anchor.current = {
+        fx: (e.clientX - r.left) / r.width,
+        fy: (e.clientY - r.top) / r.height,
+        cx: e.clientX,
+        cy: e.clientY,
+      };
+      onZoomRef.current(next);
+    };
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+  }, []);
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    const box = svg?.parentElement;
+    if (!svg || !box) return;
+    const r = svg.getBoundingClientRect();
+    const a = anchor.current;
+    anchor.current = null;
+    if (a) {
+      box.scrollLeft += r.left + a.fx * r.width - a.cx;
+      box.scrollTop += r.top + a.fy * r.height - a.cy;
+    }
+  }, [props.zoom]);
   const W = px(props.width);
   const H = px(props.height);
 
@@ -105,11 +197,19 @@ export default function CircuitCanvas(props: {
   const elOf = (target: EventTarget | null): CircuitElement | null => {
     const g = (target as Element | null)?.closest?.("[data-el]");
     const id = g?.getAttribute("data-el");
-    return id ? elements.find((e) => e.id === id) ?? null : null;
+    return id ? (elements.find((e) => e.id === id) ?? null) : null;
   };
 
-  const vmax = Math.max(Math.abs(result?.vMin ?? 0), Math.abs(result?.vMax ?? 0));
-  const colorAt = (p: Pt) => voltColor(result?.pointV[ptKey(p)] ?? 0, vmax, props.showVoltage && !!result?.ok);
+  const vmax = Math.max(
+    Math.abs(result?.vMin ?? 0),
+    Math.abs(result?.vMax ?? 0),
+  );
+  const colorAt = (p: Pt) =>
+    voltColor(
+      result?.pointV[ptKey(p)] ?? 0,
+      vmax,
+      props.showVoltage && !!result?.ok,
+    );
 
   /** Anschlüsse je Punkt (Knotenpunkte, offene Enden) */
   const pointUse = useMemo(() => {
@@ -126,18 +226,41 @@ export default function CircuitCanvas(props: {
     return m;
   }, [elements]);
 
+  const startPan = (e: React.PointerEvent) => {
+    const box = svgRef.current?.parentElement;
+    if (!box) return;
+    e.preventDefault();
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    setDrag({
+      mode: "pan",
+      cx: e.clientX,
+      cy: e.clientY,
+      sl: box.scrollLeft,
+      st: box.scrollTop,
+    });
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button === 1) return startPan(e);
     if (e.button !== 0) return;
-    const { p } = toGrid(e);
+    const { x, y, p } = toGrid(e);
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     svgRef.current?.focus({ preventScroll: true });
     const target = elOf(e.target);
-    const handle = (e.target as Element).getAttribute?.("data-handle") as "a" | "b" | null;
+    const handle = (e.target as Element).getAttribute?.("data-handle") as
+      | "a"
+      | "b"
+      | null;
 
     if (editable && tool.kind === "place") {
       e.preventDefault();
       const def = CIRCUIT_TYPES[tool.type];
-      const el: CircuitElement = { id: createElementId(), type: tool.type, a: p, b: p };
+      const el: CircuitElement = {
+        id: createElementId(),
+        type: tool.type,
+        a: p,
+        b: p,
+      };
       if (def.single) el.b = [p[0] + 2, p[1]];
       setDrag({ mode: "place", el });
       setDraft([...props.elements, el]);
@@ -154,13 +277,13 @@ export default function CircuitCanvas(props: {
         v: { pins: tool.pins },
       };
       props.onChange([...props.elements, el]);
-      props.onSelect(el.id);
+      props.onSelect([el.id]);
       props.onToolDone();
       return;
     }
     // Auswahl-Werkzeug
-    if (editable && handle && props.selectedId) {
-      const orig = elements.find((x) => x.id === props.selectedId);
+    if (editable && handle && selectedId) {
+      const orig = elements.find((x) => x.id === selectedId);
       if (orig) {
         e.preventDefault();
         setDrag({ mode: "end", id: orig.id, end: handle, orig });
@@ -172,23 +295,83 @@ export default function CircuitCanvas(props: {
       if (target.type === "button") {
         props.onPress(target, true);
         setDrag({ mode: "press", id: target.id });
-        if (editable) props.onSelect(target.id);
+        if (editable) props.onSelect([target.id]);
         return;
       }
       if (editable) {
-        props.onSelect(target.id);
-        setDrag({ mode: "move", id: target.id, start: p, orig: target, moved: false });
+        if (e.shiftKey || e.ctrlKey || e.metaKey) {
+          // Auswahl erweitern/verkleinern
+          props.onSelect(
+            selSet.has(target.id)
+              ? selectedIds.filter((i) => i !== target.id)
+              : [...selectedIds, target.id],
+          );
+          return;
+        }
+        const ids = selSet.has(target.id) ? selectedIds : [target.id];
+        if (!selSet.has(target.id)) props.onSelect(ids);
+        const idSet = new Set(ids);
+        const origs = props.elements.filter((x) => idSet.has(x.id));
+        const keys = new Set(origs.flatMap((x) => elTerminals(x).map(ptKey)));
+        const stretch: Stretch[] = [];
+        for (const w of props.elements) {
+          if (w.type !== "wire" || idSet.has(w.id)) continue;
+          const a = keys.has(ptKey(w.a));
+          const b = keys.has(ptKey(w.b));
+          if (a || b) stretch.push({ orig: w, a, b });
+        }
+        setDrag({
+          mode: "move",
+          ids,
+          clickId: target.id,
+          start: p,
+          origs,
+          stretch,
+          moved: false,
+        });
       } else {
-        props.onSelect(target.id);
+        props.onSelect([target.id]);
         if (TOGGLE_TYPES.has(target.type)) props.onToggle(target);
       }
       return;
     }
-    props.onSelect(null);
+    if (editable && tool.kind === "select") {
+      // Rahmen aufziehen
+      e.preventDefault();
+      setDrag({
+        mode: "box",
+        x0: x,
+        y0: y,
+        x1: x,
+        y1: y,
+        add: e.shiftKey || e.ctrlKey || e.metaKey,
+      });
+      if (!(e.shiftKey || e.ctrlKey || e.metaKey)) props.onSelect([]);
+      return;
+    }
+    props.onSelect([]);
+    const box = svgRef.current?.parentElement;
+    if (
+      box &&
+      (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight)
+    )
+      startPan(e);
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
-    const { p } = toGrid(e);
+    if (drag?.mode === "pan") {
+      const box = svgRef.current?.parentElement;
+      if (box) {
+        box.scrollLeft = drag.sl - (e.clientX - drag.cx);
+        box.scrollTop = drag.st - (e.clientY - drag.cy);
+      }
+      return;
+    }
+    const { x, y, p } = toGrid(e);
+    if (drag?.mode === "box") {
+      setDrag({ ...drag, x1: x, y1: y });
+      return;
+    }
     if (!drag) {
       if (editable && tool.kind !== "select") setCursor(p);
       else if (cursor) setCursor(null);
@@ -203,11 +386,17 @@ export default function CircuitCanvas(props: {
         if (samePt(p, drag.el.a)) return;
         const dx = p[0] - drag.el.a[0];
         const dy = p[1] - drag.el.a[1];
-        b = Math.abs(dx) >= Math.abs(dy) ? [drag.el.a[0] + 2 * Math.sign(dx), drag.el.a[1]] : [drag.el.a[0], drag.el.a[1] + 2 * Math.sign(dy)];
+        b =
+          Math.abs(dx) >= Math.abs(dy)
+            ? [drag.el.a[0] + 2 * Math.sign(dx), drag.el.a[1]]
+            : [drag.el.a[0], drag.el.a[1] + 2 * Math.sign(dy)];
       } else if (def.axisOnly) {
         const dx = p[0] - drag.el.a[0];
         const dy = p[1] - drag.el.a[1];
-        b = Math.abs(dx) >= Math.abs(dy) ? [p[0], drag.el.a[1]] : [drag.el.a[0], p[1]];
+        b =
+          Math.abs(dx) >= Math.abs(dy)
+            ? [p[0], drag.el.a[1]]
+            : [drag.el.a[0], p[1]];
       }
       const el = { ...drag.el, b };
       setDrag({ mode: "place", el });
@@ -218,13 +407,20 @@ export default function CircuitCanvas(props: {
       const dx = p[0] - drag.start[0];
       const dy = p[1] - drag.start[1];
       if (!dx && !dy && !drag.moved) return;
-      const moved: CircuitElement = {
-        ...drag.orig,
-        a: [drag.orig.a[0] + dx, drag.orig.a[1] + dy],
-        b: [drag.orig.b[0] + dx, drag.orig.b[1] + dy],
-      };
+      const shift = (q: Pt): Pt => [q[0] + dx, q[1] + dy];
+      const next = new Map<string, CircuitElement>();
+      for (const o of drag.origs)
+        next.set(o.id, { ...o, a: shift(o.a), b: shift(o.b) });
+      for (const st of drag.stretch) {
+        const w = {
+          ...st.orig,
+          a: st.a ? shift(st.orig.a) : st.orig.a,
+          b: st.b ? shift(st.orig.b) : st.orig.b,
+        };
+        if (!samePt(w.a, w.b)) next.set(w.id, w);
+      }
       if (!drag.moved) setDrag({ ...drag, moved: true });
-      setDraft(props.elements.map((x) => (x.id === drag.id ? moved : x)));
+      setDraft(props.elements.map((x) => next.get(x.id) ?? x));
       return;
     }
     if (drag.mode === "end") {
@@ -237,7 +433,8 @@ export default function CircuitCanvas(props: {
         q = Math.abs(dx) >= Math.abs(dy) ? [p[0], fixed[1]] : [fixed[0], p[1]];
       }
       if (samePt(q, fixed)) return;
-      const next = drag.end === "a" ? { ...drag.orig, a: q } : { ...drag.orig, b: q };
+      const next =
+        drag.end === "a" ? { ...drag.orig, a: q } : { ...drag.orig, b: q };
       setDraft(props.elements.map((x) => (x.id === drag.id ? next : x)));
     }
   };
@@ -256,12 +453,34 @@ export default function CircuitCanvas(props: {
       }
       props.onChange([...props.elements, el]);
       if (el.type !== "wire") {
-        props.onSelect(el.id);
+        props.onSelect([el.id]);
         props.onToolDone();
       }
     } else if (drag.mode === "move") {
       if (drag.moved && draft) props.onChange(draft);
-      else if (TOGGLE_TYPES.has(drag.orig.type)) props.onToggle(drag.orig);
+      else {
+        const clicked = drag.origs.find((o) => o.id === drag.clickId);
+        if (drag.ids.length > 1) props.onSelect([drag.clickId]);
+        else if (clicked && TOGGLE_TYPES.has(clicked.type))
+          props.onToggle(clicked);
+      }
+    } else if (drag.mode === "box") {
+      const x0 = Math.min(drag.x0, drag.x1) / GRID;
+      const x1 = Math.max(drag.x0, drag.x1) / GRID;
+      const y0 = Math.min(drag.y0, drag.y1) / GRID;
+      const y1 = Math.max(drag.y0, drag.y1) / GRID;
+      if (x1 - x0 > 0.3 || y1 - y0 > 0.3) {
+        const inside = props.elements
+          .filter((el) =>
+            [el.a, el.b, ...elTerminals(el)].every(
+              (q) => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1,
+            ),
+          )
+          .map((el) => el.id);
+        props.onSelect(
+          drag.add ? [...new Set([...selectedIds, ...inside])] : inside,
+        );
+      }
     } else if (drag.mode === "end" && draft) {
       props.onChange(draft);
     }
@@ -271,16 +490,46 @@ export default function CircuitCanvas(props: {
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!editable) return;
-    if ((e.key === "Delete" || e.key === "Backspace") && props.selectedId) {
+    if ((e.key === "Delete" || e.key === "Backspace") && selectedIds.length) {
       e.preventDefault();
-      props.onChange(props.elements.filter((x) => x.id !== props.selectedId));
-      props.onSelect(null);
+      props.onChange(props.elements.filter((x) => !selSet.has(x.id)));
+      props.onSelect([]);
     } else if (e.key === "Escape") {
       props.onToolDone();
-      props.onSelect(null);
-    } else if ((e.key === "r" || e.key === "R") && props.selectedId) {
+      props.onSelect([]);
+    } else if ((e.key === "a" || e.key === "A") && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
-      props.onChange(props.elements.map((x) => (x.id === props.selectedId ? rotateElement(x) : x)));
+      props.onSelect(props.elements.map((x) => x.id));
+    } else if (
+      (e.key === "r" || e.key === "R") &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      selectedId
+    ) {
+      e.preventDefault();
+      props.onChange(
+        props.elements.map((x) => (x.id === selectedId ? rotateElement(x) : x)),
+      );
+    } else if (e.key.startsWith("Arrow") && selectedIds.length) {
+      // Auswahl mit den Pfeiltasten verschieben
+      e.preventDefault();
+      const d: Pt =
+        e.key === "ArrowLeft"
+          ? [-1, 0]
+          : e.key === "ArrowRight"
+            ? [1, 0]
+            : e.key === "ArrowUp"
+              ? [0, -1]
+              : [0, 1];
+      const mv = (q: Pt): Pt => [
+        Math.max(0, Math.min(props.width, q[0] + d[0])),
+        Math.max(0, Math.min(props.height, q[1] + d[1])),
+      ];
+      props.onChange(
+        props.elements.map((x) =>
+          selSet.has(x.id) ? { ...x, a: mv(x.a), b: mv(x.b) } : x,
+        ),
+      );
     }
   };
 
@@ -300,21 +549,40 @@ export default function CircuitCanvas(props: {
       let s = ((phase % step) + step) % step;
       for (; s < len; s += step) {
         const t = s / len;
-        dots.push(<circle key={`${el.id}-${s.toFixed(1)}`} cx={x1 + (x2 - x1) * t} cy={y1 + (y2 - y1) * t} r={2.6} fill="#fcc419" stroke="#e67700" strokeWidth={0.6} />);
+        dots.push(
+          <circle
+            key={`${el.id}-${s.toFixed(1)}`}
+            cx={x1 + (x2 - x1) * t}
+            cy={y1 + (y2 - y1) * t}
+            r={2.6}
+            fill="#fcc419"
+            stroke="#e67700"
+            strokeWidth={0.6}
+          />,
+        );
       }
     }
   }
 
-  const selected = elements.find((x) => x.id === props.selectedId) ?? null;
+  const selected = elements.find((x) => x.id === selectedId) ?? null;
   const warnIds = new Set((result?.warnings ?? []).map((w) => w.id));
 
   return (
     <svg
       ref={svgRef}
-      className={[classes.canvas, editable && tool.kind !== "select" ? classes.canvasEdit : ""].join(" ")}
+      className={[
+        classes.canvas,
+        editable && tool.kind !== "select" ? classes.canvasEdit : "",
+        drag?.mode === "pan" ? classes.canvasPan : "",
+      ].join(" ")}
       width={W}
       height={H}
-      style={{ width: "100%", height: "auto", maxWidth: W * 1.5, minWidth: Math.min(W, 480) }}
+      style={{
+        width: `${props.zoom * 100}%`,
+        height: "auto",
+        maxWidth: W * 1.5 * props.zoom,
+        minWidth: Math.min(W, 480) * props.zoom,
+      }}
       viewBox={`0 0 ${W} ${H}`}
       tabIndex={0}
       role="application"
@@ -332,14 +600,27 @@ export default function CircuitCanvas(props: {
       onDragStart={(e) => e.preventDefault()}
     >
       <defs>
-        <pattern id="lt4-circuit-grid" width={GRID} height={GRID} patternUnits="userSpaceOnUse">
+        <pattern
+          id="lt4-circuit-grid"
+          width={GRID}
+          height={GRID}
+          patternUnits="userSpaceOnUse"
+        >
           <circle cx={0} cy={0} r={0.9} fill="currentColor" opacity={0.25} />
           <circle cx={GRID} cy={0} r={0.9} fill="currentColor" opacity={0.25} />
           <circle cx={0} cy={GRID} r={0.9} fill="currentColor" opacity={0.25} />
-          <circle cx={GRID} cy={GRID} r={0.9} fill="currentColor" opacity={0.25} />
+          <circle
+            cx={GRID}
+            cy={GRID}
+            r={0.9}
+            fill="currentColor"
+            opacity={0.25}
+          />
         </pattern>
       </defs>
-      {editable && <rect x={0} y={0} width={W} height={H} fill="url(#lt4-circuit-grid)" />}
+      {editable && (
+        <rect x={0} y={0} width={W} height={H} fill="url(#lt4-circuit-grid)" />
+      )}
       {elements.map((el) => {
         const def = chipDefFor(el, props.chips);
         const terms = elTerminals(el);
@@ -350,16 +631,31 @@ export default function CircuitCanvas(props: {
         };
         if (el.type === "wattmeter") colors.c = colorAt(thirdPoint(el));
         const chipColors: Record<number, string> = {};
-        if (el.type === "chip") terms.forEach((p, k) => (chipColors[k] = colorAt(p)));
+        if (el.type === "chip")
+          terms.forEach((p, k) => (chipColors[k] = colorAt(p)));
         const label = props.labels[el.id] ?? "";
-        const valueText = el.hideValue && !editable ? `${CIRCUIT_TYPES[el.type].props.find((p) => p.main)?.key ?? ""} = ?`.trim() : el.type === "logicin" ? "" : elValueText(el);
-        const hiddenReading = props.hideReadings && (isMeterType(el.type) || el.type === "logicout");
+        const valueText =
+          el.hideValue && !editable
+            ? `${CIRCUIT_TYPES[el.type].props.find((p) => p.main)?.key ?? ""} = ?`.trim()
+            : el.type === "logicin"
+              ? ""
+              : elValueText(el);
+        const hiddenReading =
+          props.hideReadings &&
+          (isMeterType(el.type) || el.type === "logicout");
         return (
           <g
             key={el.id}
             data-el={el.id}
-            className={[classes.el, el.id === props.selectedId ? classes.elSelected : ""].join(" ")}
-            style={warnIds.has(el.id) ? { color: "var(--mantine-color-red-filled)" } : undefined}
+            className={[
+              classes.el,
+              selSet.has(el.id) ? classes.elSelected : "",
+            ].join(" ")}
+            style={
+              warnIds.has(el.id)
+                ? { color: "var(--mantine-color-red-filled)" }
+                : undefined
+            }
           >
             <ElementShape
               el={el}
@@ -370,7 +666,13 @@ export default function CircuitCanvas(props: {
               label={el.type === "wire" ? "" : label}
               valueText={props.showValues ? valueText : ""}
               meterText={meterText(el, result, hiddenReading)}
-              broken={result?.warnings.find((w) => w.id === el.id && (w.kind === "blown" || w.kind === "broken"))?.kind}
+              broken={
+                result?.warnings.find(
+                  (w) =>
+                    w.id === el.id &&
+                    (w.kind === "blown" || w.kind === "broken"),
+                )?.kind
+              }
               chipDef={def}
               showLabels={props.showValues}
             />
@@ -379,7 +681,14 @@ export default function CircuitCanvas(props: {
       })}
       {[...pointUse.values()].map(({ p, n, wires }) =>
         n >= 3 ? (
-          <circle key={`j${ptKey(p)}`} cx={px(p[0])} cy={px(p[1])} r={3.5} fill={colorAt(p)} pointerEvents="none" />
+          <circle
+            key={`j${ptKey(p)}`}
+            cx={px(p[0])}
+            cy={px(p[1])}
+            r={3.5}
+            fill={colorAt(p)}
+            pointerEvents="none"
+          />
         ) : n === 1 && (wires === 1 || editable) ? (
           <circle
             key={`o${ptKey(p)}`}
@@ -396,21 +705,63 @@ export default function CircuitCanvas(props: {
       {dots}
       {editable && selected && selected.type !== "chip" && (
         <>
-          <circle className={classes.handle} data-handle="a" cx={px(selected.a[0])} cy={px(selected.a[1])} r={5} />
+          <circle
+            className={classes.handle}
+            data-handle="a"
+            cx={px(selected.a[0])}
+            cy={px(selected.a[1])}
+            r={5}
+          />
           {!CIRCUIT_TYPES[selected.type].single && (
-            <circle className={classes.handle} data-handle="b" cx={px(selected.b[0])} cy={px(selected.b[1])} r={5} />
+            <circle
+              className={classes.handle}
+              data-handle="b"
+              cx={px(selected.b[0])}
+              cy={px(selected.b[1])}
+              r={5}
+            />
           )}
         </>
       )}
+      {drag?.mode === "box" && (
+        <rect
+          className={classes.selBox}
+          x={Math.min(drag.x0, drag.x1)}
+          y={Math.min(drag.y0, drag.y1)}
+          width={Math.abs(drag.x1 - drag.x0)}
+          height={Math.abs(drag.y1 - drag.y0)}
+        />
+      )}
       {editable && cursor && tool.kind !== "select" && !drag && (
-        <circle cx={px(cursor[0])} cy={px(cursor[1])} r={4} fill="none" stroke="var(--mantine-primary-color-filled)" strokeWidth={1.5} pointerEvents="none" />
+        <circle
+          cx={px(cursor[0])}
+          cy={px(cursor[1])}
+          r={4}
+          fill="none"
+          stroke="var(--mantine-primary-color-filled)"
+          strokeWidth={1.5}
+          pointerEvents="none"
+        />
       )}
       {editable && tool.kind === "chip" && cursor && (
         <rect
           x={px(cursor[0]) + 12}
           y={px(cursor[1]) - 12}
           width={px(CHIP_WIDTH) - 24}
-          height={px(2 * (chipPinCount({ id: "", type: "chip", a: [0, 0], b: [0, 0], v: { pins: tool.pins } }) / 2 - 1)) + 24}
+          height={
+            px(
+              2 *
+                (chipPinCount({
+                  id: "",
+                  type: "chip",
+                  a: [0, 0],
+                  b: [0, 0],
+                  v: { pins: tool.pins },
+                }) /
+                  2 -
+                  1),
+            ) + 24
+          }
           fill="var(--mantine-primary-color-filled)"
           opacity={0.12}
           stroke="var(--mantine-primary-color-filled)"

@@ -3230,5 +3230,7 @@
   "{{name}} is overloaded.": "{{name}} is overloaded.",
   "{{quantity}} at {{name}}": "{{quantity}} at {{name}}",
   "Pins mark the connections of an own chip. Pins with the symbol on the left (inputs) become the left side of the chip from the top, the others the right side from the bottom.": "Pins mark the connections of an own chip. Pins with the symbol on the left (inputs) become the left side of the chip from the top, the others the right side from the bottom.",
-  "Use the measuring devices": "Use the measuring devices"
+  "Use the measuring devices": "Use the measuring devices",
+  "Reset zoom (Ctrl + mouse wheel zooms)": "Reset zoom (Ctrl + mouse wheel zooms)",
+  "{{count}} components selected: drag to move, arrow keys, Del deletes": "{{count}} components selected: drag to move, arrow keys, Del deletes"
 }

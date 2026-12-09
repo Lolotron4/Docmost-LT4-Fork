@@ -148,3 +148,24 @@
 .cellWrong {
   background: light-dark(var(--mantine-color-red-1), rgba(250, 82, 82, 0.2));
 }
+
+.zoomText {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  min-width: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.selBox {
+  fill: var(--mantine-primary-color-filled);
+  fill-opacity: 0.08;
+  stroke: var(--mantine-primary-color-filled);
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.canvasPan {
+  cursor: grabbing;
+}
