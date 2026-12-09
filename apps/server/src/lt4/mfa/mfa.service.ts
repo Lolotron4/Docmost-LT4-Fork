@@ -50,6 +50,8 @@ import {
   validateTotp,
 } from './mfa.util';
 import { LoginGuardService } from '../login-guard/login-guard.service';
+import { isUsernameEmail } from '../accounts/username';
+import { findUserIdByExtraUsername } from '../accounts/username-store';
 
 export const MFA_COOKIE = 'mfaToken';
 const MAX_FAILED_ATTEMPTS = 5;
@@ -95,11 +97,25 @@ export class MfaService {
     workspace: Workspace,
     res: FastifyReply,
   ): Promise<{ authToken: string } | MfaLoginState> {
-    const user = await this.userRepo.findByEmail(
+    let user = await this.userRepo.findByEmail(
       loginInput.email,
       workspace.id,
       { includePassword: true, includeUserMfa: true },
     );
+    // LT4-Fork: Benutzername eines Kontos mit E-Mail (lt4_usernames).
+    if (!user && isUsernameEmail(loginInput.email)) {
+      const userId = await findUserIdByExtraUsername(
+        this.db,
+        workspace.id,
+        loginInput.email.split('@')[0],
+      );
+      if (userId) {
+        user = await this.userRepo.findById(userId, workspace.id, {
+          includePassword: true,
+          includeUserMfa: true,
+        });
+      }
+    }
 
     // LT4-Fork: Kontosperre nach zu vielen falschen Passwörtern (lt4/login-guard).
     // Gilt auch für unbekannte Konten, damit das Verhalten nichts verrät.

@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.30.1</b> · basiert auf Docmost v0.98.0 · Client-App v0.18.0</p>
+    <p><b>LT4-Docs v1.31.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.18.0</p>
 </div>
 <br />
 

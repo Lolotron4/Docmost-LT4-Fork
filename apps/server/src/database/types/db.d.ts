@@ -1152,6 +1152,14 @@ export interface Lt4ShareSettings {
   showPageInfo: Generated<boolean>;
 }
 
+// LT4-Fork: zusätzlicher Benutzername für Konten mit E-Mail
+export interface Lt4Usernames {
+  userId: string;
+  workspaceId: string;
+  username: string;
+  createdAt: Generated<Timestamp>;
+}
+
 // LT4-Fork: Gastzugriff für Seiten mit eigenen Rechten
 export interface Lt4PageGuestAccess {
   pageId: string;
@@ -1227,6 +1235,7 @@ export interface Lt4AssignmentSubmissions {
 export interface DB {
   lt4ShareSettings: Lt4ShareSettings;
   lt4PageGuestAccess: Lt4PageGuestAccess;
+  lt4Usernames: Lt4Usernames;
   lt4Webhooks: Lt4Webhooks;
   lt4ScimUsers: Lt4ScimUsers;
   lt4Assignments: Lt4Assignments;

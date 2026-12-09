@@ -1,4 +1,5 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
+import { isUsernameTaken } from '../accounts/username-store';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { FastifyReply, FastifyRequest } from 'fastify';
@@ -453,7 +454,12 @@ export class SsoAuthService {
     const base = usernameBase(profile);
     for (let i = 0; i < 50; i++) {
       const candidate = placeholderEmail(i === 0 ? base : `${base}${i + 1}`);
-      if (!(await this.userRepo.findByEmail(candidate, workspaceId))) return candidate;
+      if (
+        !(await this.userRepo.findByEmail(candidate, workspaceId)) &&
+        !(await isUsernameTaken(this.db, workspaceId, candidate.split('@')[0]))
+      ) {
+        return candidate;
+      }
     }
     return placeholderEmail(`${base}.${randomBytes(3).toString('hex')}`);
   }

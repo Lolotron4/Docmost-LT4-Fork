@@ -1,6 +1,7 @@
 // LT4-Fork: eigenständige Implementierung (AGPL-3.0). Kein Docmost-Enterprise-Code.
 // Anmeldung über einen LDAP-Verzeichnisdienst (z. B. OpenLDAP, Active Directory,
 // Univention/IServ-LDAP). Nutzt ldapts (MIT) und die Spalten ldap_* aus dem Core-Schema.
+import { isUsernameTaken } from '../accounts/username-store';
 import {
   BadRequestException,
   ForbiddenException,
@@ -398,7 +399,12 @@ export class LdapService {
     const base = usernameBase({ username: entry.username, name: entry.name } as any);
     for (let i = 0; i < 50; i++) {
       const candidate = placeholderEmail(i === 0 ? base : `${base}${i + 1}`);
-      if (!(await this.userRepo.findByEmail(candidate, workspaceId))) return candidate;
+      if (
+        !(await this.userRepo.findByEmail(candidate, workspaceId)) &&
+        !(await isUsernameTaken(this.db, workspaceId, candidate.split('@')[0]))
+      ) {
+        return candidate;
+      }
     }
     return placeholderEmail(`${base}.${randomBytes(3).toString('hex')}`);
   }

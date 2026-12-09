@@ -1,5 +1,5 @@
 import AccountNameForm from "@/features/user/components/account-name-form";
-import ChangeEmail from "@/features/user/components/change-email";
+import { AccountLoginSection } from "@/lt4/accounts/components/account-login-section";
 import ChangePassword from "@/features/user/components/change-password";
 import { Divider } from "@mantine/core";
 import AccountAvatar from "@/features/user/components/account-avatar";
@@ -24,7 +24,7 @@ export default function AccountSettings() {
 
       <Divider my="lg" />
 
-      <ChangeEmail />
+      <AccountLoginSection />
 
       <Divider my="lg" />
 

@@ -1,6 +1,6 @@
 # Login-Drosselung und Kontosperre
 
-Seit LT4-Docs v1.30.1. Schützt die Anmeldung gegen das Durchprobieren von
+Seit LT4-Docs v1.31.0. Schützt die Anmeldung gegen das Durchprobieren von
 Passwörtern, ohne dass sich eine ganze Klasse im selben Netz gegenseitig aussperrt.
 
 ## Was gilt
@@ -84,5 +84,19 @@ fälschen. Das Netz von NPM zeigt `docker network inspect npm-proxy-network`
   und den `SMTP_*`-Variablen in den Stack-Variablen. Ohne sie steht die Mail nur im Container-Log.
   Konten ohne E-Mail (Benutzername) bekommen keine Mail; dafür gibt es in der Mitgliederliste
   „Passwort setzen“.
-- Anmelden mit Benutzername geht nur bei Konten **ohne** E-Mail. Hat ein Konto eine E-Mail-Adresse,
-  muss genau diese eingegeben werden, sonst heißt es bei jedem Passwort „Email or password does not match“.
+
+## Benutzername und E-Mail (Profil > Anmeldung)
+
+Seit v1.31.0 sind beide optional, eins muss bleiben:
+
+- Konten mit E-Mail können unter **Profil** einen **Benutzernamen** festlegen, ändern oder entfernen
+  und sich danach mit beidem anmelden.
+- Konten nur mit Benutzername (Beitrittslink ohne E-Mail) können eine **E-Mail hinzufügen**
+  (aktuelles Passwort nötig). Der Benutzername bleibt, Anmeldung mit beidem.
+- Mit Benutzername kann man die E-Mail auch wieder **entfernen**; dann geht „Passwort vergessen“
+  nicht mehr, nur ein Admin kann das Passwort setzen.
+- Benutzernamen sind pro Workspace eindeutig (3–32 Zeichen: a–z, 0–9, Punkt, Bindestrich, Unterstrich).
+- Der Name in der Mitgliederliste ist nur der Anzeigename, kein Benutzername.
+
+Technisch: Konten nur mit Benutzername speichern ihn weiter als `name@benutzer.invalid`,
+zusätzliche Benutzernamen liegen in der Tabelle `lt4_usernames` (Migration 20261209T090000).
