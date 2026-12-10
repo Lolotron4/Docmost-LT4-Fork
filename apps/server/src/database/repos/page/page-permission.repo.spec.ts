@@ -56,9 +56,17 @@ describe('PagePermissionRepo canUserAccessPageExpression', () => {
     );
   });
 
-  it('binds the user directly and through their groups', () => {
+  it('binds the user directly, through their groups and through their roles (LT4)', () => {
     expect(boundAfter(query, 'pp.user_id = ')).toEqual(['user-1']);
-    expect(boundAfter(query, 'gu.user_id = ')).toEqual(['user-1']);
-    expect(query.parameters).toEqual(['user-1', 'user-1']);
+    // Gruppen + Gruppen-Rollen
+    expect(boundAfter(query, 'gu.user_id = ')).toEqual(['user-1', 'user-1']);
+    // eigene Rolle
+    expect(boundAfter(query, 'u.id = ')).toEqual(['user-1']);
+    expect(query.parameters).toEqual(['user-1', 'user-1', 'user-1', 'user-1']);
+  });
+
+  it('LT4: matches role entries for @everyone, the own role and group roles (not owner)', () => {
+    expect(text).toContain('or pp.lt4_role_key in ( SELECT \'*\' UNION ALL SELECT u.role FROM users u');
+    expect(text).toContain("gr.role_key <> 'owner'");
   });
 });

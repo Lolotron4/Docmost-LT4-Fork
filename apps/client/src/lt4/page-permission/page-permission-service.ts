@@ -4,6 +4,7 @@ import { IPagination } from "@/lib/types.ts";
 import {
   IPagePermissionInfo,
   IPagePermissionMember,
+  IPagePermissionRoleTarget,
   IPagePermissionTarget,
   PagePermissionRole,
 } from "./page-permission.types";
@@ -48,6 +49,7 @@ export async function addPagePermissions(data: {
   pageId: string;
   userIds: string[];
   groupIds: string[];
+  roleKeys?: string[];
   role: PagePermissionRole;
 }): Promise<void> {
   await api.post("/page-permissions/add", data);
@@ -73,6 +75,17 @@ export async function setPageGuestAccess(data: {
   const req = await api.post<IPagePermissionInfo>(
     "/page-permissions/guest-access",
     data,
+  );
+  return req.data;
+}
+
+/** LT4: Rollen, die man einer Seite geben kann. */
+export async function getPagePermissionRoles(
+  pageId: string,
+): Promise<IPagePermissionRoleTarget[]> {
+  const req = await api.post<IPagePermissionRoleTarget[]>(
+    "/page-permissions/roles",
+    { pageId },
   );
   return req.data;
 }

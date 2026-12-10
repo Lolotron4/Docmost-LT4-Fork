@@ -5638,5 +5638,10 @@
   "{{what}} of {{name}}": "{{what}} von {{name}}",
   "Ping from": "Ping von",
   "Ping to": "Ping an",
-  "Network switch": "Switch"
+  "Network switch": "Switch",
+  "Everyone with access to the space": "Alle mit Zugriff auf den Bereich",
+  "Select a role": "Rolle auswählen",
+  "Users, groups, roles or @everyone": "Personen, Gruppen, Rollen oder @everyone",
+  "Deleted role": "Gelöschte Rolle",
+  "Role · people: {{count}}": "Rolle · Personen: {{count}}"
 }

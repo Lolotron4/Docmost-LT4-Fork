@@ -52,6 +52,21 @@ export class PagePermissionController {
     );
   }
 
+  /** LT4: wählbare Rollen für den Seitenzugriff (plus '@everyone' im Client). */
+  @HttpCode(HttpStatus.OK)
+  @Post('roles')
+  roles(
+    @Body() dto: PagePermissionPageDto,
+    @AuthUser() user: User,
+    @AuthWorkspace() workspace: Workspace,
+  ) {
+    return this.pagePermissionService.listRoleTargets(
+      dto.pageId,
+      user,
+      workspace.id,
+    );
+  }
+
   @HttpCode(HttpStatus.OK)
   @Post('restrict')
   restrict(

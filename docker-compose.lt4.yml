@@ -19,7 +19,7 @@
 #                  ("Can't handle RDB format version"), den Ordner DATA_DIR/redis_data
 #                  leeren. Seiten und Dateien sind davon nicht betroffen.
 #   LT4_IMAGE      Fertiges Image statt Bau auf dem Server, z. B.
-#                  ghcr.io/lolotron4/docmost-lt4-fork:main (Tag = Branchname, "/" wird "-",
+#                  ghcr.io/lolotron4/lt4-docs_a_docmost-fork:main (Tag = Branchname, "/" wird "-",
 #                  also lt4/themes -> :lt4-themes). Zusammen mit LT4_PULL_POLICY=always.
 #                  Anleitung: docs/lt4/schnelles-deployment.md
 #   LT4_PULL_POLICY  always (Standard, fertiges Image laden). Bauen auf dem Server:
@@ -64,7 +64,7 @@ services:
     # Fertiges Image von GitHub (ghcr). Kein "build:" hier: Portainer baut bei
     # Git-Stacks sonst immer auf dem Server, egal welche pull_policy gilt.
     # Tag = Branchname, "/" wird "-" (Anleitung: docs/lt4/schnelles-deployment.md).
-    image: ${LT4_IMAGE:-ghcr.io/lolotron4/docmost-lt4-fork:main}
+    image: ${LT4_IMAGE:-ghcr.io/lolotron4/lt4-docs_a_docmost-fork:main}
     pull_policy: ${LT4_PULL_POLICY:-always}
     container_name: ${CONTAINER_APP_NAME:-docmost-lt4-test1}
     depends_on:
@@ -128,7 +128,7 @@ services:
   # sonst root, und jeder Bild-Upload scheitert mit "Error uploading file to drive".
   # Nutzt dasselbe Image wie Docmost, es wird also nichts zusätzlich geladen.
   storage-permissions:
-    image: ${LT4_IMAGE:-ghcr.io/lolotron4/docmost-lt4-fork:main}
+    image: ${LT4_IMAGE:-ghcr.io/lolotron4/lt4-docs_a_docmost-fork:main}
     pull_policy: ${LT4_PULL_POLICY:-always}
     user: "0:0"
     entrypoint: ["sh", "-c", "find /app/data/storage ! -user 1000 -exec chown -h 1000:1000 {} + && echo Dateirechte ok || echo WARNUNG Dateirechte nicht anpassbar; exit 0"]

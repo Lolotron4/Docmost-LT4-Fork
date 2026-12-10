@@ -31,10 +31,28 @@ export interface IPagePermissionGroup extends IPagePermissionMemberBase {
   isDefault: boolean;
 }
 
-export type IPagePermissionMember = IPagePermissionUser | IPagePermissionGroup;
+/** LT4: Rolle (id = Rollenschlüssel) oder "@everyone" (id = "*"). */
+export interface IPagePermissionRoleEntry extends IPagePermissionMemberBase {
+  type: "role" | "everyone";
+  memberCount: number;
+  missing?: boolean;
+}
+
+export type IPagePermissionMember =
+  | IPagePermissionUser
+  | IPagePermissionGroup
+  | IPagePermissionRoleEntry;
 
 export interface IPagePermissionTarget {
   pageId: string;
   userId?: string;
   groupId?: string;
+  roleKey?: string;
+}
+
+export interface IPagePermissionRoleTarget {
+  key: string;
+  name: string;
+  isSystem: boolean;
+  memberCount: number;
 }

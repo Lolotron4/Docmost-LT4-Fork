@@ -3394,5 +3394,10 @@
   "{{what}} of {{name}}": "{{what}} of {{name}}",
   "Ping from": "Ping from",
   "Ping to": "Ping to",
-  "Network switch": "Switch"
+  "Network switch": "Switch",
+  "Everyone with access to the space": "Everyone with access to the space",
+  "Select a role": "Select a role",
+  "Users, groups, roles or @everyone": "Users, groups, roles or @everyone",
+  "Deleted role": "Deleted role",
+  "Role · people: {{count}}": "Role · people: {{count}}"
 }

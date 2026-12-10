@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
 } from 'class-validator';
 import { PagePermissionRole } from '../../common/helpers/types/permission';
 
@@ -30,6 +31,14 @@ export class AddPagePermissionsDto extends PagePermissionPageDto {
   @IsUUID('all', { each: true })
   groupIds?: string[];
 
+  /** LT4: Rollenschlüssel ('owner', 'admin', 'member', UUID) oder '*' für alle im Bereich. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  @MaxLength(64, { each: true })
+  roleKeys?: string[];
+
   @IsEnum(PagePermissionRole)
   role: PagePermissionRole;
 }
@@ -42,6 +51,12 @@ export class PagePermissionTargetDto extends PagePermissionPageDto {
   @IsOptional()
   @IsUUID()
   groupId?: string;
+
+  /** LT4: Rollenschlüssel oder '*' (alle im Bereich). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  roleKey?: string;
 }
 
 export class UpdatePagePermissionRoleDto extends PagePermissionTargetDto {

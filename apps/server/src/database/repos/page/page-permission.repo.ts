@@ -116,9 +116,9 @@ export class PagePermissionRepo {
         JOIN pages ON pages.id = nearest.page_id
         RETURNING id, page_id
       )
-      INSERT INTO page_permissions (page_access_id, user_id, group_id, role, added_by_id)
+      INSERT INTO page_permissions (page_access_id, user_id, group_id, lt4_role_key, role, added_by_id)
       SELECT copied.id, page_permissions.user_id, page_permissions.group_id,
-        page_permissions.role, page_permissions.added_by_id
+        page_permissions.lt4_role_key, page_permissions.role, page_permissions.added_by_id
       FROM copied
       JOIN nearest ON nearest.page_id = copied.page_id
       JOIN page_permissions ON page_permissions.page_access_id = nearest.page_access_id
@@ -163,9 +163,9 @@ export class PagePermissionRepo {
         FROM copied
       ),
       entries AS (
-        INSERT INTO page_permissions (page_access_id, user_id, group_id, role, added_by_id)
+        INSERT INTO page_permissions (page_access_id, user_id, group_id, lt4_role_key, role, added_by_id)
         SELECT copied.id, page_permissions.user_id, page_permissions.group_id,
-          page_permissions.role, ${opts.writerId}::uuid
+          page_permissions.lt4_role_key, page_permissions.role, ${opts.writerId}::uuid
         FROM copied
         JOIN sources ON sources.page_id = copied.page_id
         JOIN page_permissions ON page_permissions.page_access_id = sources.page_access_id
@@ -203,6 +203,34 @@ export class PagePermissionRepo {
       .where('pageAccessId', '=', pageAccessId)
       .where('groupId', '=', groupId)
       .executeTakeFirst();
+  }
+
+  /** LT4: Eintrag für eine Rolle oder '*' (alle im Bereich). */
+  async findPagePermissionByRoleKey(
+    pageAccessId: string,
+    roleKey: string,
+    trx?: KyselyTransaction,
+  ): Promise<PagePermission | undefined> {
+    const db = dbOrTx(this.db, trx);
+    return db
+      .selectFrom('pagePermissions')
+      .selectAll()
+      .where('pageAccessId', '=', pageAccessId)
+      .where('lt4RoleKey', '=', roleKey)
+      .executeTakeFirst();
+  }
+
+  async deletePagePermissionByRoleKey(
+    pageAccessId: string,
+    roleKey: string,
+    trx?: KyselyTransaction,
+  ): Promise<void> {
+    const db = dbOrTx(this.db, trx);
+    await db
+      .deleteFrom('pagePermissions')
+      .where('pageAccessId', '=', pageAccessId)
+      .where('lt4RoleKey', '=', roleKey)
+      .execute();
   }
 
   async getPageIdsByGroupIds(
@@ -278,7 +306,7 @@ export class PagePermissionRepo {
   async updatePagePermissionRole(
     pageAccessId: string,
     role: string,
-    opts: { userId?: string; groupId?: string },
+    opts: { userId?: string; groupId?: string; roleKey?: string },
     trx?: KyselyTransaction,
   ): Promise<void> {
     const db = dbOrTx(this.db, trx);
@@ -291,6 +319,12 @@ export class PagePermissionRepo {
       query = query.where('userId', '=', opts.userId);
     } else if (opts.groupId) {
       query = query.where('groupId', '=', opts.groupId);
+    } else if (opts.roleKey) {
+      // LT4: Rolle oder '*' (alle im Bereich)
+      query = query.where('lt4RoleKey', '=', opts.roleKey);
+    } else {
+      // nie alle Einträge einer Seite auf einmal ändern
+      return;
     }
 
     await query.execute();
@@ -330,11 +364,17 @@ export class PagePermissionRepo {
         'groups.id as groupId',
         'groups.name as groupName',
         'groups.isDefault as groupIsDefault',
+        'pagePermissions.lt4RoleKey as lt4RoleKey',
       ])
       .select((eb) => this.groupRepo.withMemberCount(eb, opts))
       .select((eb) =>
         eb
           .case()
+          // LT4: Reihenfolge @everyone, Rollen, Gruppen, Personen
+          .when('pagePermissions.lt4RoleKey', '=', '*')
+          .then(3)
+          .when('pagePermissions.lt4RoleKey', 'is not', null)
+          .then(2)
           .when('groups.id', 'is not', null)
           .then(1)
           .else(0)
@@ -379,6 +419,17 @@ export class PagePermissionRepo {
     });
 
     const items: PagePermissionMember[] = result.items.map((member) => {
+      if (member.lt4RoleKey) {
+        // Name und Anzahl ergänzt der LT4-Service (Rollen liegen dort)
+        return {
+          id: member.lt4RoleKey,
+          name: member.lt4RoleKey,
+          memberCount: 0,
+          type: member.lt4RoleKey === '*' ? ('everyone' as const) : ('role' as const),
+          role: member.role,
+          createdAt: member.createdAt,
+        };
+      }
       if (member.userId) {
         return {
           id: member.userId,
@@ -435,6 +486,22 @@ export class PagePermissionRepo {
           .select(['pagePermissions.role'])
           .where('pageAccess.pageId', '=', pageId)
           .where('groupUsers.userId', '=', userId),
+      )
+      .unionAll(
+        this.db
+          .selectFrom('pageAccess')
+          .innerJoin(
+            'pagePermissions',
+            'pagePermissions.pageAccessId',
+            'pageAccess.id',
+          )
+          .select(['pagePermissions.role'])
+          .where('pageAccess.pageId', '=', pageId)
+          .where(
+            'pagePermissions.lt4RoleKey',
+            'in',
+            this.userRoleKeysSql(sql`${userId}::uuid`),
+          ),
       )
       .executeTakeFirst();
 
@@ -541,6 +608,7 @@ export class PagePermissionRepo {
               OR pp.group_id IN (
                 SELECT gu.group_id FROM group_users gu WHERE gu.user_id = ${userId}::uuid
               )
+              OR pp.lt4_role_key IN ${this.userRoleKeysSql(sql`${userId}::uuid`)}
             )
         `.execute(this.db);
 
@@ -663,6 +731,11 @@ export class PagePermissionRepo {
                             'in',
                             this.userGroupIdsSubquery(eb2, userId),
                           ),
+                          eb2(
+                            'pagePermissions.lt4RoleKey',
+                            'in',
+                            this.userRoleKeysSql(sql`${userId}::uuid`),
+                          ),
                         ]),
                       ),
                   )
@@ -698,6 +771,11 @@ export class PagePermissionRepo {
                           'pagePermissions.groupId',
                           'in',
                           this.userGroupIdsSubquery(eb2, userId),
+                        ),
+                        eb2(
+                          'pagePermissions.lt4RoleKey',
+                          'in',
+                          this.userRoleKeysSql(sql`${userId}::uuid`),
                         ),
                       ]),
                     ),
@@ -747,6 +825,11 @@ export class PagePermissionRepo {
                       'pagePermissions.groupId',
                       'in',
                       this.userGroupIdsSubquery(eb2, userId),
+                    ),
+                    eb2(
+                      'pagePermissions.lt4RoleKey',
+                      'in',
+                      this.userRoleKeysSql(sql`${userId}::uuid`),
                     ),
                   ]),
                 ),
@@ -840,6 +923,11 @@ export class PagePermissionRepo {
                         'in',
                         this.userGroupIdsSubquery(eb, userId),
                       ),
+                      eb(
+                        'pagePermissions.lt4RoleKey',
+                        'in',
+                        this.userRoleKeysSql(sql`${userId}::uuid`),
+                      ),
                     ]),
                   ),
               )
@@ -869,7 +957,8 @@ export class PagePermissionRepo {
         select 1 from page_permissions pp
         where pp.page_access_id = pa.id
           and (pp.user_id = ${userId}
-            or pp.group_id in (select gu.group_id from group_users gu where gu.user_id = ${userId}))
+            or pp.group_id in (select gu.group_id from group_users gu where gu.user_id = ${userId})
+            or pp.lt4_role_key in ${this.userRoleKeysSql(sql`${userId}`)})
       )
     )`;
   }
@@ -955,6 +1044,11 @@ export class PagePermissionRepo {
                       'in',
                       this.userGroupIdsSubquery(eb2, userId),
                     ),
+                    eb2(
+                      'pagePermissions.lt4RoleKey',
+                      'in',
+                      this.userRoleKeysSql(sql`${userId}::uuid`),
+                    ),
                   ]),
                 ),
             ),
@@ -985,6 +1079,11 @@ export class PagePermissionRepo {
                         'pagePermissions.groupId',
                         'in',
                         this.userGroupIdsSubquery(eb, userId),
+                      ),
+                      eb(
+                        'pagePermissions.lt4RoleKey',
+                        'in',
+                        this.userRoleKeysSql(sql`${userId}::uuid`),
                       ),
                     ]),
                   ),
@@ -1111,6 +1210,11 @@ export class PagePermissionRepo {
                         'in',
                         this.userGroupIdsSubquery(eb, userId),
                       ),
+                      eb(
+                        'pagePermissions.lt4RoleKey',
+                        'in',
+                        this.userRoleKeysSql(sql`${userId}::uuid`),
+                      ),
                     ]),
                   ),
               )
@@ -1219,12 +1323,30 @@ export class PagePermissionRepo {
             OR pp.group_id IN (
               SELECT gu.group_id FROM group_users gu WHERE gu.user_id = cu.user_id
             )
+            OR pp.lt4_role_key IN ${this.userRoleKeysSql(sql`cu.user_id`)}
           )
         WHERE pp.id IS NULL
       )
     `.execute(this.db);
 
     return results.rows.map((r) => r.userId);
+  }
+
+  /**
+   * LT4: Rollenschlüssel, über die eine Person Seitenrechte bekommt:
+   * '*' (alle im Bereich), ihre eigene Rolle (users.role) und Rollen ihrer
+   * Gruppen (lt4_group_roles, Owner zählt aus Gruppen nicht).
+   */
+  private userRoleKeysSql(user: RawBuilder<unknown>): RawBuilder<string> {
+    return sql<string>`(
+      SELECT '*'
+      UNION ALL
+      SELECT u.role FROM users u WHERE u.id = ${user} AND u.role IS NOT NULL
+      UNION ALL
+      SELECT gr.role_key FROM lt4_group_roles gr
+        JOIN group_users gu ON gu.group_id = gr.group_id
+        WHERE gu.user_id = ${user} AND gr.role_key <> 'owner'
+    )`;
   }
 
   private userGroupIdsSubquery(
