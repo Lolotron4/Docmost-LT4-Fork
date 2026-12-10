@@ -39,6 +39,17 @@ import {
   hasGuestAccess,
   isBlockedForGuests,
 } from '../share-guard/guest-access';
+import { findRole, getWorkspaceRoles } from '../roles/role-store';
+
+/** Rollenschlüssel für "@everyone": alle mit Zugriff auf den Bereich. */
+export const EVERYONE_ROLE_KEY = '*';
+
+export interface PagePermissionRoleTarget {
+  key: string;
+  name: string;
+  isSystem: boolean;
+  memberCount: number;
+}
 
 export interface PagePermissionInfo {
   pageId: string;
@@ -159,10 +170,79 @@ export class PagePermissionService {
         },
       };
     }
-    return this.pagePermissionRepo.getPagePermissionsPaginated(
+    const result = await this.pagePermissionRepo.getPagePermissionsPaginated(
       access.id,
       pagination,
     );
+    if (result.items.some((m) => m.type === 'role')) {
+      const counts = await this.countRoleMembers(workspaceId);
+      for (const member of result.items) {
+        if (member.type !== 'role') continue;
+        const role = findRole(workspaceId, member.id);
+        member.name = role?.name ?? member.id;
+        member.missing = !role;
+        member.memberCount = counts.get(member.id) ?? 0;
+      }
+    }
+    for (const member of result.items) {
+      if (member.type === 'everyone') member.name = '@everyone';
+    }
+    return result;
+  }
+
+  /**
+   * Rollen, die im Seitenzugriff-Dialog wählbar sind, mit Anzahl der
+   * Personen (eigene Rolle oder über eine Gruppe).
+   */
+  async listRoleTargets(
+    pageId: string,
+    user: User,
+    workspaceId: string,
+  ): Promise<PagePermissionRoleTarget[]> {
+    const page = await this.loadPage(pageId, workspaceId);
+    await this.assertCanView(page, user);
+    const counts = await this.countRoleMembers(workspaceId);
+    return getWorkspaceRoles(workspaceId).map((role) => ({
+      key: role.key,
+      name: role.name,
+      isSystem: role.isSystem,
+      memberCount: counts.get(role.key) ?? 0,
+    }));
+  }
+
+  /** Personen je Rolle: eigene Rolle oder Rolle einer ihrer Gruppen. */
+  private async countRoleMembers(
+    workspaceId: string,
+  ): Promise<Map<string, number>> {
+    const rows = await this.db
+      .selectFrom((eb) =>
+        eb
+          .selectFrom('users')
+          .select(['users.id as userId', 'users.role as roleKey'])
+          .where('users.workspaceId', '=', workspaceId)
+          .where('users.deletedAt', 'is', null)
+          .where('users.role', 'is not', null)
+          .union(
+            eb
+              .selectFrom('groupUsers')
+              .innerJoin(
+                'lt4GroupRoles',
+                'lt4GroupRoles.groupId',
+                'groupUsers.groupId',
+              )
+              .innerJoin('users', 'users.id', 'groupUsers.userId')
+              .select(['users.id as userId', 'lt4GroupRoles.roleKey'])
+              .where('lt4GroupRoles.workspaceId', '=', workspaceId)
+              .where('lt4GroupRoles.roleKey', '<>', 'owner')
+              .where('users.deletedAt', 'is', null),
+          )
+          .as('r'),
+      )
+      .select(['r.roleKey'])
+      .select((eb) => eb.fn.count<number>('r.userId').distinct().as('count'))
+      .groupBy('r.roleKey')
+      .execute();
+    return new Map(rows.map((r) => [r.roleKey as string, Number(r.count)]));
   }
 
   /**
@@ -219,8 +299,14 @@ export class PagePermissionService {
   async addMembers(dto: AddPagePermissionsDto, user: User, workspaceId: string) {
     const userIds = [...new Set(dto.userIds ?? [])];
     const groupIds = [...new Set(dto.groupIds ?? [])];
-    if (userIds.length === 0 && groupIds.length === 0) {
+    const roleKeys = [...new Set(dto.roleKeys ?? [])];
+    if (userIds.length === 0 && groupIds.length === 0 && roleKeys.length === 0) {
       throw new BadRequestException('Select at least one user or group');
+    }
+    for (const key of roleKeys) {
+      if (key !== EVERYONE_ROLE_KEY && !findRole(workspaceId, key)) {
+        throw new BadRequestException('Unknown role');
+      }
     }
 
     const page = await this.loadPage(dto.pageId, workspaceId);
@@ -270,6 +356,34 @@ export class PagePermissionService {
           );
         }
       }
+      for (const roleKey of roleKeys) {
+        const existing =
+          await this.pagePermissionRepo.findPagePermissionByRoleKey(
+            access.id,
+            roleKey,
+            trx,
+          );
+        if (existing) {
+          await this.pagePermissionRepo.updatePagePermissionRole(
+            access.id,
+            dto.role,
+            { roleKey },
+            trx,
+          );
+        } else {
+          await this.pagePermissionRepo.insertPagePermissions(
+            [
+              {
+                pageAccessId: access.id,
+                lt4RoleKey: roleKey,
+                role: dto.role,
+                addedById: user.id,
+              },
+            ],
+            trx,
+          );
+        }
+      }
     });
 
     await this.invalidate(page, userIds);
@@ -296,10 +410,16 @@ export class PagePermissionService {
           dto.userId,
           trx,
         );
-      } else {
+      } else if (dto.groupId) {
         await this.pagePermissionRepo.deletePagePermissionByGroupId(
           access.id,
           dto.groupId,
+          trx,
+        );
+      } else {
+        await this.pagePermissionRepo.deletePagePermissionByRoleKey(
+          access.id,
+          dto.roleKey,
           trx,
         );
       }
@@ -327,7 +447,7 @@ export class PagePermissionService {
       await this.pagePermissionRepo.updatePagePermissionRole(
         access.id,
         dto.role,
-        dto.userId ? { userId: dto.userId } : { groupId: dto.groupId },
+        this.targetOpts(dto),
         trx,
       );
     });
@@ -408,9 +528,16 @@ export class PagePermissionService {
   }
 
   private assertSingleTarget(dto: PagePermissionTargetDto): void {
-    if (Boolean(dto.userId) === Boolean(dto.groupId)) {
-      throw new BadRequestException('Provide either userId or groupId');
+    const count = [dto.userId, dto.groupId, dto.roleKey].filter(Boolean).length;
+    if (count !== 1) {
+      throw new BadRequestException('Provide either userId, groupId or roleKey');
     }
+  }
+
+  private targetOpts(dto: PagePermissionTargetDto) {
+    if (dto.userId) return { userId: dto.userId };
+    if (dto.groupId) return { groupId: dto.groupId };
+    return { roleKey: dto.roleKey };
   }
 
   private async findTarget(
@@ -424,11 +551,17 @@ export class PagePermissionService {
           dto.userId,
           trx,
         )
-      : await this.pagePermissionRepo.findPagePermissionByGroupId(
-          pageAccessId,
-          dto.groupId,
-          trx,
-        );
+      : dto.groupId
+        ? await this.pagePermissionRepo.findPagePermissionByGroupId(
+            pageAccessId,
+            dto.groupId,
+            trx,
+          )
+        : await this.pagePermissionRepo.findPagePermissionByRoleKey(
+            pageAccessId,
+            dto.roleKey,
+            trx,
+          );
     if (!target) {
       throw new NotFoundException('Permission not found');
     }

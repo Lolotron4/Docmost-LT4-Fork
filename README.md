@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.32.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.19.0</p>
+    <p><b>LT4-Docs v1.33.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.19.0</p>
 </div>
 <br />
 
@@ -22,6 +22,10 @@ Dazu kommen eigene Funktionen, vor allem für den Einsatz in der Schule (Übunge
 für private Notizen und für kleine Teams wie ein Minecraft-Serverteam.
 
 Die Versionsnummer von LT4-Docs steht in den Einstellungen unter der Docmost-Version.
+
+## Neu in v1.33.0
+
+- **Seitenzugriff für Rollen und @everyone**: Seiten mit eigenen Rechten lassen sich jetzt auch Rollen (inkl. Gruppen-Rollen) und @everyone geben, mit „Kann lesen“ oder „Kann bearbeiten“ ([Anleitung](docs/lt4/seitenzugriff.md))
 
 ## Neu in v1.32.0
 
@@ -51,7 +55,7 @@ Echtzeit-Zusammenarbeit, Bereiche, Gruppen, Kommentare, Seitenverlauf, Suche, Da
 Diagramme (Draw.io, Excalidraw, Mermaid), Einbettungen und Übersetzungen.
 
 ### Früher Enterprise, in LT4 frei
-- **Berechtigungen pro Seite** (Seiten nur für bestimmte Personen/Gruppen)
+- **Berechtigungen pro Seite** (Seiten nur für bestimmte Personen, Gruppen, Rollen oder @everyone, [Anleitung](docs/lt4/seitenzugriff.md))
 - **Zwei-Faktor-Anmeldung** (TOTP, Backup-Codes, Geräte verwalten, 2FA-Pflicht)
 - **SSO** per OIDC (Discord, Google, Microsoft, eigene Anbieter), **LDAP-Login** und **SCIM 2.0** ([Anleitung](docs/lt4/scim.md))
 - **Bases**: Datenbanken mit Tabelle, **Kanban** und **Kalender** (mit Uhrzeiten), Formel-Spalte, auch eingebettet in Seiten
@@ -139,7 +143,7 @@ Am einfachsten mit dem fertigen Image aus der GitHub Container Registry und
 1. Stack aus diesem Repository anlegen, Compose-Pfad `docker-compose.lt4.yml`.
 2. Mindestens diese Variablen setzen: `APP_SECRET` (min. 32 Zeichen), `DB_PASSWORD` (nur Buchstaben und Ziffern),
    `APP_URL` und `DATA_DIR`. Alle weiteren Variablen sind oben in der Compose-Datei erklärt.
-3. Starten. Das Image `ghcr.io/lolotron4/docmost-lt4-fork:main` wird geladen, nicht auf dem Server gebaut.
+3. Starten. Das Image `ghcr.io/lolotron4/lt4-docs_a_docmost-fork:main` wird geladen, nicht auf dem Server gebaut.
 
 LT4-Docs erwartet einen Reverse-Proxy (z. B. Nginx Proxy Manager) im externen Netz `PROXY_NETWORK`.
 Details, Test-Images für Branches und Bauen auf dem eigenen Server: [docs/lt4/schnelles-deployment.md](docs/lt4/schnelles-deployment.md).

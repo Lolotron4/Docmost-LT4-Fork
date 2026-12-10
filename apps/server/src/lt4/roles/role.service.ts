@@ -441,6 +441,17 @@ export class RoleService implements OnModuleInit, OnModuleDestroy {
         .where('workspaceId', '=', ws)
         .where('key', '=', dto.key)
         .execute();
+      // Seitenrechte für diese Rolle entfallen
+      await trx
+        .deleteFrom('pagePermissions')
+        .where('lt4RoleKey', '=', dto.key)
+        .where('pageAccessId', 'in', (eb) =>
+          eb
+            .selectFrom('pageAccess')
+            .select('pageAccess.id')
+            .where('pageAccess.workspaceId', '=', ws),
+        )
+        .execute();
       // Gruppen mit dieser Rolle verlieren sie
       await trx
         .deleteFrom('lt4GroupRoles')
