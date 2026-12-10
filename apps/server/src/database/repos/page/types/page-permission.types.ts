@@ -18,6 +18,19 @@ type PagePermissionGroupMember = {
   createdAt: Date;
 };
 
+/** LT4: Rolle (id = Rollenschlüssel) oder '@everyone' (id = '*'). */
+type PagePermissionRoleMember = {
+  id: string;
+  name: string;
+  memberCount: number;
+  type: 'role' | 'everyone';
+  /** Rolle existiert nicht mehr (z. B. gelöscht). */
+  missing?: boolean;
+  role: string;
+  createdAt: Date;
+};
+
 export type PagePermissionMember =
   | PagePermissionUserMember
-  | PagePermissionGroupMember;
+  | PagePermissionGroupMember
+  | PagePermissionRoleMember;

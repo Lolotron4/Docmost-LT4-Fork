@@ -16,12 +16,18 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
-import { IconInfoCircle, IconLock, IconUsers, IconX } from "@tabler/icons-react";
+import {
+  IconAt,
+  IconInfoCircle,
+  IconLock,
+  IconShieldHalf,
+  IconUsers,
+  IconX,
+} from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { CustomAvatar } from "@/components/ui/custom-avatar.tsx";
 import { IconGroupCircle } from "@/components/icons/icon-people-circle.tsx";
-import { MultiMemberSelect } from "@/features/space/components/multi-member-select.tsx";
 import { buildPageUrl } from "@/features/page/page.utils.ts";
 import { IPage } from "@/features/page/types/page.types.ts";
 import {
@@ -35,17 +41,16 @@ import {
 } from "./page-permission.types";
 import { displayEmail } from "@/lt4/accounts/username";
 import { GuestAccessSwitch } from "@/lt4/share-guard/share-guest-access";
+import {
+  PagePermissionMemberSelect,
+  splitTargetIds,
+} from "./page-permission-member-select";
+import { roleLabel } from "./page-permission-labels";
 
 interface PagePermissionModalProps {
   page: IPage;
   opened: boolean;
   onClose: () => void;
-}
-
-function splitMemberIds(ids: string[]) {
-  const pick = (prefix: string) =>
-    ids.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
-  return { userIds: pick("user-"), groupIds: pick("group-") };
 }
 
 export function PagePermissionModal({
@@ -82,12 +87,13 @@ export function PagePermissionModal({
   };
 
   const handleAdd = async () => {
-    const { userIds, groupIds } = splitMemberIds(selected);
-    if (userIds.length === 0 && groupIds.length === 0) return;
+    const { userIds, groupIds, roleKeys } = splitTargetIds(selected);
+    if (userIds.length + groupIds.length + roleKeys.length === 0) return;
     await mutations.add.mutateAsync({
       pageId: page.id,
       userIds,
       groupIds,
+      roleKeys,
       role: newRole,
     });
     setSelected([]);
@@ -97,7 +103,46 @@ export function PagePermissionModal({
   const target = (member: IPagePermissionMember) =>
     member.type === "user"
       ? { pageId: page.id, userId: member.id }
-      : { pageId: page.id, groupId: member.id };
+      : member.type === "group"
+        ? { pageId: page.id, groupId: member.id }
+        : { pageId: page.id, roleKey: member.id };
+
+  const existingRoleKeys = (members?.items ?? [])
+    .filter((m) => m.type === "role" || m.type === "everyone")
+    .map((m) => m.id);
+
+  const memberIcon = (member: IPagePermissionMember) => {
+    if (member.type === "user") {
+      return (
+        <CustomAvatar avatarUrl={member.avatarUrl} name={member.name} size={28} />
+      );
+    }
+    if (member.type === "everyone") return <IconAt size={26} stroke={1.6} />;
+    if (member.type === "role") return <IconShieldHalf size={26} stroke={1.6} />;
+    return <IconGroupCircle />;
+  };
+
+  const memberName = (member: IPagePermissionMember) => {
+    if (member.type === "role") {
+      return member.missing
+        ? t("Deleted role")
+        : roleLabel(t, { key: member.id, name: member.name });
+    }
+    return member.name;
+  };
+
+  const memberHint = (member: IPagePermissionMember) => {
+    switch (member.type) {
+      case "user":
+        return displayEmail(member.email);
+      case "everyone":
+        return t("Everyone with access to the space");
+      case "role":
+        return t("Role · people: {{count}}", { count: member.memberCount });
+      default:
+        return t("{{count}} members", { count: member.memberCount });
+    }
+  };
 
   const busy =
     mutations.restrict.isPending || mutations.unrestrict.isPending;
@@ -175,8 +220,10 @@ export function PagePermissionModal({
                   {canManage && (
                     <Group align="flex-end" wrap="nowrap" gap="xs">
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <MultiMemberSelect
+                        <PagePermissionMemberSelect
                           key={selectKey}
+                          pageId={page.id}
+                          existingRoleKeys={existingRoleKeys}
                           onChange={setSelected}
                         />
                       </div>
@@ -209,25 +256,13 @@ export function PagePermissionModal({
                           wrap="nowrap"
                         >
                           <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-                            {member.type === "user" ? (
-                              <CustomAvatar
-                                avatarUrl={member.avatarUrl}
-                                name={member.name}
-                                size={28}
-                              />
-                            ) : (
-                              <IconGroupCircle />
-                            )}
+                            {memberIcon(member)}
                             <div style={{ minWidth: 0 }}>
                               <Text size="sm" lineClamp={1}>
-                                {member.name}
+                                {memberName(member)}
                               </Text>
                               <Text size="xs" c="dimmed" lineClamp={1}>
-                                {member.type === "user"
-                                  ? displayEmail(member.email)
-                                  : t("{{count}} members", {
-                                      count: member.memberCount,
-                                    })}
+                                {memberHint(member)}
                               </Text>
                             </div>
                           </Group>

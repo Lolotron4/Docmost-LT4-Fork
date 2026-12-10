@@ -652,6 +652,8 @@ export interface PagePermissions {
   pageAccessId: string;
   userId: string | null;
   groupId: string | null;
+  /** LT4: Rollenschlüssel oder '*' (alle im Bereich) */
+  lt4RoleKey: string | null;
   role: string;
   addedById: string | null;
   createdAt: Generated<Timestamp>;

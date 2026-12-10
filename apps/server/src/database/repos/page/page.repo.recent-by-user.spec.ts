@@ -91,7 +91,8 @@ describe('PageRepo getRecentPagesByUser', () => {
       ' and not exists ( with recursive ancestors as ( select p.id, p.parent_page_id from pages p where p.id = pages.id',
     );
     expect(boundAfter(query, 'pp.user_id = ')).toEqual(['viewer-1']);
-    expect(boundAfter(query, 'gu.user_id = ')).toEqual(['viewer-1']);
+    // LT4: Gruppen + Gruppen-Rollen
+    expect(boundAfter(query, 'gu.user_id = ')).toEqual(['viewer-1', 'viewer-1']);
   });
 
   it('checks memberships and permissions as the viewer, never the target', () => {
@@ -99,7 +100,8 @@ describe('PageRepo getRecentPagesByUser', () => {
       ...boundAfter(query, '"user_id" = '),
       ...boundAfter(query, '.user_id = '),
     ];
-    expect(userBindings).toHaveLength(4);
+    // LT4: + Gruppen-Rollen (gu.user_id)
+    expect(userBindings).toHaveLength(5);
     expect(new Set(userBindings)).toEqual(new Set(['viewer-1']));
   });
 });
@@ -133,7 +135,7 @@ describe('PageRepo getRecentlyUpdatedPages', () => {
     ).toBe(2);
     expect(boundAfter(query, '"spaces"."id" = ')).toEqual([spaceId, spaceId]);
     expect(boundAfter(query, 'pp.user_id = ')).toEqual(['viewer']);
-    expect(boundAfter(query, 'gu.user_id = ')).toEqual(['viewer']);
+    expect(boundAfter(query, 'gu.user_id = ')).toEqual(['viewer', 'viewer']);
     expect(query.sql).toContain('p.id = pages.id');
     expect(query.sql).toMatch(/not exists \(select "page_labels"\."page_id"/);
     expect(boundAfter(query, '"labels"."name" in (')).toEqual(['review', 'obsolete']);
