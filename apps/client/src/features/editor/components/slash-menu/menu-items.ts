@@ -51,6 +51,7 @@ import {
   IconRulerMeasure,
   IconCircuitResistor,
   IconCpu,
+  IconTopologyStar3,
   IconArrowsExchange,
   IconMathXDivideY2,
   IconPercentage,
@@ -692,6 +693,14 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconCpu,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).insertCircuit({ example: "and" }).run(),
+    },
+    {
+      title: "Network simulator",
+      description: "Connect PCs, switches and routers, set IP addresses and test with ping and traceroute.",
+      searchTerms: ["netzwerk", "netz", "lernfeld 5", "lf5", "ip", "ipv4", "ipv6", "subnetz", "subnetting", "router", "switch", "ping", "dhcp", "dns", "vlan", "network", "simulator", "packet", "tracer"],
+      icon: IconTopologyStar3,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).insertNetwork().run(),
     },
     {
       title: "Periodic table",

@@ -10,6 +10,8 @@ import {
   normalizeClozeAnswer,
   parseCloze,
   parseEquation,
+  blankNetDevice,
+  normalizeNetDevices,
 } from '@docmost/editor-ext';
 
 type Json = Record<string, any>;
@@ -181,6 +183,16 @@ function sanitizeAttrs(type: string, attrs: Json, random: () => number): Json {
       a.allowSolution = false;
       a.allowExplore = false;
       if (a.taskMode) a.hideReadings = true;
+      return a;
+    }
+    case 'network': {
+      // Vorhersage-Fragen ließen sich per Konsole lösen; leer auszufüllende
+      // Geräte verlieren ihre Musterlösung
+      a.allowCheck = false;
+      a.allowSolution = false;
+      const qs = Array.isArray(a.questions) ? a.questions : [];
+      if (qs.some((q: any) => q?.kind === 'predict')) a.allowTerminal = false;
+      if (Array.isArray(a.devices)) a.devices = a.devices.map((d: any) => (d?.reader === 'blank' ? blankNetDevice(normalizeNetDevices([d])[0] ?? d) : d));
       return a;
     }
     default:

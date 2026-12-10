@@ -22,6 +22,8 @@ export type SciResultColumn = {
   tip: string;
   /** Eingabe lesbar machen (z. B. Koeffizienten) */
   format?: (raw: string) => string;
+  /** Anzeige ohne eigenes Eingabefeld (z. B. Ergebnis einer Simulation) */
+  show?: (values: Record<string, string>, ok: boolean) => string;
 };
 
 export default function SciResultsModal(props: {
@@ -124,7 +126,7 @@ export default function SciResultsModal(props: {
                         </Table.Td>
                         {columns.map((c, i) => {
                           const raw = (values[c.key] ?? "").trim();
-                          const shown = raw ? (c.format ? c.format(raw) : raw) : "";
+                          const shown = c.show ? c.show(values, !!r.results[i]) : raw ? (c.format ? c.format(raw) : raw) : "";
                           return (
                             <Table.Td key={c.key}>
                               <Tooltip label={c.tip} withArrow multiline maw={360}>

@@ -1,0 +1,247 @@
+/* LT4-Fork: Netzwerk-Simulator */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.toolSep {
+  width: 1px;
+  height: 22px;
+  background: var(--mantine-color-default-border);
+  margin: 0 4px;
+}
+
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.canvasWrap {
+  position: relative;
+  flex: 1 1 560px;
+  min-width: 0;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(#fbfcfd, #15171a);
+  overflow: auto;
+  max-height: 75vh;
+  outline: none;
+}
+
+.canvasWrap:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: light-dark(#1f2328, #e6e8eb);
+}
+
+.canvas text {
+  font-family: var(--mantine-font-family);
+  pointer-events: none;
+}
+
+.cableMode {
+  cursor: crosshair;
+}
+
+.device {
+  cursor: pointer;
+}
+
+.deviceBox {
+  fill: light-dark(#ffffff, #23262b);
+  stroke: light-dark(#adb5bd, #5c636e);
+  stroke-width: 1.2;
+}
+
+.deviceSelected .deviceBox {
+  stroke: var(--mantine-primary-color-filled);
+  stroke-width: 2.5;
+}
+
+.deviceCableStart .deviceBox {
+  stroke: var(--mantine-color-orange-filled);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+}
+
+.deviceWarn .deviceBox {
+  stroke: var(--mantine-color-orange-filled);
+}
+
+.deviceFail .deviceBox {
+  stroke: var(--mantine-color-red-filled);
+  stroke-width: 2.5;
+}
+
+.deviceIcon {
+  color: var(--mantine-primary-color-filled);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  fill: currentColor;
+}
+
+.addr {
+  font-size: 11px;
+  fill: light-dark(#495057, #adb5bd);
+  font-family: var(--mantine-font-family-monospace) !important;
+}
+
+.port {
+  font-size: 9.5px;
+  fill: light-dark(#868e96, #909296);
+}
+
+.link {
+  stroke: light-dark(#5c636e, #909296);
+  stroke-width: 2;
+}
+
+.linkWifi {
+  stroke: var(--mantine-color-cyan-filled);
+  stroke-dasharray: 6 5;
+}
+
+.linkTrunk {
+  stroke-width: 3.5;
+  stroke: var(--mantine-color-violet-filled);
+}
+
+.linkSelected {
+  stroke: var(--mantine-primary-color-filled);
+  stroke-width: 3.5;
+}
+
+.linkHit {
+  stroke: transparent;
+  stroke-width: 14px;
+  cursor: pointer;
+}
+
+.packet {
+  fill: var(--mantine-color-blue-filled);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.packetReply {
+  fill: var(--mantine-color-green-filled);
+}
+
+.failMark {
+  stroke: var(--mantine-color-red-filled);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.badge {
+  fill: var(--mantine-color-yellow-filled);
+}
+
+.panel {
+  flex: 1 0 300px;
+  max-width: 100%;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  padding: 8px 10px;
+  max-height: 75vh;
+  overflow: auto;
+  background: var(--mantine-color-body);
+}
+
+
+.panelSection + .panelSection {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.mono {
+  font-family: var(--mantine-font-family-monospace);
+}
+
+.terminal {
+  margin-top: 10px;
+  border-radius: var(--mantine-radius-sm);
+  background: #101317;
+  color: #d7dde4;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12.5px;
+  overflow: hidden;
+}
+
+.termHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #1d2228;
+  color: #aab4bf;
+}
+
+.termOut {
+  padding: 6px 10px;
+  max-height: 260px;
+  min-height: 70px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.termOk {
+  color: #69db7c;
+}
+
+.termErr {
+  color: #ff8787;
+}
+
+.termInfo {
+  color: #74c0fc;
+}
+
+.termDim {
+  color: #7d8792;
+}
+
+.termLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 6px;
+  border-top: 1px solid #252b31;
+}
+
+.termInput {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+}
+
+.termPrompt {
+  color: #ffd43b;
+  white-space: nowrap;
+}
+
+.warnList {
+  margin: 0;
+  padding-left: 18px;
+}

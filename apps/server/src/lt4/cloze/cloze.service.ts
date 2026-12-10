@@ -43,7 +43,7 @@ export type ClozeScope = 'person' | 'group' | 'all';
 // Aufgaben ("matching") teilen sich Tabelle und Speicherlogik; nur die
 // Auswertung unterscheidet sich.
 type ClozeNodeAttrs = {
-  blockType: 'cloze' | 'quiz' | 'matching' | 'plot' | 'mathtask' | 'chemeq' | 'physcalc' | 'molecule' | 'circuit';
+  blockType: 'cloze' | 'quiz' | 'matching' | 'plot' | 'mathtask' | 'chemeq' | 'physcalc' | 'molecule' | 'circuit' | 'network';
   clozeId?: string;
   quizId?: string;
   matchingId?: string;
