@@ -14,6 +14,8 @@ import {
   IconEye,
   IconEyeOff,
   IconLine,
+  IconMaximize,
+  IconMinimize,
   IconPencil,
   IconPointer,
   IconTemplate,
@@ -135,8 +137,19 @@ export default function NetworkBlock(props: SciBlockProps) {
     force((x) => x + 1);
   };
 
-  const addDevice = (type: NetDeviceType) => {
+  const addDevice = (type: NetDeviceType, at?: { x: number; y: number }) => {
     if (baseDevices.length >= 60) return;
+    if (at) {
+      const w = attrs.width || 900;
+      const h = attrs.height || 460;
+      const x = Math.min(Math.max(Math.round(at.x / 10) * 10, 50), w - 50);
+      const y = Math.min(Math.max(Math.round(at.y / 10) * 10, 30), h - 50);
+      const d = newNetDevice(type, x, y, nextNetLabel(baseDevices, type));
+      commit({ devices: [...baseDevices, d] });
+      setSelectedId(d.id);
+      setSelectedLink(null);
+      return;
+    }
     const n = baseDevices.length;
     const cols = Math.max(1, Math.floor((attrs.width - 100) / 140));
     let x = 80 + (n % cols) * 140;
@@ -152,6 +165,54 @@ export default function NetworkBlock(props: SciBlockProps) {
     commit({ devices: [...baseDevices, d] });
     setSelectedId(d.id);
     setSelectedLink(null);
+  };
+
+  // Geräte aus der Leiste per Ziehen in den Netzplan setzen (Klick fügt weiterhin automatisch ein)
+  const canvasWrapRef = useRef<HTMLDivElement>(null);
+  const [paletteDrag, setPaletteDrag] = useState<{ type: NetDeviceType; x: number; y: number; over: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const startPaletteDrag = (e: React.PointerEvent, type: NetDeviceType) => {
+    if (e.button !== 0) return;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let moved = false;
+    const svgPoint = (cx: number, cy: number) => {
+      const svg = canvasWrapRef.current?.querySelector("svg");
+      const r = canvasWrapRef.current?.getBoundingClientRect();
+      if (!svg || !r || cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return null;
+      const m = svg.getScreenCTM();
+      if (!m) return null;
+      const pt = svg.createSVGPoint();
+      pt.x = cx;
+      pt.y = cy;
+      const p = pt.matrixTransform(m.inverse());
+      return { x: p.x, y: p.y };
+    };
+    const onMove = (ev: PointerEvent) => {
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+      moved = true;
+      setPaletteDrag({ type, x: ev.clientX, y: ev.clientY, over: !!svgPoint(ev.clientX, ev.clientY) });
+    };
+    const finish = (ev: PointerEvent, drop: boolean) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      setPaletteDrag(null);
+      if (!moved) return;
+      suppressClick.current = true;
+      window.setTimeout(() => (suppressClick.current = false), 0);
+      const p = drop ? svgPoint(ev.clientX, ev.clientY) : null;
+      if (p) {
+        setCableMode(false);
+        setCableStart(null);
+        addDevice(type, p);
+      }
+    };
+    const onUp = (ev: PointerEvent) => finish(ev, true);
+    const onCancel = (ev: PointerEvent) => finish(ev, false);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
   };
 
   const onCableClick = (id: string) => {
@@ -267,11 +328,67 @@ export default function NetworkBlock(props: SciBlockProps) {
 
   const showTerminal = editing || canControl || attrs.allowTerminal !== false;
 
+  // Ziehen im Netzplan darf nicht den ganzen Block (draggable) per nativem Drag mitnehmen
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const canvasPointer = useRef(false);
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    // Ziel des nativen Drags ist der äußere (draggable) Knoten-Container, nicht der Block selbst
+    const onDragStart = (e: DragEvent) => {
+      if (!canvasPointer.current) return;
+      if (!(e.target instanceof Node) || !e.target.contains(el)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const onUp = () => {
+      canvasPointer.current = false;
+    };
+    document.addEventListener("dragstart", onDragStart, true);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", onUp, true);
+    return () => {
+      document.removeEventListener("dragstart", onDragStart, true);
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointercancel", onUp, true);
+    };
+  }, []);
+
+  // Vollbild: Block deckt das Fenster ab, zusätzlich Browser-Vollbild (wie Schaltungssimulator)
+  const [full, setFull] = useState(false);
+  const enterFull = () => {
+    setFull(true);
+    document.documentElement.requestFullscreen?.().catch(() => undefined);
+  };
+  const exitFull = () => {
+    setFull(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+  };
+  useEffect(() => {
+    if (!full) return;
+    const onFs = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("fullscreenchange", onFs);
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("fullscreenchange", onFs);
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [full]);
+
   return (
     <NodeViewWrapper
-      className={clsx(sciClasses.wrapper, selected && editing && sciClasses.selected)}
+      className={clsx(sciClasses.wrapper, selected && editing && sciClasses.selected, full && classes.fullscreen)}
       contentEditable={false}
       data-network-id={blockId}
+      ref={wrapperRef}
     >
       <Group justify="space-between" wrap="nowrap" className={sciClasses.header}>
         <Group gap={8} wrap="nowrap" style={{ minWidth: 0 }}>
@@ -289,6 +406,16 @@ export default function NetworkBlock(props: SciBlockProps) {
         </Group>
         <Group gap={2} wrap="nowrap" data-network-interactive>
           {isTask && task.headerExtras}
+          <Tooltip label={full ? t("Exit full screen (Esc)") : t("Full screen")} withArrow>
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              onClick={() => (full ? exitFull() : enterFull())}
+              aria-label={full ? t("Exit full screen (Esc)") : t("Full screen")}
+            >
+              {full ? <IconMinimize size={18} /> : <IconMaximize size={18} />}
+            </ActionIcon>
+          </Tooltip>
           {editing && (
             <>
               {isTask && (
@@ -320,7 +447,7 @@ export default function NetworkBlock(props: SciBlockProps) {
       )}
       {isTask && task.notice}
 
-      <div data-network-interactive onKeyDown={onKey}>
+      <div data-network-interactive onKeyDown={onKey} onPointerDownCapture={() => (canvasPointer.current = true)}>
         {editing && (
           <div className={classes.toolbar}>
             <Tooltip label={t("Select and move (Esc)")} withArrow>
@@ -343,7 +470,15 @@ export default function NetworkBlock(props: SciBlockProps) {
               const Icon = NET_TYPE_ICON[type];
               return (
                 <Tooltip key={type} label={t("Add {{type}}", { type: t(NET_TYPE_LABEL[type]) })} withArrow>
-                  <ActionIcon variant="default" onClick={() => addDevice(type)} aria-label={t("Add {{type}}", { type: t(NET_TYPE_LABEL[type]) })}>
+                  <ActionIcon
+                    variant="default"
+                    className={classes.paletteItem}
+                    onPointerDown={(e) => startPaletteDrag(e, type)}
+                    onDragStart={(e) => e.preventDefault()}
+                    onClick={() => {
+                      if (!suppressClick.current) addDevice(type);
+                    }}
+                    aria-label={t("Add {{type}}", { type: t(NET_TYPE_LABEL[type]) })}>
                     <Icon size={18} />
                   </ActionIcon>
                 </Tooltip>
@@ -394,7 +529,12 @@ export default function NetworkBlock(props: SciBlockProps) {
         )}
 
         <div className={classes.main}>
-          <div className={classes.canvasWrap} tabIndex={0}>
+          <div
+            className={clsx(classes.canvasWrap, paletteDrag?.over && classes.dropTarget)}
+            ref={canvasWrapRef}
+            tabIndex={0}
+            onDragStart={(e) => e.preventDefault()}
+          >
             <NetworkCanvas
               devices={shownDevices}
               links={links}
@@ -478,7 +618,7 @@ export default function NetworkBlock(props: SciBlockProps) {
         {!selected_ && (
           <Text size="xs" c="dimmed" mt={6}>
             {editing
-              ? t("Add devices with the buttons above, connect them with the cable tool and click a device to set its addresses.")
+              ? t("Drag devices from the bar above into the diagram (or click them), connect them with the cable tool and click a device to set its addresses.")
               : canInspect
                 ? t("Click a device to see its settings.")
                 : ""}
@@ -569,6 +709,15 @@ export default function NetworkBlock(props: SciBlockProps) {
           }}
         />
       )}
+      {paletteDrag &&
+        (() => {
+          const Icon = NET_TYPE_ICON[paletteDrag.type];
+          return (
+            <div className={classes.paletteGhost} style={{ left: paletteDrag.x, top: paletteDrag.y }}>
+              <Icon size={28} stroke={1.5} />
+            </div>
+          );
+        })()}
     </NodeViewWrapper>
   );
 }

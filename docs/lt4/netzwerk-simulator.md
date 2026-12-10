@@ -14,7 +14,8 @@ IPv6, Leer).
 
 ## Netz aufbauen (Bearbeiten-Modus)
 
-- **Gerät hinzufügen:** Symbol in der Werkzeugleiste anklicken.
+- **Gerät hinzufügen:** Symbol aus der Werkzeugleiste an die gewünschte Stelle im
+  Netzplan ziehen, oder anklicken (dann wird es automatisch platziert).
 - **Verschieben:** Gerät ziehen (Raster 10 px).
 - **Kabel:** Kabel-Werkzeug (oder Taste `K`), dann zwei Geräte anklicken. Der
   nächste freie Port wird genommen; Router bekommen bei Bedarf eine weitere
@@ -23,6 +24,7 @@ IPv6, Leer).
 - **Löschen:** Gerät oder Leitung anklicken, `Entf`. **Rückgängig:** `Strg+Z`,
   **Wiederholen:** `Strg+Y`.
 - **Einstellungen:** Gerät anklicken; rechts bzw. darunter erscheinen die Felder.
+- **Vollbild:** Symbol oben rechts im Block; `Esc` beendet das Vollbild.
 
 | Gerät | Einstellungen |
 | --- | --- |

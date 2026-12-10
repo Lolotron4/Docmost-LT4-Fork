@@ -174,6 +174,7 @@ export default function NetworkCanvas(props: {
       onPointerMove={onMoveEv}
       onPointerUp={onUp}
       onPointerCancel={onUp}
+      onDragStart={(e) => e.preventDefault()}
     >
       {props.links.map((l) => {
         const a = byId.get(l.a);

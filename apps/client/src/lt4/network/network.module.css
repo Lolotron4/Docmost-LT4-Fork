@@ -245,3 +245,65 @@
   margin: 0;
   padding-left: 18px;
 }
+
+/* Vollbild (wie Schaltungssimulator) */
+.fullscreen {
+  position: fixed !important;
+  inset: 0;
+  z-index: 190;
+  margin: 0 !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--mantine-color-body);
+}
+
+.fullscreen .main {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fullscreen .canvasWrap {
+  max-height: none;
+  height: calc(100vh - 330px);
+  min-height: 300px;
+}
+
+.fullscreen .canvas {
+  height: 100%;
+}
+
+.fullscreen .panel {
+  max-height: calc(100vh - 330px);
+}
+
+/* Geräte aus der Leiste ziehen */
+.paletteItem {
+  cursor: grab;
+  touch-action: none;
+}
+
+.paletteGhost {
+  position: fixed;
+  z-index: 400;
+  width: 56px;
+  height: 48px;
+  margin: -24px 0 0 -28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1.5px solid var(--mantine-primary-color-filled);
+  background: var(--mantine-color-body);
+  color: var(--mantine-primary-color-filled);
+  opacity: 0.85;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.dropTarget {
+  outline: 2px dashed var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}

@@ -5505,7 +5505,7 @@
   "Live view, read only. Double-click a chip inside to look into it as well.": "Live-Ansicht, nur lesen. Ein Doppelklick auf einen inneren Baustein öffnet auch diesen.",
   "A switch connects all devices on its ports into one network. It needs no IP address.": "Ein Switch verbindet alle Geräte an seinen Ports zu einem Netz. Er braucht keine IP-Adresse.",
   "Access point": "Access Point",
-  "Add devices with the buttons above, connect them with the cable tool and click a device to set its addresses.": "Geräte mit den Knöpfen oben hinzufügen, mit dem Kabel-Werkzeug verbinden und ein Gerät anklicken, um seine Adressen einzustellen.",
+  "Drag devices from the bar above into the diagram (or click them), connect them with the cable tool and click a device to set its addresses.": "Geräte aus der Leiste oben in den Netzplan ziehen (oder anklicken), mit dem Kabel-Werkzeug verbinden und ein Gerät anklicken, um seine Adressen einzustellen.",
   "Add {{type}}": "{{type}} hinzufügen",
   "Address": "Adresse",
   "Address from": "Adresse von",

@@ -3261,7 +3261,7 @@
   "Live view, read only. Double-click a chip inside to look into it as well.": "Live view, read only. Double-click a chip inside to look into it as well.",
   "A switch connects all devices on its ports into one network. It needs no IP address.": "A switch connects all devices on its ports into one network. It needs no IP address.",
   "Access point": "Access point",
-  "Add devices with the buttons above, connect them with the cable tool and click a device to set its addresses.": "Add devices with the buttons above, connect them with the cable tool and click a device to set its addresses.",
+  "Drag devices from the bar above into the diagram (or click them), connect them with the cable tool and click a device to set its addresses.": "Drag devices from the bar above into the diagram (or click them), connect them with the cable tool and click a device to set its addresses.",
   "Add {{type}}": "Add {{type}}",
   "Address": "Address",
   "Address from": "Address from",
