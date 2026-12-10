@@ -569,7 +569,7 @@ export const mainExtensions = [
   Periodic.configure({ view: PeriodicBlock }),
   // LT4: Schaltungssimulator (v1.32.0)
   Circuit.configure({ view: CircuitView }),
-  // LT4: Netzwerk-Simulator (v1.33.0)
+  // LT4: Netzwerk-Simulator (v1.34.0)
   Network.configure({ view: NetworkView }),
   // LT4: Mindmap zum gemeinsamen Ideensammeln (live über das Seiten-Dokument)
   Mindmap.configure({

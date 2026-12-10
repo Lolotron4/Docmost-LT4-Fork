@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.33.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.20.0</p>
+    <p><b>LT4-Docs v1.34.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.20.0</p>
 </div>
 <br />
 
@@ -23,7 +23,7 @@ für private Notizen und für kleine Teams wie ein Minecraft-Serverteam.
 
 Die Versionsnummer von LT4-Docs steht in den Einstellungen unter der Docmost-Version.
 
-## Neu in v1.33.0
+## Neu in v1.34.0
 
 - **Netzwerk-Simulator** (Lernfeld 5): PCs, Server, Switches, Router, Access Points und Internet verkabeln, IP-Adressen, Subnetzmasken, Gateway, DNS, DHCP und Routen einstellen, mit `ping`, `tracert`, `ipconfig` und `nslookup` in der Konsole testen – mit animierten Paketen und Erklärung, warum etwas nicht klappt. Aufgaben: Subnetting, „Erreichbarkeit herstellen“ und „Ping vorhersagen“. Erweitert (ab 2. Lehrjahr): VLANs, Router-on-a-Stick und IPv6 mit SLAAC ([Anleitung](docs/lt4/netzwerk-simulator.md))
 

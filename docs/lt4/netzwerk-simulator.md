@@ -1,6 +1,6 @@
 # Netzwerk-Simulator (Lernfeld 5)
 
-Seit LT4-Docs v1.33.0 (Client-App 0.20.0) gibt es den Block **Netzwerk-Simulator**.
+Seit LT4-Docs v1.34.0 (Client-App 0.20.0) gibt es den Block **Netzwerk-Simulator**.
 Man baut darin ein Netz aus PCs, Laptops, Smartphones, Servern, Druckern,
 Switches, Access Points, Routern und „Internet“ auf, stellt Adressen ein und
 testet mit `ping` und `tracert` in einer Konsole. Pakete laufen animiert über die
