@@ -143,7 +143,7 @@ Am einfachsten mit dem fertigen Image aus der GitHub Container Registry und
 1. Stack aus diesem Repository anlegen, Compose-Pfad `docker-compose.lt4.yml`.
 2. Mindestens diese Variablen setzen: `APP_SECRET` (min. 32 Zeichen), `DB_PASSWORD` (nur Buchstaben und Ziffern),
    `APP_URL` und `DATA_DIR`. Alle weiteren Variablen sind oben in der Compose-Datei erklärt.
-3. Starten. Das Image `ghcr.io/lolotron4/docmost-lt4-fork:main` wird geladen, nicht auf dem Server gebaut.
+3. Starten. Das Image `ghcr.io/lolotron4/lt4-docs_a_docmost-fork:main` wird geladen, nicht auf dem Server gebaut.
 
 LT4-Docs erwartet einen Reverse-Proxy (z. B. Nginx Proxy Manager) im externen Netz `PROXY_NETWORK`.
 Details, Test-Images für Branches und Bauen auf dem eigenen Server: [docs/lt4/schnelles-deployment.md](docs/lt4/schnelles-deployment.md).

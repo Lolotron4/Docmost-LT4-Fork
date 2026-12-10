@@ -1,5 +1,8 @@
 # Schnelles Deployment mit fertigem Image
 
+
+> Hinweis: Seit das Repository in `LT4-Docs_a_Docmost-Fork` umbenannt wurde, heißen die Images `ghcr.io/lolotron4/lt4-docs_a_docmost-fork:<branch>`. Das alte Image `ghcr.io/lolotron4/docmost-lt4-fork` bekommt keine Updates mehr; ein fest eingetragenes `LT4_IMAGE` muss umgestellt werden.
+
 Standardmäßig baut Portainer bei jedem "Pull and redeploy" das komplette Image auf dem
 Server. Das dauert lange und bricht hinter einem Reverse-Proxy oft mit 504 ab.
 
@@ -8,12 +11,12 @@ und legt es in der GitHub Container Registry ab. Portainer lädt es dann nur noc
 
 ## Image-Namen
 
-`ghcr.io/lolotron4/docmost-lt4-fork:<branch>`. Im Branchnamen wird `/` zu `-`:
+`ghcr.io/lolotron4/lt4-docs_a_docmost-fork:<branch>`. Im Branchnamen wird `/` zu `-`:
 
 | Branch          | Image                                              |
 |-----------------|----------------------------------------------------|
-| `main`          | `ghcr.io/lolotron4/docmost-lt4-fork:main`          |
-| `lt4/themes`    | `ghcr.io/lolotron4/docmost-lt4-fork:lt4-themes`    |
+| `main`          | `ghcr.io/lolotron4/lt4-docs_a_docmost-fork:main`          |
+| `lt4/themes`    | `ghcr.io/lolotron4/lt4-docs_a_docmost-fork:lt4-themes`    |
 
 Der Build ist fertig, wenn unter GitHub → Actions → "LT4 Image" ein grüner Haken steht
 (ca. 10 Minuten beim ersten Mal, danach schneller dank Cache).
@@ -25,7 +28,7 @@ Der Build ist fertig, wenn unter GitHub → Actions → "LT4 Image" ein grüner 
    Alternativ in Portainer unter Registries die `ghcr.io` mit einem GitHub-Token
    (Recht `read:packages`) hinterlegen.
 2. In Portainer im Stack unter **Environment variables** ergänzen:
-   - `LT4_IMAGE` = `ghcr.io/lolotron4/docmost-lt4-fork:main`
+   - `LT4_IMAGE` = `ghcr.io/lolotron4/lt4-docs_a_docmost-fork:main`
    - `LT4_PULL_POLICY` = `always`
 3. **Pull and redeploy**. Ab jetzt wird nichts mehr auf dem Server gebaut.
 
@@ -38,7 +41,7 @@ Branch-Referenz im Stack umstellen **und** `LT4_IMAGE` auf den passenden Tag set
 
 Die Compose-Datei enthält kein `build:` mehr beim App-Dienst, weil Portainer bei
 Git-Stacks sonst immer auf dem Server baut. Ohne Variablen wird
-`ghcr.io/lolotron4/docmost-lt4-fork:main` geladen.
+`ghcr.io/lolotron4/lt4-docs_a_docmost-fork:main` geladen.
 
 ## Doch auf dem Server bauen
 
