@@ -26,11 +26,13 @@ export function scoreScienceBlock(
   type: ScienceBlockType,
   attrs: any,
   answers: unknown,
+  /** Speicherschlüssel (Startwert für Zufallsaufgaben) */
+  scopeKey?: string,
 ): { correct: number; total: number; filled: number; results: boolean[] } {
   if (type === 'chemeq') return scoreChemEq(attrs, answers);
   if (type === 'physcalc') return scorePhysCalc(attrs, answers);
   if (type === 'circuit') return scoreCircuit(attrs, answers);
-  if (type === 'network') return scoreNetwork(attrs, answers);
+  if (type === 'network') return scoreNetwork(attrs, answers, scopeKey);
   return scoreMolecule(attrs, answers);
 }
 

@@ -368,7 +368,7 @@ export class ClozeService {
                 ? // Zufallszahlen hängen am Speicherschlüssel (Person/Gruppe/alle)
                   scoreMathTask(block as any, answers, r.scopeKey)
               : isScienceBlockType(block.blockType)
-                ? scoreScienceBlock(block.blockType, block, answers)
+                ? scoreScienceBlock(block.blockType, block, answers, r.scopeKey)
               : scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive });
         const kind = kindOf(r.scopeKey);
         return {

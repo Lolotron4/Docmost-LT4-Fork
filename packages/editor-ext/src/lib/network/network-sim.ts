@@ -70,6 +70,8 @@ export interface NetWarning {
 
 export interface ResolvedNetwork {
   devices: Map<string, EffDevice>;
+  /** Alle Geräte inkl. Switches/APs */
+  all: Map<string, NetDevice>;
   links: NetLink[];
   segments: Map<string, { dev: string; iface: number }[]>;
   warnings: NetWarning[];
@@ -296,7 +298,7 @@ export function resolveNetwork(devices: NetDevice[], links: NetLink[], opts: { a
         warnings.push({ dev: e.dev.id, text: `${e.dev.label}: Das Gateway ${ipToString(e.gateway)} liegt nicht im eigenen Netz ${ipToString(netAddress(f.ip, f.prefix))}/${f.prefix}.` });
     }
   }
-  return { devices: eff, links, segments, warnings, advanced };
+  return { devices: eff, all: byId, links, segments, warnings, advanced };
 }
 
 // ---------- Adressfamilien ----------
@@ -304,7 +306,7 @@ export function resolveNetwork(devices: NetDevice[], links: NetLink[], opts: { a
 const BITS: Record<NetFamily, number> = { 4: 32, 6: 128 };
 const maskOf = (p: number, fam: NetFamily) => (fam === 6 ? prefixMask6(p) : BigInt.asUintN(32, p <= 0 ? 0n : ((1n << 32n) - 1n) << BigInt(32 - Math.min(32, p))));
 const sameNet = (a: bigint, b: bigint, p: number, fam: NetFamily) => (a & maskOf(p, fam)) === (b & maskOf(p, fam));
-const addrOf = (f: EffIface, fam: NetFamily): bigint | null => (fam === 4 ? (f.ip === null ? null : BigInt(f.ip)) : f.ip6);
+export const addrOf = (f: EffIface, fam: NetFamily): bigint | null => (fam === 4 ? (f.ip === null ? null : BigInt(f.ip)) : f.ip6);
 const prefOf = (f: EffIface, fam: NetFamily) => (fam === 4 ? f.prefix : f.prefix6);
 const gwOf = (e: EffDevice, fam: NetFamily): bigint | null => (fam === 4 ? (e.gateway === null ? null : BigInt(e.gateway)) : e.gateway6);
 export const fmtAddr = (a: bigint, fam: NetFamily) => (fam === 4 ? ipToString(Number(a)) : ip6ToString(a));
@@ -381,7 +383,7 @@ function neighbour(net: ResolvedNetwork, segment: string, ip: bigint, fam: NetFa
 }
 
 /** Physischer Weg zwischen zwei Schnittstellen über Switches/APs */
-function physicalTrail(net: ResolvedNetwork, from: { dev: string; port: number }, to: { dev: string; port: number }): string[] {
+export function physicalTrail(net: ResolvedNetwork, from: { dev: string; port: number }, to: { dev: string; port: number }): string[] {
   const start = `${from.dev}:${from.port}`;
   const goal = `${to.dev}:${to.port}`;
   const adj = new Map<string, string[]>();
@@ -415,7 +417,7 @@ function physicalTrail(net: ResolvedNetwork, from: { dev: string; port: number }
 }
 
 /** Physischer Port einer (Sub-)Schnittstelle */
-const physPort = (net: ResolvedNetwork, dev: string, iface: number) => {
+export const physPort = (net: ResolvedNetwork, dev: string, iface: number) => {
   const e = net.devices.get(dev)!;
   const f = e.ifaces[iface];
   if (f.phys !== undefined) return f.phys;

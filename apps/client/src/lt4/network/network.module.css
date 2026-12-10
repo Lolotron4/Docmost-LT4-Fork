@@ -307,3 +307,131 @@
   outline: 2px dashed var(--mantine-primary-color-filled);
   outline-offset: -2px;
 }
+
+/* Schrittmodus */
+.deviceStep .deviceBox {
+  stroke: var(--mantine-color-yellow-filled);
+  stroke-width: 3;
+}
+
+.packetArp {
+  fill: var(--mantine-color-orange-filled);
+}
+
+.steps {
+  margin-top: 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  padding: 8px 10px;
+  background: var(--mantine-color-body);
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stepKind {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
+}
+
+.stepKindArp {
+  background: var(--mantine-color-orange-light);
+  color: var(--mantine-color-orange-light-color);
+}
+
+.stepKindReply {
+  background: var(--mantine-color-green-light);
+  color: var(--mantine-color-green-light-color);
+}
+
+.stepKindFail {
+  background: var(--mantine-color-red-light);
+  color: var(--mantine-color-red-light-color);
+}
+
+.stepGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.frame {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.frameLayer {
+  padding: 4px 8px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.frameLayer:first-child {
+  border-top: 0;
+}
+
+.frameL2 {
+  background: light-dark(#eef4ff, #1b2433);
+}
+
+.frameL3 {
+  background: light-dark(#eefaf1, #1a2a20);
+}
+
+.frameArp {
+  background: light-dark(#fff4e6, #33261a);
+}
+
+.frameLayerTitle {
+  font-weight: 700;
+  font-size: 11px;
+  opacity: 0.75;
+  margin-bottom: 2px;
+}
+
+.frameRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.frameRow code,
+.tableMini code {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11.5px;
+}
+
+.tableMini {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.tableMini th,
+.tableMini td {
+  text-align: left;
+  padding: 1px 6px 1px 0;
+}
+
+.tableMini th {
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.stepTermBtn {
+  margin-left: auto;
+}
+
+.fullscreen .withSteps .canvasWrap {
+  height: calc(100vh - 640px);
+}

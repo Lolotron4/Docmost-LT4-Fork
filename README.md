@@ -25,7 +25,7 @@ Die Versionsnummer von LT4-Docs steht in den Einstellungen unter der Docmost-Ver
 
 ## Neu in v1.34.0
 
-- **Netzwerk-Simulator** (Lernfeld 5): PCs, Server, Switches, Router, Access Points und Internet verkabeln, IP-Adressen, Subnetzmasken, Gateway, DNS, DHCP und Routen einstellen, mit `ping`, `tracert`, `ipconfig` und `nslookup` in der Konsole testen – mit animierten Paketen und Erklärung, warum etwas nicht klappt. Aufgaben: Subnetting, „Erreichbarkeit herstellen“ und „Ping vorhersagen“. Erweitert (ab 2. Lehrjahr): VLANs, Router-on-a-Stick und IPv6 mit SLAAC ([Anleitung](docs/lt4/netzwerk-simulator.md))
+- **Netzwerk-Simulator** (Lernfeld 5): PCs, Server, Switches, Router, Access Points und Internet verkabeln, IP-Adressen, Subnetzmasken, Gateway, DNS, DHCP und Routen einstellen, mit `ping`, `tracert`, `ipconfig` und `nslookup` in der Konsole testen – mit animierten Paketen und Erklärung, warum etwas nicht klappt. Ping Schritt für Schritt mit Frames, ARP und Switch-Tabellen. Aufgaben: Subnetting (auch mit Zufallszahlen je Person), VLSM, „Erreichbarkeit herstellen“ und „Ping vorhersagen“. Erweitert (ab 2. Lehrjahr): VLANs, Router-on-a-Stick und IPv6 mit SLAAC ([Anleitung](docs/lt4/netzwerk-simulator.md))
 
 ## Neu in v1.33.0
 

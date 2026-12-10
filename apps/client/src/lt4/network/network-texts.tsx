@@ -11,7 +11,7 @@ import {
   IconServer2,
   IconSwitch3,
 } from "@tabler/icons-react";
-import type { NetDevice, NetDeviceType, NetQuestion, NetSubnetField } from "@docmost/editor-ext";
+import type { NetDevice, NetDeviceType, NetQuestion, NetSubnetField, NetTaskItem } from "@docmost/editor-ext";
 
 export const NET_TYPE_LABEL: Record<NetDeviceType, string> = {
   pc: "PC",
@@ -70,10 +70,18 @@ export const NET_FIELD_LABEL: Record<NetSubnetField, string> = {
 };
 
 /** Aufgabe in einem Satz (übersetzt) */
-export function describeQuestion(t: (k: string, o?: any) => string, q: NetQuestion, devices: NetDevice[]): string {
+export function describeQuestion(t: (k: string, o?: any) => string, q: NetQuestion, devices: NetDevice[], item?: NetTaskItem): string {
   const label = (id?: string) => devices.find((d) => d.id === id)?.label ?? id ?? "?";
+  if (q.kind === "vlsm") {
+    if (item?.cidr) return t("Split {{base}} into subnets (VLSM, largest first).", { base: item.cidr });
+    return t("Split {{base}} into subnets (VLSM, largest first).", { base: q.base || t("a random network") });
+  }
   if (q.kind === "subnet") {
     const what = t(NET_FIELD_LABEL[q.field ?? "network"]);
+    if (q.random) {
+      if (item?.cidr) return t("{{what}} for {{address}}", { what, address: item.cidr });
+      return t("{{what}} for random address {{slot}} (/{{min}} to /{{max}})", { what, slot: q.random.slot, min: q.random.min, max: q.random.max });
+    }
     if (q.el) {
       const d = devices.find((x) => x.id === q.el);
       const f = d?.ifaces[q.iface ?? 0];

@@ -25,6 +25,8 @@ export interface NetAnimation {
   back: string[] | null;
   ok: boolean;
   failDev?: string;
+  /** ARP/NDP-Paket (andere Farbe) */
+  arp?: boolean;
 }
 
 const BOX_W = 64;
@@ -42,6 +44,8 @@ export default function NetworkCanvas(props: {
   cableMode: boolean;
   cableStart: string | null;
   selectedId: string | null;
+  /** Gerät des aktuellen Schritts (Schrittmodus) */
+  stepAt?: string | null;
   selectedLink: string | null;
   /** Geräte, die Lesende einstellen (Stift-Markierung) */
   readerIds: Set<string>;
@@ -101,11 +105,12 @@ export default function NetworkCanvas(props: {
   };
 
   // Paket-Animation
-  const [packet, setPacket] = useState<{ x: number; y: number; reply: boolean } | null>(null);
+  const [packet, setPacket] = useState<{ x: number; y: number; reply: boolean; arp?: boolean } | null>(null);
   const [failAt, setFailAt] = useState<string | null>(null);
   useEffect(() => {
     const a = props.anim;
     setFailAt(null);
+    setPacket(null);
     if (!a) {
       setPacket(null);
       return;
@@ -126,7 +131,7 @@ export default function NetworkCanvas(props: {
           const f = (el - seg * SEG_MS) / SEG_MS;
           const p0 = leg.pts[seg];
           const p1 = leg.pts[seg + 1];
-          setPacket({ x: p0.x + (p1.x - p0.x) * f, y: p0.y + (p1.y - p0.y) * f, reply: leg.reply });
+          setPacket({ x: p0.x + (p1.x - p0.x) * f, y: p0.y + (p1.y - p0.y) * f, reply: leg.reply, arp: a.arp });
           raf = requestAnimationFrame(tick);
           return;
         }
@@ -242,6 +247,7 @@ export default function NetworkCanvas(props: {
             className={clsx(
               classes.device,
               props.selectedId === d.id && classes.deviceSelected,
+              props.stepAt === d.id && classes.deviceStep,
               props.cableStart === d.id && classes.deviceCableStart,
               props.warnIds.has(d.id) && classes.deviceWarn,
               failAt === d.id && classes.deviceFail,
@@ -279,7 +285,7 @@ export default function NetworkCanvas(props: {
           </g>
         );
       })}
-      {packet && <circle cx={packet.x} cy={packet.y} r={7} className={clsx(classes.packet, packet.reply && classes.packetReply)} />}
+      {packet && <circle cx={packet.x} cy={packet.y} r={7} className={clsx(classes.packet, packet.reply && classes.packetReply, packet.arp && classes.packetArp)} />}
     </svg>
   );
 }

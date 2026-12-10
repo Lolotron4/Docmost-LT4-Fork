@@ -69,7 +69,7 @@ export default function NetworkEditModal(props: {
   const endpoints = devices.filter((d) => !isNetL2(d.type));
   const deviceOptions = endpoints.map((d) => ({ value: d.id, label: d.label }));
   const items = useMemo(
-    () => networkTaskItems({ devices, links: attrs.links, questions, taskMode: true, advanced }),
+    () => networkTaskItems({ devices, links: attrs.links, questions, taskMode: true, advanced, networkId: attrs.networkId }),
     [devices, attrs.links, questions, advanced],
   );
   const update = (id: string, patch: Partial<NetQuestion>) => setQuestions((l) => l.map((q) => (q.id === id ? { ...q, ...patch } : q)));
@@ -88,11 +88,15 @@ export default function NetworkEditModal(props: {
       ...l,
       kind === "subnet"
         ? { id: newId(), kind, field: "network", cidr: "192.168.10.77/26" }
-        : { id: newId(), kind, el: first, target: second ?? "" },
+        : kind === "vlsm"
+          ? { id: newId(), kind, base: "192.168.10.0/24", hosts: "50, 25, 10", count: 3 }
+          : { id: newId(), kind, el: first, target: second ?? "" },
     ]);
   };
   const fieldOptions = (q: NetQuestion) =>
-    NET_SUBNET_FIELDS.filter((f) => (advanced || !NET_V6_FIELDS.includes(f)) && (q.el || !NET_DEVICE_ONLY_FIELDS.includes(f))).map((f) => ({
+    NET_SUBNET_FIELDS.filter(
+      (f) => (advanced || !NET_V6_FIELDS.includes(f)) && (q.el || !NET_DEVICE_ONLY_FIELDS.includes(f)) && !(q.random && NET_V6_FIELDS.includes(f)),
+    ).map((f) => ({
       value: f,
       label: t(NET_FIELD_LABEL[f]),
     }));
@@ -176,7 +180,13 @@ export default function NetworkEditModal(props: {
                     <Group justify="space-between" mb={6}>
                       <Text size="sm" fw={600}>
                         {idx + 1}.{" "}
-                        {q.kind === "subnet" ? t("Subnetting") : q.kind === "reach" ? t("Establish connectivity") : t("Predict a ping")}
+                        {q.kind === "subnet"
+                          ? t("Subnetting")
+                          : q.kind === "vlsm"
+                            ? t("Split a network (VLSM)")
+                            : q.kind === "reach"
+                              ? t("Establish connectivity")
+                              : t("Predict a ping")}
                       </Text>
                       <Group gap={2}>
                         <ActionIcon variant="subtle" color="gray" size="sm" onClick={() => move(idx, -1)} aria-label={t("Move up")}>
@@ -190,19 +200,69 @@ export default function NetworkEditModal(props: {
                         </ActionIcon>
                       </Group>
                     </Group>
-                    {q.kind === "subnet" ? (
+                    {q.kind === "vlsm" ? (
+                      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing={6}>
+                        <TextInput
+                          size="xs"
+                          label={t("Network to split")}
+                          placeholder={t("empty = random")}
+                          value={q.base ?? ""}
+                          onChange={(e) => update(q.id, { base: e.currentTarget.value })}
+                        />
+                        <TextInput
+                          size="xs"
+                          label={t("Hosts per subnet")}
+                          placeholder={t("empty = random")}
+                          value={q.hosts ?? ""}
+                          onChange={(e) => update(q.id, { hosts: e.currentTarget.value })}
+                        />
+                        {!q.hosts?.trim() && (
+                          <NumberInput
+                            size="xs"
+                            label={t("Number of subnets")}
+                            min={2}
+                            max={8}
+                            value={q.count ?? 3}
+                            onChange={(v) => update(q.id, { count: Number(v) || 3 })}
+                          />
+                        )}
+                      </SimpleGrid>
+                    ) : q.kind === "subnet" ? (
                       <SimpleGrid cols={{ base: 1, sm: 3 }} spacing={6}>
                         <NativeSelect
                           size="xs"
                           label={t("Address from")}
-                          value={q.el ?? ""}
-                          data={[{ value: "", label: t("Fixed address") }, ...deviceOptions]}
+                          value={q.random ? "__random" : (q.el ?? "")}
+                          data={[{ value: "", label: t("Fixed address") }, { value: "__random", label: t("Random address (per person)") }, ...deviceOptions]}
                           onChange={(e) => {
-                            const el = e.currentTarget.value || undefined;
-                            update(q.id, { el, ...(!el && q.field && NET_DEVICE_ONLY_FIELDS.includes(q.field) ? { field: "network" } : {}) });
+                            const v = e.currentTarget.value;
+                            if (v === "__random") {
+                              update(q.id, {
+                                el: undefined,
+                                random: { slot: "A", min: 24, max: 28 },
+                                ...(q.field && (NET_DEVICE_ONLY_FIELDS.includes(q.field) || NET_V6_FIELDS.includes(q.field)) ? { field: "network" } : {}),
+                              });
+                              return;
+                            }
+                            const el = v || undefined;
+                            update(q.id, { el, random: undefined, ...(!el && q.field && NET_DEVICE_ONLY_FIELDS.includes(q.field) ? { field: "network" } : {}) });
                           }}
                         />
-                        {!q.el ? (
+                        {q.random ? (
+                          <Group gap={6} wrap="nowrap" align="flex-end">
+                            <NativeSelect
+                              size="xs"
+                              label={t("Address")}
+                              title={t("Tasks with the same letter use the same random address.")}
+                              value={q.random.slot}
+                              data={["A", "B", "C", "D", "E"]}
+                              onChange={(e) => update(q.id, { random: { ...q.random!, slot: e.currentTarget.value } })}
+                              w={64}
+                            />
+                            <NumberInput size="xs" label={t("Prefix from")} min={8} max={30} value={q.random.min} onChange={(v) => update(q.id, { random: { ...q.random!, min: Number(v) || 24 } })} w={80} />
+                            <NumberInput size="xs" label={t("to")} min={8} max={30} value={q.random.max} onChange={(v) => update(q.id, { random: { ...q.random!, max: Number(v) || 28 } })} w={80} />
+                          </Group>
+                        ) : !q.el ? (
                           <TextInput size="xs" label={t("Address with prefix")} placeholder="192.168.10.77/26" value={q.cidr ?? ""} onChange={(e) => update(q.id, { cidr: e.currentTarget.value })} />
                         ) : (
                           <NativeSelect
@@ -240,6 +300,13 @@ export default function NetworkEditModal(props: {
                     <Text size="xs" mt={4} c={it?.expected == null ? "red" : "dimmed"}>
                       {it?.expected == null
                         ? `${t("Task incomplete")}${it?.error ? `: ${it.error}` : ""}`
+                        : q.kind === "vlsm"
+                          ? `${t("Example")}: ${items
+                              .filter((i) => i.questionId === q.id)
+                              .map((i) => `${i.hosts} → ${i.expected}`)
+                              .join(", ")} (${it.cidr})`
+                        : q.kind === "subnet" && q.random
+                          ? `${t("Example")}: ${it.cidr} → ${it.expected}. ${t("Every person gets their own numbers.")}`
                         : q.kind === "subnet"
                           ? `${t("Solution")}: ${it.expected}`
                           : q.kind === "predict"
@@ -257,6 +324,7 @@ export default function NetworkEditModal(props: {
                 </Menu.Target>
                 <Menu.Dropdown>
                   <Menu.Item onClick={() => add("subnet")}>{t("Subnetting (network, broadcast, hosts …)")}</Menu.Item>
+                  <Menu.Item onClick={() => add("vlsm")}>{t("Split a network (VLSM)")}</Menu.Item>
                   <Menu.Item onClick={() => add("reach")}>{t("Establish connectivity (readers configure)")}</Menu.Item>
                   <Menu.Item onClick={() => add("predict")}>{t("Predict a ping (yes/no)")}</Menu.Item>
                 </Menu.Dropdown>

@@ -12,6 +12,7 @@
  * (Schlüssel c./r./h./n.<Geräte-ID>, je höchstens 200 Zeichen).
  */
 import { decodeSciAnswers } from '../science/science-common';
+import { hashSeed, seededRandom } from '../mathtask/mathtask-utils';
 import {
   type NetDevice,
   type NetLink,
@@ -72,9 +73,25 @@ export const NET_FIELD_NAME: Record<NetSubnetField, string> = {
   v6net: 'IPv6-Präfix (Netz)',
 };
 
+export interface NetRandomSpec {
+  /** gleiche Kennung = gleiche Zufallsadresse (A–E) */
+  slot: string;
+  /** Präfixlänge von … bis */
+  min: number;
+  max: number;
+}
+
 export interface NetQuestion {
   id: string;
-  kind: 'subnet' | 'reach' | 'predict';
+  kind: 'subnet' | 'reach' | 'predict' | 'vlsm';
+  /** subnet: Zufallsadresse je Person statt fester Adresse */
+  random?: NetRandomSpec;
+  /** vlsm: Ausgangsnetz ("" = zufällig) */
+  base?: string;
+  /** vlsm: benötigte Hosts "50,25,10" ("" = zufällig) */
+  hosts?: string;
+  /** vlsm: Anzahl zufälliger Teilnetze */
+  count?: number;
   field?: NetSubnetField;
   /** subnet: feste Adresse "192.168.10.77/26" */
   cidr?: string;
@@ -87,6 +104,8 @@ export interface NetQuestion {
 }
 
 export const NET_MAX_QUESTIONS = 30;
+/** höchstens so viele Teilnetze in einer VLSM-Aufgabe */
+export const NET_VLSM_MAX = 8;
 
 export function normalizeNetQuestions(raw: unknown): NetQuestion[] {
   let list = raw;
@@ -102,7 +121,7 @@ export function normalizeNetQuestions(raw: unknown): NetQuestion[] {
   const seen = new Set<string>();
   for (const q of list.slice(0, NET_MAX_QUESTIONS)) {
     if (!q || typeof q !== 'object') continue;
-    const kind = ['subnet', 'reach', 'predict'].includes((q as any).kind) ? (q as any).kind : null;
+    const kind = ['subnet', 'reach', 'predict', 'vlsm'].includes((q as any).kind) ? (q as any).kind : null;
     if (!kind) continue;
     let id = typeof (q as any).id === 'string' && /^[a-z0-9]{1,12}$/i.test((q as any).id) ? (q as any).id : '';
     if (!id || seen.has(id)) id = 'q' + Math.random().toString(36).slice(2, 8);
@@ -114,6 +133,27 @@ export function normalizeNetQuestions(raw: unknown): NetQuestion[] {
       if (typeof (q as any).cidr === 'string' && (q as any).cidr.trim()) item.cidr = (q as any).cidr.trim().slice(0, 60);
       const i = Math.round(Number((q as any).iface));
       if (item.el && Number.isFinite(i) && i > 0 && i < 8) item.iface = i;
+      const r = (q as any).random;
+      if (r && typeof r === 'object' && !NET_V6_FIELDS.includes(item.field!)) {
+        const slot = typeof r.slot === 'string' && /^[A-E]$/.test(r.slot) ? r.slot : 'A';
+        let min = Math.round(Number(r.min));
+        let max = Math.round(Number(r.max));
+        if (!Number.isFinite(min)) min = 24;
+        if (!Number.isFinite(max)) max = 28;
+        min = Math.min(30, Math.max(8, min));
+        max = Math.min(30, Math.max(8, max));
+        if (min > max) [min, max] = [max, min];
+        item.random = { slot, min, max };
+        delete item.el;
+        delete item.iface;
+        delete item.cidr;
+      }
+    } else if (kind === 'vlsm') {
+      delete item.el;
+      if (typeof (q as any).base === 'string' && (q as any).base.trim()) item.base = (q as any).base.trim().slice(0, 30);
+      if (typeof (q as any).hosts === 'string' && (q as any).hosts.trim()) item.hosts = (q as any).hosts.trim().slice(0, 60);
+      const c = Math.round(Number((q as any).count));
+      item.count = Number.isFinite(c) ? Math.min(NET_VLSM_MAX, Math.max(2, c)) : 3;
     } else {
       item.target = typeof (q as any).target === 'string' ? (q as any).target.trim().slice(0, 60) : '';
     }
@@ -278,19 +318,141 @@ export interface NetTaskAttrsLike {
   questions?: unknown;
   taskMode?: boolean;
   advanced?: boolean;
+  networkId?: string;
 }
 
 export interface NetTaskItem {
   key: string;
   questionId: string;
   kind: NetQuestion['kind'];
+  /** Zufallsadresse (subnet) bzw. Ausgangsnetz (vlsm) */
+  cidr?: string;
+  /** vlsm: benötigte Hosts dieses Teilnetzes */
+  hosts?: number;
+  /** vlsm: Nummer des Teilnetzes (ab 1) */
+  part?: number;
   /** subnet: Lösung als Text; predict: '1'/'0'; reach: '1'; null = nicht berechenbar */
   expected: string | null;
   error?: string;
 }
 
-function subnetSource(net: ResolvedNetwork, q: NetQuestion): { ip: number; prefix: number; gateway: number | null; dns: number | null } | { error: string } {
+// ---------- Zufallszahlen ----------
+
+/** Startwert: Block, Speicherschlüssel (Person/Gruppe/alle) und Variante ("Neue Zahlen") */
+export interface RandomCtx {
+  seed: string;
+}
+
+export function netRandomCtx(attrs: NetTaskAttrsLike, scopeKey: string, values: Record<string, string>): RandomCtx {
+  const v = Math.max(0, Math.round(Number(values?._v ?? 0)) || 0);
+  return { seed: `${attrs.networkId ?? ''}|${scopeKey}|${v}` };
+}
+
+/** Zufällige Host-Adresse mit Präfix aus einem privaten Bereich */
+export function randomNetCidr(ctx: RandomCtx, spec: NetRandomSpec): string {
+  const rnd = seededRandom(hashSeed(`${ctx.seed}|subnet|${spec.slot}`));
+  const int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
+  const prefix = int(spec.min, spec.max);
+  let ip: number;
+  if (prefix >= 24) ip = ((192 << 24) | (168 << 16) | (int(0, 255) << 8) | int(0, 255)) >>> 0;
+  else if (prefix >= 12) ip = ((172 << 24) | (int(16, 31) << 16) | (int(0, 255) << 8) | int(0, 255)) >>> 0;
+  else ip = ((10 << 24) | (int(0, 255) << 16) | (int(0, 255) << 8) | int(0, 255)) >>> 0;
+  const size = 2 ** (32 - prefix);
+  const net = Math.floor(ip / size) * size;
+  const host = net + int(1, size - 2);
+  return `${ipToString(host >>> 0)}/${prefix}`;
+}
+
+/** Blockgröße (Adressen) für n Hosts */
+export const vlsmBlock = (hosts: number) => 2 ** Math.max(2, Math.ceil(Math.log2(hosts + 2)));
+
+export interface VlsmPlan {
+  base: { ip: number; prefix: number };
+  hosts: number[];
+  /** Musterlösung je Teilnetz (gleiche Reihenfolge wie hosts) */
+  solution: { ip: number; prefix: number }[];
+  error?: string;
+}
+
+export function vlsmPlan(q: NetQuestion, ctx: RandomCtx): VlsmPlan {
+  const rnd = seededRandom(hashSeed(`${ctx.seed}|vlsm|${q.id}`));
+  const int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
+  let base: { ip: number; prefix: number } | null = null;
+  if (q.base) {
+    const c = parseCidr(q.base) ?? (parseIp(q.base) !== null ? { ip: parseIp(q.base)!, prefix: 24 } : null);
+    if (c) base = { ip: netAddressOf(c.ip, c.prefix), prefix: c.prefix };
+  }
+  if (!base) {
+    const ip = rnd() < 0.5 ? ((192 << 24) | (168 << 16) | (int(1, 254) << 8)) >>> 0 : ((10 << 24) | (int(0, 255) << 16) | (int(0, 255) << 8)) >>> 0;
+    base = { ip, prefix: 24 };
+  }
+  const space = 2 ** (32 - base.prefix);
+  let hosts: number[] = [];
+  if (q.hosts) {
+    hosts = q.hosts
+      .split(/[,;\s]+/)
+      .map((x) => Math.round(Number(x)))
+      .filter((n) => Number.isFinite(n) && n >= 1 && n <= 16_000_000)
+      .slice(0, NET_VLSM_MAX);
+  } else {
+    const count = q.count ?? 3;
+    for (let tries = 0; tries < 60; tries++) {
+      const max = Math.max(2, Math.floor(space / 2) - 2);
+      const list = Array.from({ length: count }, (_, i) => int(2, Math.max(2, Math.floor(max / (i + 1)))));
+      if (list.reduce((s, h) => s + vlsmBlock(h), 0) <= space) {
+        hosts = list;
+        break;
+      }
+    }
+    if (!hosts.length) hosts = Array.from({ length: count }, () => 2);
+  }
+  if (!hosts.length) return { base, hosts, solution: [], error: 'Keine Hostanzahlen' };
+  const order = hosts.map((h, i) => ({ h, i })).sort((a, b) => b.h - a.h || a.i - b.i);
+  const solution: { ip: number; prefix: number }[] = new Array(hosts.length);
+  let next = base.ip;
+  for (const o of order) {
+    const size = vlsmBlock(o.h);
+    solution[o.i] = { ip: next >>> 0, prefix: 32 - Math.log2(size) };
+    next += size;
+  }
+  if (next - base.ip > space) return { base, hosts, solution, error: 'Die Teilnetze passen nicht in das Ausgangsnetz.' };
+  return { base, hosts, solution };
+}
+
+const netAddressOf = (ip: number, prefix: number) => {
+  const size = 2 ** (32 - prefix);
+  return (Math.floor(ip / size) * size) >>> 0;
+};
+
+/** VLSM-Antwort eines Teilnetzes prüfen (jede gültige Aufteilung zählt) */
+export function checkVlsmAnswer(plan: VlsmPlan, index: number, values: Record<string, string>, q: NetQuestion): { empty: boolean; ok: boolean; error: string | null } {
+  const raw = String(values[`${q.id}.${index}`] ?? '').trim();
+  if (!raw) return { empty: true, ok: false, error: null };
+  const c = parseCidr(raw);
+  if (!c) return { empty: false, ok: false, error: 'z. B. 192.168.1.64/26' };
+  const want = 32 - Math.log2(vlsmBlock(plan.hosts[index]));
+  if (c.prefix !== want) return { empty: false, ok: false, error: null };
+  if (netAddressOf(c.ip, c.prefix) !== c.ip) return { empty: false, ok: false, error: null };
+  if (c.prefix < plan.base.prefix || netAddressOf(c.ip, plan.base.prefix) !== plan.base.ip) return { empty: false, ok: false, error: null };
+  const lo = c.ip;
+  const hi = c.ip + 2 ** (32 - c.prefix);
+  for (let j = 0; j < plan.hosts.length; j++) {
+    if (j === index) continue;
+    const o = parseCidr(String(values[`${q.id}.${j}`] ?? '').trim());
+    if (!o) continue;
+    const olo = netAddressOf(o.ip, o.prefix);
+    const ohi = olo + 2 ** (32 - o.prefix);
+    if (lo < ohi && olo < hi) return { empty: false, ok: false, error: null };
+  }
+  return { empty: false, ok: true, error: null };
+}
+
+function subnetSource(net: ResolvedNetwork, q: NetQuestion, rnd?: RandomCtx): { ip: number; prefix: number; gateway: number | null; dns: number | null } | { error: string } {
   if (q.field && NET_V6_FIELDS.includes(q.field)) return { error: 'IPv6' };
+  if (q.random) {
+    const c = parseCidr(randomNetCidr(rnd ?? { seed: 'preview' }, q.random));
+    return c ? { ip: c.ip, prefix: c.prefix, gateway: null, dns: null } : { error: 'Zufall' };
+  }
   if (q.el) {
     const e = net.devices.get(q.el);
     if (!e) return { error: 'Gerät fehlt' };
@@ -323,9 +485,9 @@ function subnetExpected6(net: ResolvedNetwork, q: NetQuestion): { value: string 
   return { value: ip6ToString(ip) };
 }
 
-export function subnetExpected(net: ResolvedNetwork, q: NetQuestion): { value: string | null; error?: string } {
+export function subnetExpected(net: ResolvedNetwork, q: NetQuestion, rnd?: RandomCtx): { value: string | null; error?: string } {
   if (q.field && NET_V6_FIELDS.includes(q.field)) return subnetExpected6(net, q);
-  const src = subnetSource(net, q);
+  const src = subnetSource(net, q, rnd);
   if ('error' in src) return { value: null, error: src.error };
   const info = subnetInfo(src.ip, src.prefix);
   switch (q.field ?? 'network') {
@@ -365,22 +527,38 @@ export function netQuestionPing(net: ResolvedNetwork, devices: NetDevice[], q: N
 }
 
 /** Bewertbare Einträge mit Lösungen (Grundlage: Konfiguration der Lehrkraft) */
-export function networkTaskItems(attrs: NetTaskAttrsLike): NetTaskItem[] {
+export function networkTaskItems(attrs: NetTaskAttrsLike, rnd?: RandomCtx): NetTaskItem[] {
   if (!attrs?.taskMode) return [];
   const questions = normalizeNetQuestions(attrs.questions);
   if (!questions.length) return [];
+  const ctx = rnd ?? { seed: `${attrs.networkId ?? ''}|preview|0` };
   const devices = normalizeNetDevices(attrs.devices);
   const links = normalizeNetLinks(attrs.links, devices);
   const net = resolveNetwork(devices, links, { advanced: !!attrs.advanced });
-  return questions.map((q) => {
-    if (q.kind === 'subnet') {
-      const r = subnetExpected(net, q);
-      return { key: q.id, questionId: q.id, kind: q.kind, expected: r.value, error: r.error };
+  return questions.flatMap((q): NetTaskItem[] => {
+    if (q.kind === 'vlsm') {
+      const plan = vlsmPlan(q, ctx);
+      const baseText = `${ipToString(plan.base.ip)}/${plan.base.prefix}`;
+      return plan.hosts.map((h, i) => ({
+        key: `${q.id}.${i}`,
+        questionId: q.id,
+        kind: q.kind,
+        cidr: baseText,
+        hosts: h,
+        part: i + 1,
+        expected: plan.error ? null : `${ipToString(plan.solution[i].ip)}/${plan.solution[i].prefix}`,
+        error: plan.error,
+      }));
     }
-    if (!q.el || !devices.some((d) => d.id === q.el)) return { key: q.id, questionId: q.id, kind: q.kind, expected: null, error: 'Absender fehlt' };
-    if (!q.target) return { key: q.id, questionId: q.id, kind: q.kind, expected: null, error: 'Ziel fehlt' };
-    if (q.kind === 'reach') return { key: q.id, questionId: q.id, kind: q.kind, expected: '1' };
-    return { key: q.id, questionId: q.id, kind: q.kind, expected: netQuestionPing(net, devices, q).ok ? '1' : '0' };
+    if (q.kind === 'subnet') {
+      const r = subnetExpected(net, q, ctx);
+      const cidr = q.random ? randomNetCidr(ctx, q.random) : undefined;
+      return [{ key: q.id, questionId: q.id, kind: q.kind, cidr, expected: r.value, error: r.error }];
+    }
+    if (!q.el || !devices.some((d) => d.id === q.el)) return [{ key: q.id, questionId: q.id, kind: q.kind, expected: null, error: 'Absender fehlt' }];
+    if (!q.target) return [{ key: q.id, questionId: q.id, kind: q.kind, expected: null, error: 'Ziel fehlt' }];
+    if (q.kind === 'reach') return [{ key: q.id, questionId: q.id, kind: q.kind, expected: '1' }];
+    return [{ key: q.id, questionId: q.id, kind: q.kind, expected: netQuestionPing(net, devices, q).ok ? '1' : '0' }];
   });
 }
 
@@ -441,8 +619,10 @@ export function checkNetAnswer(
 }
 
 /** Ergebnis aller Aufgaben mit den Antworten (inkl. eigener Konfiguration) */
-export function evaluateNetwork(attrs: NetTaskAttrsLike, values: Record<string, string>) {
-  const items = networkTaskItems(attrs).filter((i) => i.expected !== null);
+export function evaluateNetwork(attrs: NetTaskAttrsLike, values: Record<string, string>, scopeKey = 'local') {
+  const ctx = netRandomCtx(attrs, scopeKey, values);
+  const items = networkTaskItems(attrs, ctx).filter((i) => i.expected !== null);
+  const plans = new Map<string, VlsmPlan>();
   const questions = normalizeNetQuestions(attrs.questions);
   const reachItems = items.filter((i) => i.kind === 'reach');
   let reach: Record<string, { ok: boolean; reason?: string }> = {};
@@ -460,6 +640,11 @@ export function evaluateNetwork(attrs: NetTaskAttrsLike, values: Record<string, 
   const results = items.map((it) => {
     if (it.kind === 'reach') return { item: it, empty: !configured, ok: !!reach[it.key]?.ok, reason: reach[it.key]?.reason, error: null as string | null };
     const q = questions.find((x) => x.id === it.questionId);
+    if (it.kind === 'vlsm' && q) {
+      if (!plans.has(q.id)) plans.set(q.id, vlsmPlan(q, ctx));
+      const c = checkVlsmAnswer(plans.get(q.id)!, (it.part ?? 1) - 1, values, q);
+      return { item: it, ...c, reason: undefined as string | undefined };
+    }
     const c = checkNetAnswer(it, q?.field, values[it.key] ?? '');
     return { item: it, ...c, reason: undefined as string | undefined };
   });
@@ -469,8 +654,9 @@ export function evaluateNetwork(attrs: NetTaskAttrsLike, values: Record<string, 
 export function scoreNetwork(
   attrs: NetTaskAttrsLike,
   answers: unknown,
+  scopeKey = 'local',
 ): { correct: number; total: number; filled: number; results: boolean[] } {
-  const res = evaluateNetwork(attrs, decodeSciAnswers(answers));
+  const res = evaluateNetwork(attrs, decodeSciAnswers(answers), scopeKey);
   return {
     correct: res.filter((r) => r.ok).length,
     total: res.length,
@@ -483,6 +669,11 @@ export function networkTotal(attrs: NetTaskAttrsLike): number {
   return networkTaskItems(attrs).filter((i) => i.expected !== null).length;
 }
 
+/** Gibt es Aufgaben mit Zufallszahlen? */
+export function netHasRandom(attrs: NetTaskAttrsLike): boolean {
+  return normalizeNetQuestions(attrs.questions).some((q) => (q.kind === 'subnet' && !!q.random) || (q.kind === 'vlsm' && (!q.base || !q.hosts)));
+}
+
 /** Beschreibung einer Aufgabe in einem Satz */
 export function describeNetQuestion(q: NetQuestion, devices: NetDevice[]): string {
   const label = (id?: string) => devices.find((d) => d.id === id)?.label ?? id ?? '?';
@@ -493,8 +684,10 @@ export function describeNetQuestion(q: NetQuestion, devices: NetDevice[]): strin
       const f = d?.ifaces[q.iface ?? 0];
       return `${what} von ${label(q.el)}${d && d.ifaces.length > 1 && f ? ` (${f.name})` : ''}`;
     }
+    if (q.random) return `${what} zu einer Zufallsadresse ${q.random.slot} (/${q.random.min}–/${q.random.max})`;
     return `${what} zu ${q.cidr ?? '?'}`;
   }
+  if (q.kind === 'vlsm') return `VLSM: ${q.base || 'zufälliges Netz'} aufteilen für ${q.hosts || `${q.count ?? 3} zufällige Teilnetze`}`;
   const target = devices.some((d) => d.id === q.target) ? label(q.target) : q.target || '?';
   if (q.kind === 'reach') return `${label(q.el)} soll ${target} erreichen (Ping).`;
   return `Klappt ein Ping von ${label(q.el)} zu ${target}?`;

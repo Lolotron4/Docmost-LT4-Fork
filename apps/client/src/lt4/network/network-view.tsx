@@ -36,11 +36,15 @@ export default function NetworkView(props: NodeViewProps) {
       const q = questions.find((x) => x.id === it.questionId);
       const qi = questions.findIndex((x) => x.id === it.questionId) + 1;
       const what = q ? describeQuestion(t, q, devices) : "";
+      // Zufallszahlen: Lösung ist je Person verschieden
+      const random = (q?.kind === "subnet" && !!q.random) || (q?.kind === "vlsm" && (!q.base || !q.hosts));
       return {
         key: it.key,
-        label: `${qi}.`,
+        label: it.kind === "vlsm" ? `${qi}.${it.part}` : `${qi}.`,
         tip:
-          it.kind === "reach"
+          it.kind === "vlsm"
+            ? `${what} ${t("Subnet {{n}}: {{hosts}} hosts", { n: it.part, hosts: random && !q?.hosts ? "?" : it.hosts })}`
+            : it.kind === "reach" || random
             ? what
             : `${what} = ${it.kind === "predict" ? (it.expected === "1" ? t("Yes") : t("No")) : it.expected}`,
         format: it.kind === "predict" ? (raw: string) => (raw === "1" ? t("Yes") : raw === "0" ? t("No") : raw) : undefined,

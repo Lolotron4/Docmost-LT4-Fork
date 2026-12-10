@@ -4,8 +4,8 @@
  * route. Ausgaben angelehnt an die Windows-Eingabeaufforderung.
  */
 import { useEffect, useRef, useState } from "react";
-import { NativeSelect } from "@mantine/core";
-import { IconTerminal2 } from "@tabler/icons-react";
+import { Button, NativeSelect, Tooltip } from "@mantine/core";
+import { IconStairs, IconTerminal2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import {
   type NetDevice,
@@ -49,6 +49,10 @@ export default function NetworkTerminal(props: {
   onPacket: (a: Omit<NetAnimation, "key">) => void;
   /** Vorauswahl (ausgewähltes Gerät) */
   preferId?: string | null;
+  /** Ping Schritt für Schritt */
+  stepMode?: boolean;
+  onStepMode?: (on: boolean) => void;
+  onSteps?: (from: string, target: string) => void;
 }) {
   const { t } = useTranslation();
   const usable = props.devices.filter((d) => !isNetL2(d.type));
@@ -117,7 +121,10 @@ export default function NetworkTerminal(props: {
       }
     } else if (cmd === "ping") {
       if (!target) out.push({ text: "Syntax: ping <Adresse oder Name>", cls: "err" });
-      else out.push(...pingLines(net, dev.id, target, fam, props.devices, props.onPacket));
+      else if (props.stepMode && props.onSteps) {
+        props.onSteps(dev.id, target);
+        out.push({ text: "Schritt für Schritt: unter dem Netzplan mit ▶ weiterklicken.", cls: "info" });
+      } else out.push(...pingLines(net, dev.id, target, fam, props.devices, props.onPacket));
     } else if (cmd === "tracert" || cmd === "traceroute") {
       if (!target) out.push({ text: "Syntax: tracert <Adresse oder Name>", cls: "err" });
       else out.push(...traceLines(net, dev.id, target, fam, props.devices, props.onPacket));
@@ -166,6 +173,20 @@ export default function NetworkTerminal(props: {
           onChange={(ev) => setDevId(ev.currentTarget.value)}
           styles={{ input: { background: "#2a3038", color: "#e6e8eb", borderColor: "#3a424c" } }}
         />
+        {props.onStepMode && (
+          <Tooltip label={t("ping shows each frame with MAC addresses, ARP and switch tables")} withArrow>
+            <Button
+              size="compact-xs"
+              className={classes.stepTermBtn}
+              variant={props.stepMode ? "filled" : "default"}
+              leftSection={<IconStairs size={14} />}
+              onClick={() => props.onStepMode?.(!props.stepMode)}
+              aria-pressed={!!props.stepMode}
+            >
+              {t("Step by step")}
+            </Button>
+          </Tooltip>
+        )}
       </div>
       <div className={classes.termOut} ref={outRef} aria-live="polite">
         {lines.map((l, i) => (

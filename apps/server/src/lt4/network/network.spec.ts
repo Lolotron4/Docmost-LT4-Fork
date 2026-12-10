@@ -19,6 +19,8 @@ import {
   subnetInfo,
   parseIp,
   traceroute,
+  pingSteps,
+  vlsmPlan,
   type NetDevice,
 } from '@docmost/editor-ext';
 import { htmlToJson, jsonToHtml } from '../../collaboration/collaboration.util';
@@ -177,3 +179,90 @@ describe('LT4 Netzwerk-Simulator – Aufgaben', () => {
     expect(a.devices.find((d: any) => d.id === 'pc1').gateway).toBe('');
   });
 });
+
+describe('LT4 Netzwerk-Simulator – Schritt für Schritt', () => {
+  it('Ping im LAN: ARP-Broadcast, Antwort, Switch lernt MACs', () => {
+    const { net, devices } = load('routed');
+    const pc1 = devices.find((d) => d.label === 'PC1')!;
+    const run = pingSteps(net, pc1.id, '192.168.10.12');
+    expect(run.ok).toBe(true);
+    const kinds = run.steps.map((s) => s.kind);
+    expect(kinds.slice(0, 4)).toEqual(['route', 'arp-req', 'arp-rep', 'frame']);
+    const req = run.steps[1];
+    expect(req.frame?.dstMac).toBe('FF-FF-FF-FF-FF-FF');
+    expect(req.switchNotes[0]).toMatch(/Switch1: lernt .* an P1; Broadcast/);
+    const frame = run.steps[3];
+    expect(frame.switchNotes[0]).toMatch(/Ziel-MAC bekannt/);
+    // Rückweg braucht kein ARP mehr
+    expect(run.steps.filter((s) => s.reply).map((s) => s.kind)).toEqual(['route', 'frame', 'deliver']);
+    expect(frame.macTables.find((m) => m.rows.length)?.rows).toHaveLength(2);
+  });
+  it('Über den Router: TTL sinkt, neuer Frame', () => {
+    const { net, devices } = load('routed');
+    const pc1 = devices.find((d) => d.label === 'PC1')!;
+    const srv = net.devices.get(devices.find((d) => d.label === 'Server1')!.id)!;
+    const run = pingSteps(net, pc1.id, ipToStr(srv.ifaces[0].ip!));
+    expect(run.ok).toBe(true);
+    const fwd = run.steps.find((s) => s.kind === 'forward')!;
+    expect(fwd.lines[0]).toMatch(/TTL sinkt auf 127/);
+    const frames = run.steps.filter((s) => s.kind === 'frame' && !s.reply);
+    expect(frames).toHaveLength(2);
+    expect(frames[0].frame!.dstIp).toBe(frames[1].frame!.dstIp);
+    expect(frames[0].frame!.dstMac).not.toBe(frames[1].frame!.dstMac);
+  });
+  it('Ohne Gateway: Fehler-Schritt mit Grund', () => {
+    const { net, devices } = load('routed', (l) => l.map((d) => (d.label === 'PC1' ? { ...d, gateway: '' } : d)));
+    const pc1 = devices.find((d) => d.label === 'PC1')!;
+    const run = pingSteps(net, pc1.id, '192.168.20.10');
+    expect(run.ok).toBe(false);
+    expect(run.steps[run.steps.length - 1].kind).toBe('fail');
+    expect(run.steps[run.steps.length - 1].lines.join(' ')).toMatch(/Standardgateway/);
+  });
+});
+
+describe('LT4 Netzwerk-Simulator – Zufallszahlen und VLSM', () => {
+  const attrs = (questions: any[]) => ({ networkId: 'z1', taskMode: true, devices: [], links: [], questions });
+  it('Zufallsadresse je Person, gleich für gleichen Buchstaben', () => {
+    const a = attrs([
+      { id: 'a', kind: 'subnet', field: 'network', random: { slot: 'A', min: 26, max: 27 } },
+      { id: 'b', kind: 'subnet', field: 'broadcast', random: { slot: 'A', min: 26, max: 27 } },
+    ]);
+    const anna = networkTaskItems(a, { seed: 'z1|u:anna|0' });
+    const ben = networkTaskItems(a, { seed: 'z1|u:ben|0' });
+    expect(anna[0].cidr).toBe(anna[1].cidr);
+    expect(anna[0].cidr).toMatch(/^192\.168\.\d+\.\d+\/2[67]$/);
+    expect(networkTaskItems(a, { seed: 'z1|u:anna|0' })[0].cidr).toBe(anna[0].cidr);
+    expect([ben[0].cidr, networkTaskItems(a, { seed: 'z1|u:anna|1' })[0].cidr]).not.toEqual([anna[0].cidr, anna[0].cidr]);
+    // Server bewertet mit dem Speicherschlüssel
+    const right = encodeSciAnswers({ a: anna[0].expected!, b: anna[1].expected! });
+    expect(scoreScienceBlock('network', a, right, 'u:anna')).toMatchObject({ correct: 2, total: 2 });
+  });
+  it('VLSM: Musterlösung, andere gültige Aufteilung zählt, Überlappung nicht', () => {
+    const q = { id: 'v', kind: 'vlsm', base: '192.168.10.0/24', hosts: '50, 25, 10' };
+    const plan = vlsmPlan(q as any, { seed: 'x' });
+    expect(plan.solution.map((s) => s.prefix)).toEqual([26, 27, 28]);
+    const a = attrs([q]);
+    const items = networkTaskItems(a);
+    expect(items.map((i) => i.expected)).toEqual(['192.168.10.0/26', '192.168.10.64/27', '192.168.10.96/28']);
+    // andere Reihenfolge im Netz ist auch richtig
+    const alt = { 'v.0': '192.168.10.128/26', 'v.1': '192.168.10.0/27', 'v.2': '192.168.10.32/28' };
+    expect(scoreScienceBlock('network', a, encodeSciAnswers(alt))).toMatchObject({ correct: 3, total: 3 });
+    const overlap = { 'v.0': '192.168.10.0/26', 'v.1': '192.168.10.32/27', 'v.2': '192.168.10.200/28' };
+    const r = scoreScienceBlock('network', a, encodeSciAnswers(overlap));
+    expect(r.results).toEqual([false, false, false]);
+    const wrongPrefix = { 'v.0': '192.168.10.0/25', 'v.1': '192.168.10.128/27', 'v.2': '192.168.10.160/28' };
+    expect(scoreScienceBlock('network', a, encodeSciAnswers(wrongPrefix)).results).toEqual([false, true, true]);
+  });
+  it('VLSM zufällig passt immer ins Netz', () => {
+    const a = attrs([{ id: 'v', kind: 'vlsm', count: 4 }]);
+    for (let i = 0; i < 30; i++) {
+      const items = networkTaskItems(a, { seed: `z1|u:p${i}|0` });
+      expect(items).toHaveLength(4);
+      expect(items.every((it) => it.expected !== null)).toBe(true);
+    }
+  });
+});
+
+function ipToStr(n: number) {
+  return [24, 16, 8, 0].map((b) => (n >>> b) & 255).join('.');
+}

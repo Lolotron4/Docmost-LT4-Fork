@@ -10,6 +10,10 @@ import type { NodeViewProps } from "@tiptap/react";
 export type SciTaskApi = {
   values: Record<string, string>;
   setValue: (key: string, value: string) => void;
+  /** Mehrere Werte auf einmal ändern (leerer Text löscht) */
+  setValues?: (patch: Record<string, string>) => void;
+  /** Speicherschlüssel (u:…/g:…/all) – Startwert für Zufallsaufgaben */
+  scopeKey?: string;
   checked: boolean;
   check: () => void;
   clear: () => void;

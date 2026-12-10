@@ -62,6 +62,26 @@ orange umrandet und die Hinweise stehen im Seitenfeld.
 Das Gerät der Konsole wählt man oben links oder durch Anklicken eines Geräts.
 Mit den Pfeiltasten holt man frühere Befehle zurück.
 
+### Schritt für Schritt
+
+Der Knopf **Schritt für Schritt** rechts in der Konsole schaltet den Schrittmodus
+ein. Ein `ping` läuft dann nicht durch, sondern wird unter dem Netzplan in
+einzelne Schritte zerlegt (◀ ▶ oder „Abspielen“):
+
+1. **Routing-Entscheidung** des Absenders (eigenes Netz oder Standardgateway)
+2. **ARP-Anfrage** als Broadcast (`FF-FF-FF-FF-FF-FF`) und **ARP-Antwort** – bei IPv6
+   Neighbor Solicitation/Advertisement (NDP)
+3. **Ethernet-Frame** mit Ziel-/Quell-MAC, VLAN-Tag, Quell-/Ziel-IP, TTL und Inhalt
+   (ICMP Echo-Request/Reply)
+4. **Router**: packt aus, TTL − 1, neuer Frame mit neuen MAC-Adressen
+5. Ankunft und der Rückweg mit der Antwort
+
+Bei jedem Schritt zeigt der Simulator, was die Switches tun (MAC-Adresse lernen,
+gezielt weiterleiten oder fluten) und den aktuellen Stand der
+**MAC-Adresstabellen** und **ARP-Caches**. ARP-Pakete sind orange, Antworten grün,
+das aktive Gerät ist gelb umrandet. Klappt der Ping nicht, endet die Folge mit dem
+Grund.
+
 ## Erweiterte Funktionen (ab 2. Lehrjahr)
 
 Unter Stift → **Erweiterte Funktionen** lassen sich pro Block **VLANs und IPv6**
@@ -84,6 +104,15 @@ Stift → **Aufgabenmodus**. Aufgabentypen:
 | Subnetting | tragen Netzadresse, Broadcast, Maske, Präfix, Wildcard, Anzahl Hosts, erste/letzte Host-Adresse ein – zu einer festen Adresse (`172.16.5.130/25`) oder zu einem Gerät (dann auch IP, Gateway, DNS, z. B. „Welche Adresse bekommt der Laptop per DHCP?“). Erweitert: IPv6 kürzen, ausschreiben, Präfix | Vergleich (Maske in beiden Schreibweisen) |
 | Erreichbarkeit herstellen | stellen die markierten Geräte (✎) selbst ein, bis der Ping klappt | Simulation mit ihren Einstellungen – jede funktionierende Lösung zählt |
 | Ping vorhersagen | sagen ja/nein, ob ein Ping klappt | Simulation des Netzes der Lehrkraft |
+| Netz aufteilen (VLSM) | teilen ein Netz für mehrere Hostanzahlen auf und tragen jedes Teilnetz als `Netz/Präfix` ein | jede gültige Aufteilung zählt: richtiges Präfix, Netzadresse, im Ausgangsnetz, keine Überlappung |
+
+**Zufallszahlen:** Bei Subnetting kann man statt einer festen Adresse
+**Zufallsadresse (je Person)** wählen, mit Präfix-Bereich (z. B. /24 bis /28).
+Aufgaben mit demselben Buchstaben (A–E) nutzen dieselbe Adresse, so fragt man
+Netz, Broadcast und Hosts zur selben Zufallsadresse. Bei VLSM bleiben Netz und/oder
+Hostanzahlen leer, dann wählt der Simulator sie zufällig (Anzahl Teilnetze
+einstellbar). Jede Person (bzw. Gruppe) bekommt eigene Zahlen, mit **Neue Zahlen**
+gibt es neue. Bewertet wird auf dem Server mit denselben Zahlen.
 
 **Geräte, die Lesende selbst einstellen:** im Aufgabendialog pro Gerät
 „Leer (Lesende tragen ein)“ – deine Einstellungen sind dann die Musterlösung – oder

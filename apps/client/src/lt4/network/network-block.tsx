@@ -28,6 +28,7 @@ import {
   type NetDevice,
   type NetDeviceType,
   type NetLink,
+  type NetStepRun,
   type NetworkAttributes,
   applyNetReaderConfig,
   createNetId,
@@ -36,12 +37,15 @@ import {
   freeNetPort,
   isNetL2,
   networkExample,
+  netHasRandom,
+  netRandomCtx,
   networkTaskItems,
   newNetDevice,
   nextNetLabel,
   normalizeNetDevices,
   normalizeNetLinks,
   normalizeNetQuestions,
+  pingSteps,
   resolveNetwork,
 } from "@docmost/editor-ext";
 import { type SciBlockProps, clsx, useEditDialog, useEditable } from "../science/sci-task";
@@ -51,6 +55,7 @@ import NetworkDevicePanel from "./network-device-panel";
 import NetworkEditModal from "./network-edit-modal";
 import NetworkTaskList from "./network-task-list";
 import NetworkTerminal from "./network-terminal";
+import NetworkStepsPanel from "./network-steps-panel";
 import { NET_ADVANCED_EXAMPLES, NET_EXAMPLE_LABEL, NET_PALETTE, NET_TYPE_ICON, NET_TYPE_LABEL } from "./network-texts";
 import classes from "./network.module.css";
 
@@ -85,8 +90,24 @@ export default function NetworkBlock(props: SciBlockProps) {
   const resolved = useMemo(() => resolveNetwork(shownDevices, links, { advanced }), [shownDevices, links, advanced]);
   const warnIds = useMemo(() => new Set(resolved.warnings.map((w) => w.dev)), [resolved]);
 
-  const items = useMemo(() => (isTask ? networkTaskItems(attrs) : []), [isTask, attrs.devices, attrs.links, attrs.questions, attrs.advanced]);
-  const evals = useMemo(() => (isTask ? evaluateNetwork(attrs, task.values) : []), [isTask, attrs.devices, attrs.links, attrs.questions, attrs.advanced, task.values]);
+  // Zufallsaufgaben: Zahlen hängen am Speicherschlüssel (Person/Gruppe/alle) und an "Neue Zahlen"
+  const scopeKey = task.scopeKey ?? "local";
+  const variant = task.values._v ?? "0";
+  const items = useMemo(
+    () => (isTask ? networkTaskItems(attrs, netRandomCtx(attrs, scopeKey, { _v: variant })) : []),
+    [isTask, attrs.devices, attrs.links, attrs.questions, attrs.advanced, attrs.networkId, scopeKey, variant],
+  );
+  const evals = useMemo(() => (isTask ? evaluateNetwork(attrs, task.values, scopeKey) : []), [isTask, attrs.devices, attrs.links, attrs.questions, attrs.advanced, task.values, scopeKey]);
+  const hasRandom = useMemo(() => isTask && netHasRandom(attrs), [isTask, attrs.questions]);
+  const newNumbers = () => {
+    const patch: Record<string, string> = { _v: String((Number(task.values._v) || 0) + 1) };
+    for (const q of questions) {
+      if (q.kind === "subnet" && q.random) patch[q.id] = "";
+      if (q.kind === "vlsm") for (const k of Object.keys(task.values)) if (k.startsWith(`${q.id}.`)) patch[k] = "";
+    }
+    if (task.setValues) task.setValues(patch);
+    else Object.entries(patch).forEach(([k, v]) => task.setValue(k, v));
+  };
   const scored = items.filter((i) => i.expected !== null);
   const score = evals.filter((e) => e.ok).length;
   const anyAnswer = Object.values(task.values).some((v) => v.trim());
@@ -97,6 +118,22 @@ export default function NetworkBlock(props: SciBlockProps) {
   const [cableStart, setCableStart] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [anim, setAnim] = useState<NetAnimation | null>(null);
+  // Ping Schritt für Schritt
+  const [stepMode, setStepMode] = useState(false);
+  const [stepRun, setStepRun] = useState<{ run: NetStepRun; title: string; index: number } | null>(null);
+  const showStep = (run: NetStepRun, index: number) => {
+    const st = run.steps[index];
+    if (!st) return;
+    const trail = st.trail.length > 1 ? st.trail : [];
+    setAnim({
+      key: ++animKey.current,
+      forward: st.reply ? [] : trail,
+      back: st.reply ? trail : null,
+      ok: st.kind !== "fail",
+      failDev: st.kind === "fail" ? st.at : undefined,
+      arp: st.kind === "arp-req" || st.kind === "arp-rep",
+    });
+  };
   const animKey = useRef(0);
   const undo = useRef<Snapshot[]>([]);
   const redo = useRef<Snapshot[]>([]);
@@ -528,7 +565,7 @@ export default function NetworkBlock(props: SciBlockProps) {
           </div>
         )}
 
-        <div className={classes.main}>
+        <div className={clsx(classes.main, stepRun && classes.withSteps)}>
           <div
             className={clsx(classes.canvasWrap, paletteDrag?.over && classes.dropTarget)}
             ref={canvasWrapRef}
@@ -547,6 +584,7 @@ export default function NetworkBlock(props: SciBlockProps) {
               cableMode={editing && cableMode}
               cableStart={cableStart}
               selectedId={selectedId}
+              stepAt={stepRun ? (stepRun.run.steps[stepRun.index]?.at ?? null) : null}
               selectedLink={selectedLink}
               readerIds={readerIds}
               warnIds={editing || canControl ? warnIds : new Set()}
@@ -630,6 +668,19 @@ export default function NetworkBlock(props: SciBlockProps) {
           </Text>
         )}
 
+        {showTerminal && stepRun && (
+          <NetworkStepsPanel
+            run={stepRun.run}
+            title={stepRun.title}
+            index={stepRun.index}
+            devices={shownDevices}
+            onIndex={(i) => {
+              setStepRun((r) => (r ? { ...r, index: i } : r));
+              showStep(stepRun.run, i);
+            }}
+            onClose={() => setStepRun(null)}
+          />
+        )}
         {showTerminal && (
           <NetworkTerminal
             key={`${blockId}-${shownDevices.length}`}
@@ -638,6 +689,17 @@ export default function NetworkBlock(props: SciBlockProps) {
             advanced={advanced}
             preferId={selectedId}
             onPacket={(a) => setAnim({ ...a, key: ++animKey.current })}
+            stepMode={stepMode}
+            onStepMode={(on) => {
+              setStepMode(on);
+              if (!on) setStepRun(null);
+            }}
+            onSteps={(from, target) => {
+              const run = pingSteps(resolved, from, target);
+              const fromLabel = shownDevices.find((d) => d.id === from)?.label ?? "";
+              setStepRun({ run, title: `ping ${target} (${fromLabel})`, index: 0 });
+              showStep(run, 0);
+            }}
           />
         )}
       </div>
@@ -656,6 +718,7 @@ export default function NetworkBlock(props: SciBlockProps) {
             hideInput={editing || task.solutionOnly}
             disabled={task.readOnly || editing}
             onEnter={task.check}
+            onNewNumbers={hasRandom && !task.solutionOnly ? newNumbers : undefined}
           />
         </div>
       )}

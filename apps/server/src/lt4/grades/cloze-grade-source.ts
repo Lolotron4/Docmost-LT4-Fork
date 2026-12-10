@@ -179,7 +179,7 @@ export class ClozeGradeSource implements Lt4GradeSource, OnModuleInit {
               : block.type === 'mathtask'
                 ? scoreMathTask(block.attrs, answers, r.scopeKey)
               : isScienceBlockType(block.type)
-                ? scoreScienceBlock(block.type, block.attrs, answers)
+                ? scoreScienceBlock(block.type, block.attrs, answers, r.scopeKey)
             : scoreCloze(block.attrs.text, answers, { caseSensitive: !!block.attrs.caseSensitive });
       // Leere Antworten (nichts ausgefüllt) zählen wie "nicht bearbeitet"
       if (!score.filled) continue;
