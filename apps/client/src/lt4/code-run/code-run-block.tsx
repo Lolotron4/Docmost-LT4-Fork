@@ -39,6 +39,7 @@ import {
   normalizeCodeRunSettings,
   normalizeCodeRunTask,
   splitCodeRunInput,
+  stopFieldDragStart,
   type CodeRunAttributes,
   type CodeRunLanguage,
   type CodeTest,
@@ -464,6 +465,8 @@ export default function CodeRunBlock(props: CodeRunBlockProps) {
       ref={wrapperRef}
       className={clsx(classes.wrapper, selected && canEdit && classes.selected)}
       data-drag-handle
+      // Text in Feldern ziehen ist Textauswahl, nicht "Block verschieben"
+      onDragStartCapture={stopFieldDragStart}
       contentEditable={false}
     >
       <Group justify="space-between" wrap="nowrap" className={classes.header} gap="xs">

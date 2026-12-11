@@ -25,6 +25,7 @@ import {
   type VoiceSaveMode,
   type VoiceSolutionMode,
 } from './voice-answer-utils';
+import { lt4FieldDragStop } from '../lt4-field-drag';
 
 export interface VoiceAnswerAttributes {
   voiceId: string | null;
@@ -216,6 +217,8 @@ export const VoiceAnswer = Node.create<VoiceAnswerOptions, VoiceAnswerStorage>({
       stopEvent: ({ event }) => {
         const target = event.target as HTMLElement | null;
         if (!target) return false;
+        const fieldDrag = lt4FieldDragStop(event);
+        if (fieldDrag !== null) return fieldDrag;
         if (event.type === 'dragstart' || event.type === 'drop') return false;
         return !!target.closest?.(
           'input, textarea, select, button, label, audio, [data-voice-interactive]',
