@@ -435,3 +435,8 @@
 .fullscreen .withSteps .canvasWrap {
   height: calc(100vh - 640px);
 }
+
+.fwRule {
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--mantine-color-default-border);
+}

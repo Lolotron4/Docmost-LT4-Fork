@@ -31,8 +31,12 @@ import {
   parseIp,
   parseMask,
   subnetInfo,
+  isNetHost,
+  normalizeNetForwards,
+  normalizeNetFwRules,
+  normalizeNetPorts,
 } from './network-model';
-import { type ResolvedNetwork, ping, pingDevice, resolveNetwork } from './network-sim';
+import { type ResolvedNetwork, connect, deviceAddress, fmtAddr, ping, pingDevice, resolveNetwork } from './network-sim';
 
 export type NetSubnetField =
   | 'network'
@@ -100,6 +104,8 @@ export interface NetQuestion {
   iface?: number;
   /** reach/predict: Geräte-ID, IP-Adresse oder DNS-Name */
   target?: string;
+  /** reach/predict: TCP-Port statt Ping (z. B. 80 = Webseite) */
+  port?: number;
   text?: string;
 }
 
@@ -156,6 +162,8 @@ export function normalizeNetQuestions(raw: unknown): NetQuestion[] {
       item.count = Number.isFinite(c) ? Math.min(NET_VLSM_MAX, Math.max(2, c)) : 3;
     } else {
       item.target = typeof (q as any).target === 'string' ? (q as any).target.trim().slice(0, 60) : '';
+      const port = Math.round(Number((q as any).port));
+      if (Number.isFinite(port) && port >= 1 && port <= 65535) item.port = port;
     }
     if (typeof (q as any).text === 'string' && (q as any).text.trim()) item.text = (q as any).text.trim().slice(0, 300);
     out.push(item);
@@ -171,7 +179,7 @@ const ipOrEmpty = (s: string | undefined) => (s && parseIp(s) !== null ? s : '')
 export function blankNetDevice(d: NetDevice): NetDevice {
   return {
     ...d,
-    ifaces: d.ifaces.map((f) => ({ ...f, ip: '', prefix: 24, dhcp: false, ...(f.ip6 || f.slaac ? { ip6: '', prefix6: 64, slaac: false } : {}) })),
+    ifaces: d.ifaces.map((f) => ({ ...f, ip: '', prefix: 24, dhcp: false, nat: undefined, ...(f.ip6 || f.slaac ? { ip6: '', prefix6: 64, slaac: false } : {}) })),
     gateway: '',
     dns: '',
     routes: [],
@@ -179,6 +187,7 @@ export function blankNetDevice(d: NetDevice): NetDevice {
     ...(d.routes6 ? { routes6: [] } : {}),
     ...(d.dhcp ? { dhcp: { enabled: false, start: '', end: '', prefix: 24, gateway: '', dns: '' } } : {}),
     ...(d.dnsRecords ? { dnsRecords: [], dnsServer: false } : {}),
+    ...(d.type === 'router' ? { forwards: [], firewall: [] } : {}),
   };
 }
 
@@ -195,6 +204,19 @@ export function encodeNetDeviceConfig(d: NetDevice): Record<string, string> {
       .join(';') + `|${d.gateway}|${d.dns}${d.gateway6 ? `|${d.gateway6}` : ''}`;
   if (d.type === 'router') out[`r.${d.id}`] = d.routes.map((r) => `${r.net}/${r.prefix}>${r.via}`).join(';') || '-';
   if (d.type === 'router' && d.routes6?.length) out[`s.${d.id}`] = d.routes6.map((r) => `${r.net}/${r.prefix}>${r.via}`).join(';');
+  if (d.type === 'router') {
+    const nat = d.ifaces.map((f) => (f.nat === 'inside' ? 'i' : f.nat === 'outside' ? 'o' : '-')).join('');
+    const fw = (d.forwards ?? []).map((f) => `${f.proto === 'udp' ? 'u' : 't'}${f.port}>${f.to}:${f.toPort}`).join(';');
+    out[`x.${d.id}`] = `${nat}|${fw}`.slice(0, 200);
+    const rules: string[] = [];
+    for (const r of d.firewall ?? []) {
+      const next = [r.action === 'deny' ? 'd' : 'a', r.src, r.dst, r.proto, r.port || ''].join(',');
+      if (rules.join(';').length + next.length + 1 > 200) break;
+      rules.push(next);
+    }
+    out[`w.${d.id}`] = rules.join(';') || '-';
+  }
+  if (isNetHost(d.type) && d.services) out[`p.${d.id}`] = d.services.join(',') || '-';
   if (d.dhcp) {
     const p = d.dhcp;
     out[`h.${d.id}`] = [p.enabled ? 1 : 0, p.start, p.end, p.prefix, p.gateway, p.dns].join('|');
@@ -270,6 +292,29 @@ export function decodeNetDeviceConfig(base: NetDevice, values: Record<string, st
       })
       .filter((x): x is NonNullable<typeof x> => !!x);
   }
+  const x = values[`x.${base.id}`];
+  if (x !== undefined && base.type === 'router') {
+    const [nat = '', fw = ''] = x.split('|');
+    d.ifaces = d.ifaces.map((f, i) => ({ ...f, nat: nat[i] === 'i' ? 'inside' : nat[i] === 'o' ? 'outside' : undefined }));
+    d.forwards = normalizeNetForwards(
+      fw
+        .split(';')
+        .map((e) => /^([tu])(\d{1,5})>([\d.]+):(\d{1,5})$/.exec(e.trim()))
+        .filter((m): m is RegExpExecArray => !!m)
+        .map((m) => ({ proto: m[1] === 'u' ? 'udp' : 'tcp', port: Number(m[2]), to: m[3], toPort: Number(m[4]) })),
+    );
+  }
+  const w = values[`w.${base.id}`];
+  if (w !== undefined && base.type === 'router') {
+    d.firewall = w === '-' ? [] : normalizeNetFwRules(
+      w.split(';').map((e) => {
+        const [a, src, dst, proto, port] = e.split(',');
+        return { action: a === 'd' ? 'deny' : 'allow', src: src ?? '', dst: dst ?? '', proto, port: Number(port) || 0 };
+      }),
+    );
+  }
+  const ps = values[`p.${base.id}`];
+  if (ps !== undefined && isNetHost(base.type)) d.services = ps === '-' ? [] : normalizeNetPorts(ps);
   const h = values[`h.${base.id}`];
   if (h && base.dhcp) {
     const [en, start, end, prefix, gw, dns] = h.split('|');
@@ -308,7 +353,7 @@ export function applyNetReaderConfig(devices: NetDevice[], values: Record<string
 }
 
 export const hasNetReaderConfig = (values: Record<string, string>) =>
-  Object.keys(values).some((k) => /^[crshn]\./.test(k));
+  Object.keys(values).some((k) => /^[crshnxwp]\./.test(k));
 
 // ---------- Aufgaben ----------
 
@@ -521,6 +566,15 @@ export function subnetExpected(net: ResolvedNetwork, q: NetQuestion, rnd?: Rando
 export function netQuestionPing(net: ResolvedNetwork, devices: NetDevice[], q: NetQuestion) {
   if (!q.el || !net.devices.has(q.el)) return { ok: false, error: 'Absender fehlt', reason: 'Absender fehlt' };
   const t = q.target ?? '';
+  if (q.port) {
+    if (devices.some((d) => d.id === t)) {
+      const a = deviceAddress(net, t);
+      if (!a) return { ok: false, error: 'Ziel hat keine Adresse', reason: 'Ziel hat keine Adresse' };
+      return connect(net, q.el, fmtAddr(a.a, a.fam), q.port);
+    }
+    if (!t) return { ok: false, error: 'Ziel fehlt', reason: 'Ziel fehlt' };
+    return connect(net, q.el, t, q.port);
+  }
   if (devices.some((d) => d.id === t)) return pingDevice(net, q.el, t);
   if (!t) return { ok: false, error: 'Ziel fehlt', reason: 'Ziel fehlt' };
   return ping(net, q.el, t);
@@ -689,6 +743,10 @@ export function describeNetQuestion(q: NetQuestion, devices: NetDevice[]): strin
   }
   if (q.kind === 'vlsm') return `VLSM: ${q.base || 'zufälliges Netz'} aufteilen für ${q.hosts || `${q.count ?? 3} zufällige Teilnetze`}`;
   const target = devices.some((d) => d.id === q.target) ? label(q.target) : q.target || '?';
+  if (q.port) {
+    if (q.kind === 'reach') return `${label(q.el)} soll ${target} auf Port ${q.port} erreichen.`;
+    return `Klappt eine Verbindung von ${label(q.el)} zu ${target} auf Port ${q.port}?`;
+  }
   if (q.kind === 'reach') return `${label(q.el)} soll ${target} erreichen (Ping).`;
   return `Klappt ein Ping von ${label(q.el)} zu ${target}?`;
 }

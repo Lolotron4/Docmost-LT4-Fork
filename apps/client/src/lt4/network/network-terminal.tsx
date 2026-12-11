@@ -13,6 +13,7 @@ import {
   type PingResult,
   type ResolvedNetwork,
   arpNeighbours,
+  connect,
   fmtAddr,
   ipToString,
   isNetHost,
@@ -37,6 +38,9 @@ const HELP: Line[] = [
   { text: "  tracert <Adresse|Name>   Weg über die Router anzeigen" },
   { text: "  ipconfig [/all]          eigene Adressen anzeigen" },
   { text: "  nslookup <Name>          Namen per DNS auflösen" },
+  { text: "  curl <http(s)://Ziel[:Port]>  Webseite abrufen (Port 80, https 443)" },
+  { text: "  telnet <Ziel> <Port>     TCP-Verbindung zu einem Dienst testen" },
+  { text: "  tnc <Ziel> -Port <Port>  wie Test-NetConnection in PowerShell" },
   { text: "  arp -a                   bekannte Nachbarn im eigenen Netz" },
   { text: "  route print              Routingtabelle" },
   { text: "  cls                      Bildschirm leeren" },
@@ -128,6 +132,20 @@ export default function NetworkTerminal(props: {
     } else if (cmd === "tracert" || cmd === "traceroute") {
       if (!target) out.push({ text: "Syntax: tracert <Adresse oder Name>", cls: "err" });
       else out.push(...traceLines(net, dev.id, target, fam, props.devices, props.onPacket));
+    } else if (cmd === "curl" || cmd === "wget") {
+      const url = args.find((a) => !a.startsWith("-")) ?? "";
+      const m = /^(?:(https?):\/\/)?([^/:\s]+)(?::(\d{1,5}))?/i.exec(url);
+      if (!m) out.push({ text: "Syntax: curl http://<Adresse oder Name>[:Port]", cls: "err" });
+      else {
+        const port = m[3] ? Number(m[3]) : m[1]?.toLowerCase() === "https" ? 443 : 80;
+        out.push(...connLines(net, dev.id, m[2], port, "curl", props.devices, props.onPacket));
+      }
+    } else if (cmd === "telnet" || cmd === "nc" || cmd === "tnc" || cmd === "test-netconnection") {
+      const rest = args.filter((a) => a.toLowerCase() !== "-port" && a !== "-v" && a !== "-z");
+      const host = rest[0] ?? "";
+      const port = Number(rest[1] ?? (cmd === "telnet" ? 23 : NaN));
+      if (!host || !Number.isInteger(port) || port < 1 || port > 65535) out.push({ text: cmd === "telnet" ? "Syntax: telnet <Adresse oder Name> <Port>" : "Syntax: tnc <Adresse oder Name> -Port <Port>", cls: "err" });
+      else out.push(...connLines(net, dev.id, host, port, cmd === "telnet" || cmd === "nc" ? "telnet" : "tnc", props.devices, props.onPacket));
     } else if (cmd === "nslookup") {
       if (!target) out.push({ text: "Syntax: nslookup <Name>", cls: "err" });
       else {
@@ -294,6 +312,57 @@ function pingLines(
   onPacket({
     forward: r.forward?.trail ?? [from],
     back: r.ok && r.back ? r.back.trail : null,
+    ok: r.ok,
+    failDev: r.ok ? undefined : (r.back?.failDev ?? r.forward?.failDev),
+  });
+  return out;
+}
+
+const PORT_NAMES: Record<number, string> = { 21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP", 110: "POP3", 143: "IMAP", 443: "HTTPS", 445: "SMB", 631: "IPP", 3389: "RDP", 9100: "Druck (RAW)" };
+
+function connLines(
+  net: ResolvedNetwork,
+  from: string,
+  target: string,
+  port: number,
+  style: "curl" | "telnet" | "tnc",
+  devices: NetDevice[],
+  onPacket: (a: Omit<NetAnimation, "key">) => void,
+): Line[] {
+  const out: Line[] = [];
+  const r = connect(net, from, target, port);
+  const label = (id?: string) => devices.find((d) => d.id === id)?.label ?? "";
+  const dstText = r.dst !== null ? fmtAddr(r.dst, r.fam) : target;
+  if (r.dst === null) {
+    out.push({ text: style === "curl" ? `curl: (6) Could not resolve host: ${target}` : `Verbindung zu ${target} fehlgeschlagen: Host unbekannt.`, cls: "err" });
+    if (r.reason) out.push({ text: `ℹ ${r.reason}`, cls: "info" });
+    return out;
+  }
+  if (style === "telnet") out.push({ text: `Verbindungsaufbau zu ${dstText}:${port} …` });
+  const realPort = r.forward?.finalPort ?? port;
+  const svc = PORT_NAMES[realPort] ? ` (${PORT_NAMES[realPort]})` : "";
+  const target2 = r.forward?.hops[r.forward.hops.length - 1]?.dev;
+  if (r.ok) {
+    if (style === "curl") {
+      out.push({ text: "HTTP/1.1 200 OK", cls: "ok" }, { text: `Server: ${label(target2)}` }, { text: "Content-Type: text/html" }, { text: "" });
+      out.push({ text: `<html><body><h1>${label(target2)}</h1>Port ${realPort}${svc}</body></html>`, cls: "ok" });
+    } else if (style === "telnet") out.push({ text: `Verbunden mit ${dstText}:${port}${svc} – Dienst auf ${label(target2)} antwortet.`, cls: "ok" });
+    else out.push({ text: `ComputerName     : ${r.name ?? dstText}` }, { text: `RemoteAddress    : ${dstText}` }, { text: `RemotePort       : ${port}` }, { text: "TcpTestSucceeded : True", cls: "ok" });
+  } else {
+    const why = r.closed ? "refused" : r.blocked ? "blocked" : "timeout";
+    if (style === "curl") out.push({ text: why === "refused" ? `curl: (7) Failed to connect to ${dstText} port ${port}: Connection refused` : `curl: (28) Failed to connect to ${dstText} port ${port}: Timed out`, cls: "err" });
+    else if (style === "telnet") out.push({ text: why === "refused" ? `Verbindung zu ${dstText} auf Port ${port} fehlgeschlagen: Verbindung abgelehnt.` : `Verbindung zu ${dstText} auf Port ${port} fehlgeschlagen: Zeitüberschreitung.`, cls: "err" });
+    else out.push({ text: `RemoteAddress    : ${dstText}` }, { text: `RemotePort       : ${port}` }, { text: "TcpTestSucceeded : False", cls: "err" });
+    if (r.reason) out.push({ text: `ℹ ${r.reason}`, cls: "info" });
+  }
+  const log = [...(r.dnsLog ?? []), ...(r.forward?.log ?? []), ...(r.ok ? [] : (r.back?.log ?? []).map((l) => `Antwort: ${l}`))];
+  if (log.length) {
+    out.push({ text: "Ablauf:", cls: "dim" });
+    log.forEach((l) => out.push({ text: `  ${l}`, cls: "dim" }));
+  }
+  onPacket({
+    forward: r.forward?.trail ?? [from],
+    back: r.back?.trail && (r.ok || r.closed) ? r.back.trail : null,
     ok: r.ok,
     failDev: r.ok ? undefined : (r.back?.failDev ?? r.forward?.failDev),
   });

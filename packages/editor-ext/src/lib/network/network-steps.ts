@@ -8,6 +8,7 @@
  */
 import { type NetDevice, isNetL2, netMac, netPortName } from './network-model';
 import {
+  type NatState,
   type NetFamily,
   type ResolvedNetwork,
   addrOf,
@@ -128,13 +129,14 @@ function direction(
   st: State,
   steps: NetStep[],
   fromId: string,
-  dst: bigint,
+  dst0: bigint,
   fam: NetFamily,
   reply: boolean,
-): { ok: boolean; destDev?: string; error?: string } {
+  nat: NatState,
+  src0?: bigint | null,
+): { ok: boolean; destDev?: string; error?: string; finalSrc?: bigint | null; finalDst?: bigint } {
   const fmt = (a: bigint) => fmtAddr(a, fam);
-  const path = forwardPath(net, fromId, dst, fam);
-  const src = sourceIpFor(net, fromId, dst, fam);
+  const path = forwardPath(net, fromId, dst0, fam, { reply, state: nat, ...(src0 !== undefined ? { src: src0 } : {}) });
   const proto = fam === 4 ? (reply ? 'ICMP Echo-Reply' : 'ICMP Echo-Request') : reply ? 'ICMPv6 Echo-Reply' : 'ICMPv6 Echo-Request';
   const ndp = fam === 6;
   const touched = new Set<string>();
@@ -149,6 +151,13 @@ function direction(
     const curId = hops[i].dev;
     const cur = net.devices.get(curId)!;
     const isLast = i === hops.length - 1;
+    const dst = hops[i].dst ?? path.finalDst ?? dst0;
+    const src = hops[i].src !== undefined ? hops[i].src! : (path.finalSrc ?? null);
+    const natLines = hops[i].notes ?? [];
+    if (isLast && !path.ok && path.blocked) {
+      push({ kind: 'fail', at: curId, trail: [], title: `${cur.dev.label}: Firewall`, lines: [...natLines.filter((l) => !l.startsWith('Firewall')), path.error ?? 'Blockiert.'], switchNotes: [] });
+      return { ok: false, error: path.error };
+    }
     if (isLast && path.ok) {
       push({
         kind: 'deliver',
@@ -156,12 +165,13 @@ function direction(
         trail: [],
         title: reply ? `${cur.dev.label} empfängt die Antwort` : `${cur.dev.label} empfängt die Anfrage`,
         lines: [
+          ...natLines,
           `Die Ziel-IP ${fmt(dst)} gehört ${cur.dev.label} – das Paket wird angenommen.`,
           reply ? 'Ping erfolgreich: Antwort angekommen.' : `${cur.dev.label} schickt eine ${fam === 4 ? 'ICMP' : 'ICMPv6'}-Antwort zurück.`,
         ],
         switchNotes: [],
       });
-      return { ok: true, destDev: curId };
+      return { ok: true, destDev: curId, finalSrc: path.finalSrc, finalDst: path.finalDst };
     }
     if (i > 0 && cur.dev.type !== 'router') {
       push({ kind: 'fail', at: curId, trail: [], title: `${cur.dev.label} leitet nicht weiter`, lines: [path.error ?? `${cur.dev.label} ist kein Router.`], switchNotes: [] });
@@ -191,6 +201,7 @@ function direction(
         lines: [
           `Router packt das IP-Paket aus dem Frame aus: Quell- und Ziel-IP bleiben gleich, ${fam === 4 ? 'TTL' : 'Hop-Limit'} sinkt auf ${ttl}.`,
           `Routing-Tabelle: ${routeText}`,
+          ...natLines,
           'Für den nächsten Abschnitt wird ein neuer Frame mit neuen MAC-Adressen gebaut.',
         ],
         switchNotes: [],
@@ -341,12 +352,13 @@ export function pingSteps(net: ResolvedNetwork, fromId: string, target: string):
   } else if (addr.fam === 6 && !net.advanced) {
     return { ok: false, steps, error: 'IPv6 ist in diesem Netzwerk nicht eingeschaltet.' };
   }
-  const fwd = direction(net, st, steps, fromId, addr.a, addr.fam, false);
+  const nat: NatState = { entries: [] };
+  const fwd = direction(net, st, steps, fromId, addr.a, addr.fam, false, nat);
   if (!fwd.ok || !fwd.destDev) return { ok: false, steps, error: fwd.error };
   if (fwd.destDev === fromId) return { ok: true, steps };
-  const src = sourceIpFor(net, fromId, addr.a, addr.fam);
+  const src = fwd.finalSrc ?? null;
   if (src === null) return { ok: false, steps, error: 'Keine Absenderadresse.' };
-  const back = direction(net, st, steps, fwd.destDev, src, addr.fam, true);
+  const back = direction(net, st, steps, fwd.destDev, src, addr.fam, true, nat, fwd.finalDst);
   if (!back.ok) {
     const last = steps[steps.length - 1];
     if (last?.kind === 'fail') last.lines.unshift('Die Anfrage kam an, aber die Antwort kommt nicht zurück.');

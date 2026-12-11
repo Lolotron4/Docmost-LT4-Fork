@@ -46,6 +46,8 @@ orange umrandet und die Hinweise stehen im Seitenfeld.
 - **Ping prüft Hin- und Rückweg.** Fehlt beim Ziel das Gateway oder beim Router die Rückroute, kommt die Anfrage an, die Antwort aber nicht.
 - **DHCP:** Server vergibt Adressen im Netz seiner Schnittstelle; ohne Antwort bekommt ein Windows-Gerät eine **APIPA-Adresse** (169.254.x.x).
 - **DNS:** Namen werden über den eingetragenen DNS-Server aufgelöst (der dafür erreichbar sein muss).
+- **NAT und Portweiterleitung:** siehe unten.
+- **Dienste:** Server, Drucker und Internet haben offene TCP-Ports (Server 80/443, Drucker 631/9100). `curl` und `telnet` brauchen einen offenen Port, sonst „Verbindung abgelehnt“.
 
 ### Konsole
 
@@ -55,6 +57,9 @@ orange umrandet und die Hinweise stehen im Seitenfeld.
 | `tracert <Ziel>` | Router auf dem Weg (`*` wenn keine Antwort zurückkommt) |
 | `ipconfig` / `ipconfig /all` | Adressen, Maske, Gateway, DNS, MAC, DHCP |
 | `nslookup <Name>` | DNS-Auflösung |
+| `curl http://<Ziel>[:Port]` | Webseite abrufen (Port 80, `https://` = 443) |
+| `telnet <Ziel> <Port>` | TCP-Verbindung zu einem Dienst prüfen |
+| `tnc <Ziel> -Port <Port>` | wie `Test-NetConnection` in PowerShell |
 | `arp -a` | Nachbarn im eigenen Netz |
 | `route print` | Routingtabelle (C = direkt, S = statisch, D = Standardgateway) |
 | `help`, `cls` | Hilfe, Bildschirm leeren |
@@ -82,10 +87,34 @@ gezielt weiterleiten oder fluten) und den aktuellen Stand der
 das aktive Gerät ist gelb umrandet. Klappt der Ping nicht, endet die Folge mit dem
 Grund.
 
+## NAT, Portweiterleitung und Dienste
+
+Am Router stellt man pro Schnittstelle **NAT** ein: „Innen (privates Netz)“ oder
+„Außen (Internet)“. Pakete von innen nach außen bekommen die äußere Adresse des
+Routers als Absender (PAT, Eintrag in der NAT-Tabelle), die Antwort wird
+zurückübersetzt. Deshalb braucht der Provider keine Route zum privaten Netz – ohne
+NAT kommt die Antwort nicht zurück. Von außen sind private Adressen nicht
+erreichbar.
+
+**Portweiterleitung** (erscheint, sobald eine Schnittstelle „Außen“ ist): z. B.
+`TCP 8080 → 192.168.178.10:80`. Dann klappt aus dem Internet
+`curl http://203.0.113.2:8080` und landet beim NAS auf Port 80.
+
+**Dienste** stehen bei Endgeräten als Portliste („80, 443“). Leer = keine Dienste.
+Das Beispiel „Heimnetz“ enthält NAT, eine Portweiterleitung und ein NAS. Im
+Schrittmodus sieht man, wie sich die Absenderadresse am Router ändert.
+
 ## Erweiterte Funktionen (ab 2. Lehrjahr)
 
-Unter Stift → **Erweiterte Funktionen** lassen sich pro Block **VLANs und IPv6**
-einschalten (Standard: aus). Der Block zeigt dann „Erweitert“.
+Unter Stift → **Erweiterte Funktionen** lassen sich pro Block **VLANs, IPv6 und
+Firewall** einschalten (Standard: aus). Der Block zeigt dann „Erweitert“.
+
+- **Firewall (ACL) am Router:** Regeln mit erlauben/verbieten, Protokoll (alle,
+  ICMP, TCP, UDP), Port, Quelle und Ziel (Netz wie `192.168.10.0/24`, Adresse oder
+  leer). Die erste passende Regel gilt, ohne Treffer darf das Paket durch.
+  Antworten auf erlaubte Verbindungen kommen immer zurück (zustandsbehaftet).
+  Beispiel „nur HTTPS ins Internet“: erlauben TCP 443, erlauben UDP 53 (DNS),
+  verbieten alle. Die Konsole nennt die blockierende Regel.
 
 - **VLANs:** Switch-Ports bekommen eine Access-VLAN-ID oder `T` (Trunk, alle
   VLANs getaggt, natives VLAN 1). Trunk-Leitungen sind lila.
@@ -104,6 +133,13 @@ Stift → **Aufgabenmodus**. Aufgabentypen:
 | Subnetting | tragen Netzadresse, Broadcast, Maske, Präfix, Wildcard, Anzahl Hosts, erste/letzte Host-Adresse ein – zu einer festen Adresse (`172.16.5.130/25`) oder zu einem Gerät (dann auch IP, Gateway, DNS, z. B. „Welche Adresse bekommt der Laptop per DHCP?“). Erweitert: IPv6 kürzen, ausschreiben, Präfix | Vergleich (Maske in beiden Schreibweisen) |
 | Erreichbarkeit herstellen | stellen die markierten Geräte (✎) selbst ein, bis der Ping klappt | Simulation mit ihren Einstellungen – jede funktionierende Lösung zählt |
 | Ping vorhersagen | sagen ja/nein, ob ein Ping klappt | Simulation des Netzes der Lehrkraft |
+
+Bei „Erreichbarkeit herstellen“ und „Ping vorhersagen“ kann man einen **TCP-Port**
+eintragen. Dann zählt statt des Pings die Verbindung zu dem Dienst, z. B. „Klappt
+eine Verbindung von PC1 zum Webserver auf Port 80?“ oder „Richte die
+Portweiterleitung ein, damit das Internet das NAS auf Port 8080 erreicht“.
+Lesende können NAT, Portweiterleitung, Firewall-Regeln und Dienste ihrer
+freigegebenen Geräte selbst einstellen.
 | Netz aufteilen (VLSM) | teilen ein Netz für mehrere Hostanzahlen auf und tragen jedes Teilnetz als `Netz/Präfix` ein | jede gültige Aufteilung zählt: richtiges Präfix, Netzadresse, im Ausgangsnetz, keine Überlappung |
 
 **Zufallszahlen:** Bei Subnetting kann man statt einer festen Adresse

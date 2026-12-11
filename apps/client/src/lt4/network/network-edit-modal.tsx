@@ -126,8 +126,8 @@ export default function NetworkEditModal(props: {
         </Fieldset>
         <Fieldset legend={t("Advanced features (from 2nd year)")}>
           <Switch
-            label={t("VLANs and IPv6")}
-            description={t("Switch ports with VLANs and trunks, router subinterfaces (router-on-a-stick), IPv6 addresses, SLAAC and IPv6 routes.")}
+            label={t("VLANs, IPv6 and firewall")}
+            description={t("Switch ports with VLANs and trunks, router subinterfaces (router-on-a-stick), IPv6 addresses, SLAAC, IPv6 routes and firewall rules (ACL) on routers.")}
             checked={advanced}
             onChange={(e) => setAdvanced(e.currentTarget.checked)}
           />
@@ -186,7 +186,9 @@ export default function NetworkEditModal(props: {
                             ? t("Split a network (VLSM)")
                             : q.kind === "reach"
                               ? t("Establish connectivity")
-                              : t("Predict a ping")}
+                              : q.port
+                                ? t("Predict a connection")
+                                : t("Predict a ping")}
                       </Text>
                       <Group gap={2}>
                         <ActionIcon variant="subtle" color="gray" size="sm" onClick={() => move(idx, -1)} aria-label={t("Move up")}>
@@ -276,7 +278,7 @@ export default function NetworkEditModal(props: {
                         <NativeSelect size="xs" label={t("Asked for")} value={q.field ?? "network"} data={fieldOptions(q)} onChange={(e) => update(q.id, { field: e.currentTarget.value as any })} />
                       </SimpleGrid>
                     ) : (
-                      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing={6}>
+                      <SimpleGrid cols={{ base: 1, sm: targetIsDevice ? 3 : 4 }} spacing={6}>
                         <NativeSelect size="xs" label={t("Ping from")} value={q.el ?? ""} data={deviceOptions} onChange={(e) => update(q.id, { el: e.currentTarget.value })} />
                         <NativeSelect
                           size="xs"
@@ -288,6 +290,17 @@ export default function NetworkEditModal(props: {
                         {!targetIsDevice && (
                           <TextInput size="xs" label={t("Address or DNS name")} placeholder="www.lt4-schule.de" value={q.target ?? ""} onChange={(e) => update(q.id, { target: e.currentTarget.value })} />
                         )}
+                        <TextInput
+                          size="xs"
+                          label={t("TCP port")}
+                          title={t("Empty = ping. With a port the connection to a service is checked, e.g. 80 for a web page.")}
+                          placeholder={t("empty = ping")}
+                          value={q.port ? String(q.port) : ""}
+                          onChange={(e) => {
+                            const n = Number(e.currentTarget.value.replace(/\D/g, ""));
+                            update(q.id, { port: n >= 1 && n <= 65535 ? n : undefined });
+                          }}
+                        />
                       </SimpleGrid>
                     )}
                     <TextInput

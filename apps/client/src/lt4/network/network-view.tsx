@@ -49,7 +49,7 @@ export default function NetworkView(props: NodeViewProps) {
             : `${what} = ${it.kind === "predict" ? (it.expected === "1" ? t("Yes") : t("No")) : it.expected}`,
         format: it.kind === "predict" ? (raw: string) => (raw === "1" ? t("Yes") : raw === "0" ? t("No") : raw) : undefined,
         // Erreichbarkeit hat keine Texteingabe: Ergebnis der Simulation zeigen
-        show: it.kind === "reach" ? (values: Record<string, string>, ok: boolean) => (Object.keys(values).some((k) => /^[crshn]\./.test(k)) ? (ok ? t("reached") : t("not reached")) : "") : undefined,
+        show: it.kind === "reach" ? (values: Record<string, string>, ok: boolean) => (Object.keys(values).some((k) => /^[crshnxwp]\./.test(k)) ? (ok ? t("reached") : t("not reached")) : "") : undefined,
       };
     });
   }, [items, attrs.questions, attrs.devices, t]);

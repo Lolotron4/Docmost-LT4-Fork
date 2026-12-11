@@ -25,7 +25,15 @@ import {
   type NetIface,
   type NetLink,
   type NetRoute,
+  type NetForward,
+  type NetFwRule,
   NET_MAX_DNS_RECORDS,
+  NET_MAX_FORWARDS,
+  NET_MAX_FW_RULES,
+  NET_SERVICE_NAMES,
+  netServices,
+  normalizeNetPorts,
+  parseCidr,
   NET_MAX_ROUTER_IFACES,
   NET_MAX_ROUTES,
   NET_SWITCH_PORTS,
@@ -42,7 +50,7 @@ import {
 import { NET_TYPE_LABEL } from "./network-texts";
 import classes from "./network.module.css";
 
-type Kind = "ip" | "ip6" | "mask" | "prefix6" | "name";
+type Kind = "ip" | "ip6" | "mask" | "prefix6" | "name" | "cidr";
 
 function validate(kind: Kind, v: string): boolean {
   const s = v.trim();
@@ -50,6 +58,7 @@ function validate(kind: Kind, v: string): boolean {
   if (kind === "ip") return parseIp(s) !== null;
   if (kind === "ip6") return parseIp6(s) !== null;
   if (kind === "mask") return parseMask(s) !== null;
+  if (kind === "cidr") return /^(any|\*|alle)$/i.test(s) || parseIp(s) !== null || parseCidr(s) !== null;
   if (kind === "prefix6") return /^\/?\d{1,3}$/.test(s) && Number(s.replace("/", "")) <= 128;
   return /^[a-z0-9.-]*$/i.test(s);
 }
@@ -184,6 +193,21 @@ export default function NetworkDevicePanel(props: {
             )}
           </Group>
         )}
+        {d.type === "router" && (
+          <NativeSelect
+            size="xs"
+            mt={6}
+            label={t("NAT")}
+            disabled={!editable}
+            value={f.nat ?? ""}
+            onChange={(ev) => setIface(i, { nat: (ev.currentTarget.value || undefined) as NetIface["nat"] })}
+            data={[
+              { value: "", label: t("No NAT") },
+              { value: "inside", label: t("Inside (private network)") },
+              { value: "outside", label: t("Outside (internet)") },
+            ]}
+          />
+        )}
         {canDhcp && (
           <SegmentedControl
             size="xs"
@@ -315,6 +339,137 @@ export default function NetworkDevicePanel(props: {
         ))}
         <Text size="xs" c="dimmed" mt={4}>
           {fam === 4 ? t("Default route: network 0.0.0.0 /0.") : t("Default route: network :: /0.")}
+        </Text>
+      </div>
+    );
+  };
+
+  const forwardsBlock = () => {
+    const list: NetForward[] = d.forwards ?? [];
+    const setList = (l: NetForward[]) => set({ forwards: l });
+    const portIn = (v: string) => Math.min(65535, Number(v.replace(/\D/g, "")) || 0);
+    return (
+      <div className={classes.panelSection}>
+        <Group justify="space-between">
+          <Text size="sm" fw={600}>
+            {t("Port forwarding")}
+          </Text>
+          {editable && list.length < NET_MAX_FORWARDS && (
+            <Button size="compact-xs" variant="subtle" leftSection={<IconPlus size={12} />} onClick={() => setList([...list, { proto: "tcp", port: 80, to: "", toPort: 80 }])}>
+              {t("Rule")}
+            </Button>
+          )}
+        </Group>
+        {list.length === 0 && (
+          <Text size="xs" c="dimmed">
+            {t("Connections from outside to the router's outside address go to an inside device.")}
+          </Text>
+        )}
+        {list.map((r, k) => (
+          <Group key={k} gap={4} mt={4} wrap="nowrap" align="flex-end">
+            <NativeSelect size="xs" w={64} label={k === 0 ? t("Protocol") : undefined} disabled={!editable} value={r.proto} data={["tcp", "udp"]} onChange={(ev) => setList(list.map((x, j) => (j === k ? { ...x, proto: ev.currentTarget.value as "tcp" | "udp" } : x)))} />
+            <TextInput size="xs" w={60} label={k === 0 ? t("Port") : undefined} disabled={!editable} value={String(r.port || "")} classNames={{ input: classes.mono }} onChange={(ev) => setList(list.map((x, j) => (j === k ? { ...x, port: portIn(ev.currentTarget.value) } : x)))} />
+            <AddrField label={k === 0 ? t("to address") : undefined} kind="ip" value={r.to} disabled={!editable} w="40%" placeholder="192.168.1.10" onCommit={(v) => setList(list.map((x, j) => (j === k ? { ...x, to: v } : x)))} />
+            <TextInput size="xs" w={60} label={k === 0 ? t("Port") : undefined} disabled={!editable} value={String(r.toPort || "")} classNames={{ input: classes.mono }} onChange={(ev) => setList(list.map((x, j) => (j === k ? { ...x, toPort: portIn(ev.currentTarget.value) } : x)))} />
+            {editable && (
+              <ActionIcon size="sm" variant="subtle" color="gray" mb={4} aria-label={t("Delete entry")} onClick={() => setList(list.filter((_, j) => j !== k))}>
+                <IconTrash size={14} />
+              </ActionIcon>
+            )}
+          </Group>
+        ))}
+      </div>
+    );
+  };
+
+  const firewallBlock = () => {
+    const list: NetFwRule[] = d.firewall ?? [];
+    const setList = (l: NetFwRule[]) => set({ firewall: l });
+    const upd = (k: number, patch: Partial<NetFwRule>) => setList(list.map((x, j) => (j === k ? { ...x, ...patch } : x)));
+    return (
+      <div className={classes.panelSection}>
+        <Group justify="space-between">
+          <Text size="sm" fw={600}>
+            {t("Firewall (ACL)")}
+          </Text>
+          {editable && list.length < NET_MAX_FW_RULES && (
+            <Button size="compact-xs" variant="subtle" leftSection={<IconPlus size={12} />} onClick={() => setList([...list, { action: "deny", src: "", dst: "", proto: "any", port: 0 }])}>
+              {t("Rule")}
+            </Button>
+          )}
+        </Group>
+        <Text size="xs" c="dimmed">
+          {list.length === 0
+            ? t("No rules: the router forwards everything.")
+            : t("Checked top to bottom, the first matching rule applies. Without a match the packet passes. Replies to allowed connections always pass.")}
+        </Text>
+        {list.map((r, k) => (
+          <div key={k} className={classes.fwRule}>
+            <Group gap={4} wrap="nowrap" align="flex-end">
+              <NativeSelect
+                size="xs"
+                w={104}
+                label={k === 0 ? t("Action") : undefined}
+                disabled={!editable}
+                value={r.action}
+                data={[
+                  { value: "allow", label: t("allow") },
+                  { value: "deny", label: t("deny") },
+                ]}
+                onChange={(ev) => upd(k, { action: ev.currentTarget.value as NetFwRule["action"] })}
+              />
+              <NativeSelect
+                size="xs"
+                w={76}
+                label={k === 0 ? t("Protocol") : undefined}
+                disabled={!editable}
+                value={r.proto}
+                data={[
+                  { value: "any", label: t("all") },
+                  { value: "icmp", label: "ICMP" },
+                  { value: "tcp", label: "TCP" },
+                  { value: "udp", label: "UDP" },
+                ]}
+                onChange={(ev) => upd(k, { proto: ev.currentTarget.value as NetFwRule["proto"], port: ev.currentTarget.value === "tcp" || ev.currentTarget.value === "udp" ? r.port : 0 })}
+              />
+              <TextInput
+                size="xs"
+                w={62}
+                label={k === 0 ? t("Port") : undefined}
+                placeholder={t("all")}
+                disabled={!editable || (r.proto !== "tcp" && r.proto !== "udp")}
+                value={r.port ? String(r.port) : ""}
+                classNames={{ input: classes.mono }}
+                onChange={(ev) => upd(k, { port: Math.min(65535, Number(ev.currentTarget.value.replace(/\D/g, "")) || 0) })}
+              />
+              {editable && (
+                <ActionIcon size="sm" variant="subtle" color="gray" mb={4} aria-label={t("Delete entry")} onClick={() => setList(list.filter((_, j) => j !== k))}>
+                  <IconTrash size={14} />
+                </ActionIcon>
+              )}
+            </Group>
+            <Group gap={4} mt={2} grow wrap="nowrap" align="flex-start">
+              <AddrField label={k === 0 ? t("Source") : undefined} kind="cidr" value={r.src} disabled={!editable} placeholder={t("any")} onCommit={(v) => upd(k, { src: v })} />
+              <AddrField label={k === 0 ? t("Destination") : undefined} kind="cidr" value={r.dst} disabled={!editable} placeholder={t("any")} onCommit={(v) => upd(k, { dst: v })} />
+            </Group>
+          </div>
+        ))}
+        {list.length > 0 && (
+          <Text size="xs" c="dimmed" mt={4}>
+            {t("Source/destination: network such as 192.168.10.0/24, single address or empty for any.")}
+          </Text>
+        )}
+      </div>
+    );
+  };
+
+  const servicesBlock = () => {
+    const list = netServices(d);
+    return (
+      <div className={classes.panelSection}>
+        <ServicesField value={list} disabled={!editable} onCommit={(v) => set({ services: v })} />
+        <Text size="xs" c="dimmed" mt={2}>
+          {list.length ? list.map((p) => `${p}${NET_SERVICE_NAMES[p] ? ` ${NET_SERVICE_NAMES[p]}` : ""}`).join(" · ") : t("No services – curl and telnet to this device fail.")}
         </Text>
       </div>
     );
@@ -472,6 +627,8 @@ export default function NetworkDevicePanel(props: {
 
       {d.type === "router" && routesBlock(4)}
       {d.type === "router" && advanced && routesBlock(6)}
+      {d.type === "router" && (d.ifaces.some((f) => f.nat === "outside") || (d.forwards ?? []).length > 0) && forwardsBlock()}
+      {d.type === "router" && advanced && firewallBlock()}
 
       {(d.type === "router" || d.type === "server" || d.type === "cloud") && (
         <div className={classes.panelSection}>
@@ -564,6 +721,34 @@ export default function NetworkDevicePanel(props: {
           )}
         </div>
       )}
+      {host && servicesBlock()}
     </Stack>
+  );
+}
+
+/** Kommagetrennte Portliste, übernimmt beim Verlassen */
+function ServicesField(props: { value: number[]; disabled: boolean; onCommit: (v: number[]) => void }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState(props.value.join(", "));
+  const [focus, setFocus] = useState(false);
+  const joined = props.value.join(", ");
+  useEffect(() => {
+    if (!focus) setText(joined);
+  }, [joined, focus]);
+  return (
+    <TextInput
+      size="xs"
+      label={t("Services (open TCP ports)")}
+      placeholder="80, 443"
+      value={text}
+      disabled={props.disabled}
+      classNames={{ input: classes.mono }}
+      onFocus={() => setFocus(true)}
+      onChange={(e) => {
+        setText(e.currentTarget.value);
+        props.onCommit(normalizeNetPorts(e.currentTarget.value));
+      }}
+      onBlur={() => setFocus(false)}
+    />
   );
 }

@@ -91,6 +91,10 @@ export function describeQuestion(t: (k: string, o?: any) => string, q: NetQuesti
     return t("{{what}} for {{address}}", { what, address: q.cidr ?? "?" });
   }
   const target = devices.some((d) => d.id === q.target) ? label(q.target) : q.target || "?";
+  if (q.port) {
+    if (q.kind === "reach") return t("{{from}} should reach {{to}} on port {{port}}.", { from: label(q.el), to: target, port: q.port });
+    return t("Does a connection from {{from}} to {{to}} on port {{port}} succeed?", { from: label(q.el), to: target, port: q.port });
+  }
   if (q.kind === "reach") return t("{{from}} should reach {{to}} (ping).", { from: label(q.el), to: target });
   return t("Does a ping from {{from}} to {{to}} succeed?", { from: label(q.el), to: target });
 }

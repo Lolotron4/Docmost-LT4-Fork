@@ -20,6 +20,7 @@ import {
   parseIp,
   traceroute,
   pingSteps,
+  connect,
   freeNetPort,
   newNetDevice,
   vlsmPlan,
@@ -81,7 +82,7 @@ describe('LT4 Netzwerk-Simulator – Weiterleitung', () => {
     expect(tr.reached).toBe(true);
     expect(tr.hops.map((h) => h.dev)).toEqual(['r1', 'srv']);
   });
-  it('Heimnetz: DHCP, WLAN, statische Route beim Provider und DNS', () => {
+  it('Heimnetz: DHCP, WLAN, NAT und DNS', () => {
     const { net } = load('home');
     expect(net.devices.get('ph')!.ifaces[0].source).toBe('dhcp');
     const r = ping(net, 'ph', 'www.lt4-schule.de');
@@ -279,5 +280,98 @@ describe('LT4 Netzwerk-Simulator – Verkabeln', () => {
     expect(freeNetPort(ap, [wifi], r)).toBe(0);
     const lan = { id: 'l2', a: ap.id, ap: 0, b: r.id, bp: 0 };
     expect(freeNetPort(ap, [wifi, lan], r)).toBeNull();
+  });
+});
+
+describe('LT4 Netzwerk-Simulator – NAT, Dienste, Firewall', () => {
+  const home = (advanced = false, patch?: (d: NetDevice[]) => NetDevice[]) => {
+    const ex = networkExample('home');
+    let devices = normalizeNetDevices(ex.devices);
+    if (patch) devices = patch(devices);
+    const links = normalizeNetLinks(ex.links, devices);
+    return { devices, net: resolveNetwork(devices, links, { advanced }) };
+  };
+  it('NAT: Heimnetz erreicht das Internet ohne Rückroute beim Provider', () => {
+    const { net } = home();
+    const r = ping(net, 'pc1', 'www.lt4-schule.de');
+    expect(r.ok).toBe(true);
+    expect(r.forward!.log.join(' ')).toMatch(/NAT: Quell-IP 192\.168\.178\.\d+ → 203\.0\.113\.2/);
+    expect(r.back!.log.join(' ')).toMatch(/zurückübersetzt/);
+    expect(traceroute(net, 'pc1', BigInt(parseIp('8.8.8.80')!)).reached).toBe(true);
+  });
+  it('Ohne NAT fehlt die Rückroute', () => {
+    const { net } = home(false, (l) => l.map((d) => (d.id === 'r1' ? { ...d, ifaces: d.ifaces.map((f) => ({ ...f, nat: undefined })) } : d)));
+    const r = ping(net, 'pc1', '8.8.8.80');
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/Antwort nicht zurück/);
+  });
+  it('Aus dem Internet: private Adresse nicht erreichbar, Portweiterleitung schon', () => {
+    const { net } = home();
+    expect(ping(net, 'web', '192.168.178.10').ok).toBe(false);
+    const ok = connect(net, 'web', '203.0.113.2', 8080);
+    expect(ok.ok).toBe(true);
+    expect(ok.forward!.log.join(' ')).toMatch(/Portweiterleitung: TCP 8080/);
+    const closed = connect(net, 'web', '203.0.113.2', 22);
+    expect(closed.ok).toBe(false);
+  });
+  it('Dienste: geschlossener Port wird abgelehnt', () => {
+    const { net } = home();
+    expect(connect(net, 'pc1', 'www.lt4-schule.de', 80).ok).toBe(true);
+    const r = connect(net, 'pc1', 'www.lt4-schule.de', 22);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/Port 22 \(SSH\) nicht geöffnet/);
+  });
+  it('Firewall (erweitert): Regel blockiert, Antworten kommen zurück', () => {
+    const rules = (fw: any[]) => (l: NetDevice[]) => l.map((d) => (d.id === 'r1' ? { ...d, firewall: fw } : d));
+    const deny = home(true, rules([{ action: 'deny', src: '', dst: '', proto: 'icmp', port: 0 }]));
+    const r = ping(deny.net, 'pc1', '8.8.8.80');
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/Firewall von Router1 blockiert ICMP/);
+    // HTTP erlaubt, Rest verboten
+    const web = home(true, rules([
+      { action: 'allow', src: '192.168.178.0/24', dst: '', proto: 'tcp', port: 443 },
+      { action: 'allow', src: '', dst: '', proto: 'udp', port: 53 },
+      { action: 'deny', src: '', dst: '', proto: 'any', port: 0 },
+    ]));
+    expect(connect(web.net, 'pc1', 'www.lt4-schule.de', 443).ok).toBe(true);
+    expect(connect(web.net, 'pc1', 'www.lt4-schule.de', 80).ok).toBe(false);
+    // ohne erweiterten Modus gilt die Firewall nicht
+    expect(ping(home(false, rules([{ action: 'deny', src: '', dst: '', proto: 'any', port: 0 }])).net, 'pc1', '8.8.8.80').ok).toBe(true);
+  });
+  it('Lesende: NAT, Portweiterleitung, Firewall und Dienste über Antworten', () => {
+    const { devices } = home(true);
+    const r1 = devices.find((d) => d.id === 'r1')!;
+    const changed: NetDevice = {
+      ...r1,
+      forwards: [{ proto: 'tcp', port: 2222, to: '192.168.178.10', toPort: 22 }],
+      firewall: [{ action: 'deny', src: '192.168.178.20', dst: '', proto: 'tcp', port: 80 }],
+    };
+    const enc = encodeNetDeviceConfig(changed);
+    expect(enc['x.r1']).toMatch(/^[io-]+\|t2222>192\.168\.178\.10:22$/);
+    const nas = devices.find((d) => d.type === 'server' && d.ifaces[0]?.ip === '192.168.178.10')!;
+    const encNas = encodeNetDeviceConfig({ ...nas, services: [22, 80] });
+    const shared = devices.map((d) => (d.id === 'r1' || d.id === nas.id ? { ...d, reader: 'edit' as const } : d)) as NetDevice[];
+    const applied = applyNetReaderConfig(shared, { ...enc, ...encNas });
+    const ar1 = applied.find((d) => d.id === 'r1')!;
+    expect(ar1.forwards).toEqual(changed.forwards);
+    expect(ar1.firewall).toEqual(changed.firewall);
+    expect(ar1.ifaces.map((f) => f.nat)).toEqual(r1.ifaces.map((f) => f.nat));
+    expect(applied.find((d) => d.id === nas.id)!.services).toEqual([22, 80]);
+  });
+  it('Aufgabe mit Port: Verbindung statt Ping', () => {
+    const ex = networkExample('home');
+    const attrs = {
+      networkId: 'n1',
+      taskMode: true,
+      devices: ex.devices,
+      links: ex.links,
+      advanced: false,
+      questions: [
+        { id: 'a', kind: 'predict', el: 'pc1', target: 'www.lt4-schule.de', port: 80 },
+        { id: 'b', kind: 'predict', el: 'pc1', target: 'www.lt4-schule.de', port: 22 },
+      ],
+    } as any;
+    const items = networkTaskItems(attrs);
+    expect(items.map((i) => i.expected)).toEqual(['1', '0']);
   });
 });

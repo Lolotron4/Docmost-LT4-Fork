@@ -76,17 +76,19 @@ export const NET_EXAMPLES: Record<string, () => NetExample> = {
       { ...host('lap', 'laptop', 'Laptop1', 100, 360, ''), ifaces: [{ name: 'eth0', ip: '', prefix: 24, dhcp: true }] },
       { ...host('ph', 'phone', 'Handy1', 290, 390, ''), ifaces: [{ name: 'wlan0', ip: '', prefix: 24, dhcp: true }] },
       { id: 'ap1', type: 'ap', label: 'AP1', x: 290, y: 240, ifaces: [], gateway: '', dns: '', routes: [], ssid: 'Zuhause' },
-      sw('sw1', 'Switch1', 290, 90, 4),
+      sw('sw1', 'Switch1', 290, 90, 8),
       {
         id: 'r1',
         type: 'router',
         label: 'Router1',
         x: 520,
         y: 170,
-        ifaces: [ifc('LAN', '192.168.178.1'), ifc('WAN', '203.0.113.2', 30)],
+        // NAT: privates Heimnetz hinter einer öffentlichen Adresse, Portweiterleitung zum NAS
+        ifaces: [{ ...ifc('LAN', '192.168.178.1'), nat: 'inside' }, { ...ifc('WAN', '203.0.113.2', 30), nat: 'outside' }],
         gateway: '',
         dns: '',
         routes: [{ net: '0.0.0.0', prefix: 0, via: '203.0.113.1' }],
+        forwards: [{ proto: 'tcp', port: 8080, to: '192.168.178.10', toPort: 80 }],
         dhcp: { enabled: true, start: '192.168.178.20', end: '192.168.178.200', prefix: 24, gateway: '192.168.178.1', dns: '8.8.8.8' },
       },
       {
@@ -98,7 +100,8 @@ export const NET_EXAMPLES: Record<string, () => NetExample> = {
         ifaces: [ifc('G0/0', '203.0.113.1', 30), ifc('G0/1', '8.8.8.1')],
         gateway: '',
         dns: '',
-        routes: [{ net: '192.168.178.0', prefix: 24, via: '203.0.113.2' }],
+        // keine Route ins private Heimnetz – das erledigt NAT
+        routes: [],
       },
       {
         ...host('net', 'cloud', 'Internet', 860, 330, '8.8.8.8', 24, '8.8.8.1'),
@@ -109,11 +112,13 @@ export const NET_EXAMPLES: Record<string, () => NetExample> = {
         ],
       },
       host('web', 'server', 'Webserver', 860, 70, '8.8.8.80', 24, '8.8.8.1'),
+      { ...host('nas', 'server', 'NAS', 100, 225, '192.168.178.10', 24, '192.168.178.1'), dns: '8.8.8.8', services: [80, 445] },
       sw('sw2', 'Switch2', 860, 200, 4),
     ],
     links: [
       link('l1', 'pc1', 0, 'sw1', 0),
       link('l2', 'lap', 0, 'sw1', 1),
+      link('l2n', 'nas', 0, 'sw1', 4),
       link('l3', 'sw1', 3, 'r1', 0),
       link('l4', 'ap1', 0, 'sw1', 2),
       link('l5', 'ap1', -1, 'ph', 0, true),

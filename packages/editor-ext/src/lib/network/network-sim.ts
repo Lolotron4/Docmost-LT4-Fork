@@ -9,7 +9,11 @@
 import {
   type NetDevice,
   type NetLink,
+  type NetProto,
+  NET_SERVICE_NAMES,
   broadcastAddress,
+  netServices,
+  parseCidr,
   eui64,
   ip6ToString,
   ipToString,
@@ -42,6 +46,7 @@ export interface EffIface {
   linked: boolean;
   vlan?: number;
   phys?: number;
+  nat?: 'inside' | 'outside';
 }
 
 interface EffRoute {
@@ -186,6 +191,7 @@ export function resolveNetwork(devices: NetDevice[], links: NetLink[], opts: { a
         segment: seg,
         linked: isLinked,
         ...(f.vlan && advanced ? { vlan: f.vlan, phys: f.phys } : {}),
+        ...(f.nat ? { nat: f.nat } : {}),
       });
     });
     const toRoutes = (list: NetDevice['routes'] | undefined, fam: NetFamily): EffRoute[] =>
@@ -327,6 +333,26 @@ export interface NetHop {
   inIface?: number;
   /** Adresse, mit der das Gerät antwortet (Traceroute) */
   ip?: bigint;
+  /** Paketadressen beim Verlassen dieses Geräts (nach NAT) */
+  src?: bigint | null;
+  dst?: bigint;
+  port?: number;
+  /** NAT/Portweiterleitung an diesem Gerät */
+  notes?: string[];
+}
+
+/** Übersetzungen der Router während eines Pings/einer Verbindung */
+export interface NatState {
+  entries: { router: string; kind: 'snat' | 'dnat'; publicIp: bigint; insideIp: bigint; publicPort?: number; insidePort?: number }[];
+}
+
+export interface NetPacketOpts {
+  proto?: NetProto;
+  port?: number;
+  /** Antwort auf eine erlaubte Anfrage (Firewall lässt sie zurück) */
+  reply?: boolean;
+  src?: bigint | null;
+  state?: NatState;
 }
 
 export interface NetPathResult {
@@ -339,6 +365,12 @@ export interface NetPathResult {
   failDev?: string;
   /** Zeitüberschreitung statt "Ziel nicht erreichbar" */
   timeout?: boolean;
+  /** Von Firewall blockiert bzw. Port geschlossen */
+  blocked?: boolean;
+  /** Adressen, wie sie am Ziel ankommen */
+  finalSrc?: bigint | null;
+  finalDst?: bigint;
+  finalPort?: number;
 }
 
 interface RouteChoice {
@@ -426,35 +458,121 @@ export const physPort = (net: ResolvedNetwork, dev: string, iface: number) => {
 
 const MAX_HOPS = 30;
 
-export function forwardPath(net: ResolvedNetwork, fromId: string, dst: bigint, fam: NetFamily = 4): NetPathResult {
+const PROTO_NAME: Record<NetProto, string> = { icmp: 'ICMP', tcp: 'TCP', udp: 'UDP' };
+
+function inCidr(spec: string, ip: bigint): boolean {
+  const t = spec.trim().toLowerCase();
+  if (!t || t === 'any' || t === '*' || t === 'alle') return true;
+  const c = parseCidr(t) ?? (parseIp(t) !== null ? { ip: parseIp(t)!, prefix: 32 } : null);
+  if (!c) return false;
+  return sameNet(BigInt(c.ip), ip, c.prefix, 4);
+}
+
+/** Erste passende Firewall-Regel des Routers (keine Regel = erlaubt) */
+export function firewallCheck(dev: NetDevice, src: bigint | null, dst: bigint, proto: NetProto, port?: number): { allow: boolean; rule?: number } {
+  const rules = dev.firewall ?? [];
+  for (let i = 0; i < rules.length; i++) {
+    const r = rules[i];
+    if (r.proto !== 'any' && r.proto !== proto) continue;
+    if (r.port && r.port !== port) continue;
+    if (src === null ? !!r.src.trim() && !['any', '*', 'alle'].includes(r.src.trim().toLowerCase()) : !inCidr(r.src, src)) continue;
+    if (!inCidr(r.dst, dst)) continue;
+    return { allow: r.action === 'allow', rule: i };
+  }
+  return { allow: true };
+}
+
+export const netProtoLabel = (proto: NetProto, port?: number) =>
+  proto === 'icmp' ? 'ICMP (Ping)' : `${PROTO_NAME[proto]} ${port ?? ''}${port && NET_SERVICE_NAMES[port] ? ` (${NET_SERVICE_NAMES[port]})` : ''}`.trim();
+
+export function forwardPath(net: ResolvedNetwork, fromId: string, dstIn: bigint, fam: NetFamily = 4, opts: NetPacketOpts = {}): NetPathResult {
   const log: string[] = [];
   const hops: NetHop[] = [{ dev: fromId }];
   const trail: string[] = [fromId];
   const fmt = (a: bigint) => fmtAddr(a, fam);
+  const proto: NetProto = opts.proto ?? 'icmp';
+  const state = opts.state ?? { entries: [] };
+  let dst = dstIn;
+  let port = opts.port;
+  let src: bigint | null = opts.src !== undefined ? opts.src : sourceIpFor(net, fromId, dstIn, fam);
   let cur = net.devices.get(fromId);
   if (!cur) return { ok: false, hops, trail, log, error: 'Gerät nicht gefunden.' };
-  const fail = (error: string, dev: string, timeout = false): NetPathResult => {
+  const fail = (error: string, dev: string, timeout = false, blocked = false): NetPathResult => {
     log.push(`✗ ${error}`);
-    return { ok: false, hops, trail, log, error, failDev: dev, timeout };
+    return { ok: false, hops, trail, log, error, failDev: dev, timeout, blocked, finalSrc: src, finalDst: dst, finalPort: port };
   };
   if (!cur.ifaces.some((f) => addrOf(f, fam) !== null)) return fail(`${cur.dev.label} hat keine ${fam === 6 ? 'IPv6-' : 'IP-'}Adresse.`, cur.dev.id);
   for (let step = 0; step < MAX_HOPS; step++) {
-    if (cur.ifaces.some((f) => addrOf(f, fam) === dst)) {
-      log.push(`✓ ${cur.dev.label} ist das Ziel (${fmt(dst)}).`);
-      return { ok: true, hops, trail, log };
+    const hop = hops[hops.length - 1];
+    const notes: string[] = [];
+    const isRouter = cur.dev.type === 'router';
+    const inIf = hop.inIface !== undefined ? cur.ifaces[hop.inIface] : undefined;
+    // Rück-Übersetzung (Antwort auf NAT) bzw. Portweiterleitung an der Außen-Schnittstelle
+    if (step > 0 && isRouter && fam === 4 && cur.ifaces.some((f) => f.nat === 'outside' && f.ip !== null && BigInt(f.ip) === dst)) {
+      const e = state.entries.find((x) => x.router === cur!.dev.id && x.kind === 'snat' && x.publicIp === dst);
+      const fwd = proto !== 'icmp' && !opts.reply ? (cur.dev.forwards ?? []).find((f) => f.proto === proto && f.port === port && parseIp(f.to) !== null) : undefined;
+      if (opts.reply && e) {
+        notes.push(`NAT: Antwort an ${fmt(dst)} gehört zu ${fmt(e.insideIp)} → Ziel-IP wird zurückübersetzt.`);
+        dst = e.insideIp;
+      } else if (fwd) {
+        const to = BigInt(parseIp(fwd.to)!);
+        notes.push(`Portweiterleitung: ${PROTO_NAME[proto]} ${port} an ${fmt(dst)} → ${fmt(to)}:${fwd.toPort}.`);
+        state.entries.push({ router: cur.dev.id, kind: 'dnat', publicIp: dst, insideIp: to, publicPort: port, insidePort: fwd.toPort });
+        dst = to;
+        port = fwd.toPort;
+      }
+      notes.forEach((n) => log.push(n));
     }
-    if (step > 0 && cur.dev.type !== 'router') return fail(`${cur.dev.label} ist kein Router und leitet keine Pakete weiter.`, cur.dev.id);
+    if (cur.ifaces.some((f) => addrOf(f, fam) === dst)) {
+      hop.src = src;
+      hop.dst = dst;
+      hop.port = port;
+      if (notes.length) hop.notes = notes;
+      log.push(`✓ ${cur.dev.label} ist das Ziel (${fmt(dst)}).`);
+      return { ok: true, hops, trail, log, finalSrc: src, finalDst: dst, finalPort: port };
+    }
+    if (step > 0 && !isRouter) return fail(`${cur.dev.label} ist kein Router und leitet keine Pakete weiter.`, cur.dev.id);
+    // Firewall (nur erweitert, nur weitergeleitete Pakete; Antworten auf erlaubte Anfragen dürfen zurück)
+    if (step > 0 && isRouter && net.advanced && fam === 4 && !opts.reply && cur.dev.firewall?.length) {
+      const fw = firewallCheck(cur.dev, src, dst, proto, port);
+      if (!fw.allow) {
+        hop.notes = [...notes, `Firewall-Regel ${(fw.rule ?? 0) + 1} verbietet ${netProtoLabel(proto, port)} von ${src !== null ? fmt(src) : '?'} an ${fmt(dst)}.`];
+        return fail(`Die Firewall von ${cur.dev.label} blockiert ${netProtoLabel(proto, port)} von ${src !== null ? fmt(src) : '?'} an ${fmt(dst)} (Regel ${(fw.rule ?? 0) + 1}).`, cur.dev.id, true, true);
+      }
+    }
     const r = routeLookup(cur, dst, fam);
-    if ('error' in r) return fail(r.error, cur.dev.id);
+    if ('error' in r) {
+      if (notes.length) hop.notes = notes;
+      return fail(r.error, cur.dev.id);
+    }
     const out = cur.ifaces[r.outIface];
+    // Quell-NAT (PAT) von innen nach außen, bzw. Antwort eines weitergeleiteten Dienstes
+    if (step > 0 && isRouter && fam === 4 && out.nat === 'outside' && out.ip !== null && src !== null) {
+      const pub = BigInt(out.ip);
+      const d = state.entries.find((x) => x.router === cur!.dev.id && x.kind === 'dnat' && x.insideIp === src);
+      if (opts.reply && d) {
+        notes.push(`NAT: Quell-IP ${fmt(src)} → ${fmt(d.publicIp)} (Antwort des weitergeleiteten Dienstes).`);
+        src = d.publicIp;
+        if (d.publicPort) port = d.publicPort;
+      } else if (!opts.reply && inIf?.nat === 'inside') {
+        notes.push(`NAT: Quell-IP ${fmt(src)} → ${fmt(pub)} (öffentliche Adresse von ${out.name}), Eintrag in der NAT-Tabelle.`);
+        state.entries.push({ router: cur.dev.id, kind: 'snat', publicIp: pub, insideIp: src });
+        src = pub;
+      }
+      notes.slice(-1).forEach((n) => !log.includes(n) && log.push(n));
+    }
+    hop.src = src;
+    hop.dst = dst;
+    hop.port = port;
+    if (notes.length) hop.notes = notes;
     const via = r.kind === 'connected' ? 'direkt ins eigene Netz' : r.kind === 'gateway' ? `an das Gateway ${fmt(r.nextHop)}` : `über die Route an ${fmt(r.nextHop)}`;
     log.push(`${cur.dev.label} sendet ${via} (Schnittstelle ${out.name}${out.vlan ? `, VLAN ${out.vlan}` : ''}).`);
     if (!out.linked || !out.segment) return fail(`An ${cur.dev.label} (${out.name}) ist kein Kabel angeschlossen.`, cur.dev.id);
     const target = neighbour(net, out.segment, r.nextHop, fam, cur.dev.id);
-    const proto = fam === 4 ? 'ARP' : 'NDP';
-    if (!target) return fail(`${proto}: Niemand im ${out.vlan ? `VLAN ${out.vlan}` : 'Netz'} antwortet auf ${fmt(r.nextHop)} – Zeitüberschreitung.`, cur.dev.id, true);
+    const pr = fam === 4 ? 'ARP' : 'NDP';
+    if (!target) return fail(`${pr}: Niemand im ${out.vlan ? `VLAN ${out.vlan}` : 'Netz'} antwortet auf ${fmt(r.nextHop)} – Zeitüberschreitung.`, cur.dev.id, true);
     const nextDev = net.devices.get(target.dev)!;
-    log.push(`${proto}: ${fmt(r.nextHop)} ist ${nextDev.dev.label} (${netMac(target.dev, physPort(net, target.dev, target.iface))}).`);
+    log.push(`${pr}: ${fmt(r.nextHop)} ist ${nextDev.dev.label} (${netMac(target.dev, physPort(net, target.dev, target.iface))}).`);
     trail.push(...physicalTrail(net, { dev: cur.dev.id, port: physPort(net, cur.dev.id, r.outIface) }, { dev: target.dev, port: physPort(net, target.dev, target.iface) }).slice(1));
     hops.push({ dev: target.dev, inIface: target.iface, ip: addrOf(nextDev.ifaces[target.iface], fam) ?? undefined });
     cur = nextDev;
@@ -482,6 +600,9 @@ export interface PingResult {
   /** Ursache in einem Satz */
   reason?: string;
   timeout?: boolean;
+  blocked?: boolean;
+  /** TCP: Port am Ziel geschlossen */
+  closed?: boolean;
 }
 
 export function findDeviceByAddr(net: ResolvedNetwork, a: bigint, fam: NetFamily): EffDevice | null {
@@ -491,18 +612,51 @@ export function findDeviceByAddr(net: ResolvedNetwork, a: bigint, fam: NetFamily
 
 /** Ping mit Hin- und Rückweg */
 export function pingAddr(net: ResolvedNetwork, fromId: string, dst: bigint, fam: NetFamily): PingResult {
-  const fwd = forwardPath(net, fromId, dst, fam);
-  if (!fwd.ok) return { ok: false, fam, dst, forward: fwd, error: fwd.error, reason: fwd.error, timeout: fwd.timeout };
+  return exchange(net, fromId, dst, fam, 'icmp');
+}
+
+/** Anfrage und Antwort (Ping, TCP-Verbindung, UDP/DNS) */
+export function exchange(net: ResolvedNetwork, fromId: string, dst: bigint, fam: NetFamily, proto: NetProto, port?: number): PingResult {
+  const state: NatState = { entries: [] };
+  const fwd = forwardPath(net, fromId, dst, fam, { proto, port, state });
+  if (!fwd.ok) return { ok: false, fam, dst, forward: fwd, error: fwd.error, reason: fwd.error, timeout: fwd.timeout, blocked: fwd.blocked };
   const destDev = fwd.hops[fwd.hops.length - 1].dev;
-  const src = sourceIpFor(net, fromId, dst, fam);
+  const src = fwd.finalSrc ?? null;
   if (src === null) return { ok: false, fam, dst, forward: fwd, error: 'Keine Absenderadresse.', reason: 'Keine Absenderadresse.' };
+  if (proto === 'tcp') {
+    const d = net.devices.get(destDev)!;
+    const p = fwd.finalPort ?? port ?? 0;
+    if (!netServices(d.dev).includes(p)) {
+      const reason = `${d.dev.label} hat Port ${p}${NET_SERVICE_NAMES[p] ? ` (${NET_SERVICE_NAMES[p]})` : ''} nicht geöffnet – Verbindung abgelehnt.`;
+      return { ok: false, fam, dst, forward: fwd, error: reason, reason, closed: true };
+    }
+  }
   if (destDev === fromId) return { ok: true, fam, dst, forward: fwd, back: fwd };
-  const back = forwardPath(net, destDev, src, fam);
+  const back = forwardPath(net, destDev, src, fam, { proto, port: fwd.finalPort, reply: true, src: fwd.finalDst, state });
   if (!back.ok) {
     const reason = `Die Anfrage kommt an, aber die Antwort nicht zurück: ${back.error}`;
     return { ok: false, fam, dst, forward: fwd, back, error: reason, reason, timeout: true };
   }
+  const endDev = back.hops[back.hops.length - 1].dev;
+  if (endDev !== fromId) {
+    const reason = `Die Antwort landet bei ${net.devices.get(endDev)?.dev.label ?? '?'} statt beim Absender.`;
+    return { ok: false, fam, dst, forward: fwd, back, error: reason, reason, timeout: true };
+  }
   return { ok: true, fam, dst, forward: fwd, back };
+}
+
+/** TCP-Verbindung zu Adresse oder Name (curl, telnet) */
+export function connect(net: ResolvedNetwork, fromId: string, target: string, port: number): PingResult {
+  const t = target.trim();
+  const a = parseAnyAddr(t);
+  if (a) {
+    if (a.fam === 6 && !net.advanced) return { ok: false, fam: 6, dst: null, error: 'IPv6 ist in diesem Netzwerk nicht eingeschaltet.', reason: 'IPv6 ist nicht eingeschaltet.' };
+    return exchange(net, fromId, a.a, a.fam, 'tcp', port);
+  }
+  if (!/^[a-z0-9.-]+$/i.test(t)) return { ok: false, fam: 4, dst: null, error: `Ungültiges Ziel „${t}“.`, reason: `Ungültiges Ziel „${t}“.` };
+  const r = resolveName(net, fromId, t);
+  if (!r.addr) return { ok: false, fam: 4, dst: null, name: t, dnsLog: r.log, error: r.error, reason: r.error };
+  return { ...exchange(net, fromId, r.addr.a, r.addr.fam, 'tcp', port), name: t.toLowerCase(), dnsLog: r.log };
 }
 
 /** Name über den DNS-Server des Geräts auflösen */
@@ -513,7 +667,7 @@ export function resolveName(net: ResolvedNetwork, fromId: string, name: string, 
   if (!e) return { addr: null, log, error: 'Gerät nicht gefunden.' };
   if (e.dns === null) return { addr: null, log, error: `${e.dev.label} hat keinen DNS-Server eingetragen – der Name „${q}“ kann nicht aufgelöst werden.` };
   log.push(`DNS-Anfrage an ${ipToString(e.dns)}: ${q}`);
-  const reach = pingAddr(net, fromId, BigInt(e.dns), 4);
+  const reach = exchange(net, fromId, BigInt(e.dns), 4, 'udp', 53);
   if (!reach.ok) return { addr: null, log, error: `Der DNS-Server ${ipToString(e.dns)} ist nicht erreichbar. ${reach.reason ?? ''}`.trim() };
   const srv = findDeviceByAddr(net, BigInt(e.dns), 4);
   if (!srv?.dev.dnsServer) return { addr: null, log, error: `Auf ${srv?.dev.label ?? ipToString(e.dns)} läuft kein DNS-Server.` };
@@ -565,11 +719,13 @@ export interface TraceHop {
 }
 
 export function traceroute(net: ResolvedNetwork, fromId: string, dst: bigint, fam: NetFamily = 4): { hops: TraceHop[]; reached: boolean; forward: NetPathResult } {
-  const fwd = forwardPath(net, fromId, dst, fam);
-  const src = sourceIpFor(net, fromId, dst, fam);
+  const state: NatState = { entries: [] };
+  const fwd = forwardPath(net, fromId, dst, fam, { state });
   const hops: TraceHop[] = fwd.hops.slice(1).map((h, i) => {
-    const back = src === null ? null : forwardPath(net, h.dev, src, fam);
-    return { n: i + 1, dev: h.dev, ip: h.ip ?? null, ok: !!back?.ok };
+    // Absender, wie er bei diesem Gerät ankommt (nach NAT davor)
+    const seen = fwd.hops[i].src ?? null;
+    const back = seen === null ? null : forwardPath(net, h.dev, seen, fam, { reply: true, state, src: h.ip ?? null });
+    return { n: i + 1, dev: h.dev, ip: h.ip ?? null, ok: !!back?.ok && back.hops[back.hops.length - 1].dev === fromId };
   });
   const last = hops[hops.length - 1];
   return { hops, reached: fwd.ok && !!last?.ok, forward: fwd };

@@ -42,6 +42,8 @@ export interface NetIface {
   prefix6?: number;
   /** Erweitert: IPv6 automatisch (SLAAC) */
   slaac?: boolean;
+  /** Router: NAT-Seite der Schnittstelle */
+  nat?: 'inside' | 'outside';
 }
 
 export interface NetRoute {
@@ -63,6 +65,63 @@ export interface NetDnsRecord {
   name: string;
   ip: string;
 }
+
+export type NetProto = 'icmp' | 'tcp' | 'udp';
+
+/** Portweiterleitung am Router (Ziel-NAT auf der Außen-Schnittstelle) */
+export interface NetForward {
+  proto: 'tcp' | 'udp';
+  port: number;
+  to: string;
+  toPort: number;
+}
+
+/** Firewall-Regel am Router (erste passende Regel gilt) */
+export interface NetFwRule {
+  action: 'allow' | 'deny';
+  /** Quelle/Ziel als Netz "192.168.10.0/24", Adresse oder "" = alle */
+  src: string;
+  dst: string;
+  proto: 'any' | NetProto;
+  /** nur tcp/udp, 0 = alle */
+  port: number;
+}
+
+/** Bekannte Dienste für die Anzeige */
+export const NET_SERVICE_NAMES: Record<number, string> = {
+  20: 'FTP-Daten',
+  21: 'FTP',
+  22: 'SSH',
+  23: 'Telnet',
+  25: 'SMTP',
+  53: 'DNS',
+  80: 'HTTP',
+  110: 'POP3',
+  143: 'IMAP',
+  443: 'HTTPS',
+  445: 'SMB',
+  587: 'SMTP',
+  631: 'IPP',
+  993: 'IMAPS',
+  3306: 'MySQL',
+  3389: 'RDP',
+  9100: 'Drucken (RAW)',
+  25565: 'Minecraft',
+};
+
+/** Offene Ports, wenn nichts eingestellt ist */
+export function defaultNetServices(type: NetDeviceType): number[] {
+  if (type === 'server') return [80, 443];
+  if (type === 'printer') return [631, 9100];
+  if (type === 'cloud') return [80, 443];
+  return [];
+}
+
+/** Offene TCP-Ports eines Geräts */
+export const netServices = (d: NetDevice) => d.services ?? defaultNetServices(d.type);
+
+export const NET_MAX_FW_RULES = 12;
+export const NET_MAX_FORWARDS = 8;
 
 /** Lesende konfigurieren das Gerät selbst: vorausgefüllt (Fehlersuche) oder leer */
 export type NetReaderMode = 'edit' | 'blank';
@@ -89,6 +148,12 @@ export interface NetDevice {
   /** Erweitert: IPv6-Gateway und statische IPv6-Routen */
   gateway6?: string;
   routes6?: NetRoute[];
+  /** Offene TCP-Ports (Dienste); fehlt = Standard je Gerätetyp */
+  services?: number[];
+  /** Router: Portweiterleitungen */
+  forwards?: NetForward[];
+  /** Router (erweitert): Firewall-Regeln */
+  firewall?: NetFwRule[];
   reader?: NetReaderMode;
 }
 
@@ -441,6 +506,7 @@ export function normalizeNetDevices(raw: unknown): NetDevice[] {
         if (typeof f.ip6 === 'string') nf.ip6 = ip6Str(f.ip6);
         if (f.prefix6 !== undefined) nf.prefix6 = prefixNum(f.prefix6, 64, 128);
         if (f.slaac && isNetHost(type) && type !== 'cloud') nf.slaac = true;
+        if (type === 'router' && (f.nat === 'inside' || f.nat === 'outside')) nf.nat = f.nat;
         if (type === 'router') {
           const ph = Math.round(Number(f.phys));
           const vl = Math.round(Number(f.vlan));
@@ -492,9 +558,56 @@ export function normalizeNetDevices(raw: unknown): NetDevice[] {
         d.dnsRecords = normalizeDnsRecords((r as any).dnsRecords);
       }
     }
+    if (isNetHost(type) && Array.isArray((r as any).services)) d.services = normalizeNetPorts((r as any).services);
+    if (type === 'router') {
+      const fw = normalizeNetForwards((r as any).forwards);
+      if (fw.length) d.forwards = fw;
+      const rules = normalizeNetFwRules((r as any).firewall);
+      if (rules.length) d.firewall = rules;
+    }
     const rm = (r as any).reader;
     if (rm === 'edit' || rm === 'blank') if (!isNetL2(type)) d.reader = rm;
     out.push(d);
+  }
+  return out;
+}
+
+const portNum = (v: unknown) => {
+  const n = Math.round(Number(v));
+  return Number.isInteger(n) && n >= 1 && n <= 65535 ? n : 0;
+};
+
+/** Portliste "80, 443" oder Array → sortierte, eindeutige Ports */
+export function normalizeNetPorts(raw: unknown): number[] {
+  const list = typeof raw === 'string' ? raw.split(/[,;\s]+/) : Array.isArray(raw) ? raw : [];
+  return [...new Set(list.map(portNum).filter((n) => n > 0))].sort((a, b) => a - b).slice(0, 16);
+}
+
+export function normalizeNetForwards(raw: unknown): NetForward[] {
+  if (!Array.isArray(raw)) return [];
+  const out: NetForward[] = [];
+  for (const r of raw.slice(0, NET_MAX_FORWARDS)) {
+    if (!r || typeof r !== 'object') continue;
+    const port = portNum((r as any).port);
+    out.push({ proto: (r as any).proto === 'udp' ? 'udp' : 'tcp', port, to: ipStr((r as any).to), toPort: portNum((r as any).toPort) || port });
+  }
+  return out;
+}
+
+export function normalizeNetFwRules(raw: unknown): NetFwRule[] {
+  if (!Array.isArray(raw)) return [];
+  const out: NetFwRule[] = [];
+  for (const r of raw.slice(0, NET_MAX_FW_RULES)) {
+    if (!r || typeof r !== 'object') continue;
+    const proto = ['icmp', 'tcp', 'udp'].includes((r as any).proto) ? (r as any).proto : 'any';
+    const net = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 20) : '');
+    out.push({
+      action: (r as any).action === 'deny' ? 'deny' : 'allow',
+      src: net((r as any).src),
+      dst: net((r as any).dst),
+      proto,
+      port: proto === 'tcp' || proto === 'udp' ? portNum((r as any).port) : 0,
+    });
   }
   return out;
 }
