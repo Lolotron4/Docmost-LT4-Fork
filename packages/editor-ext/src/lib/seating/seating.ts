@@ -18,6 +18,7 @@ import {
   seatingToPlainText,
   type SeatingAttributes,
 } from './seating-utils';
+import { lt4FieldDragStop } from '../lt4-field-drag';
 
 export interface SeatingOptions {
   HTMLAttributes: Record<string, any>;
@@ -169,6 +170,8 @@ export const Seating = Node.create<SeatingOptions, SeatingStorage>({
       stopEvent: ({ event }) => {
         const target = event.target as HTMLElement | null;
         if (!target) return false;
+        const fieldDrag = lt4FieldDragStop(event);
+        if (fieldDrag !== null) return fieldDrag;
         if (event.type === 'dragstart' || event.type === 'drop') return false;
         return !!target.closest?.(
           'input, textarea, select, button, label, [data-seating-interactive]',

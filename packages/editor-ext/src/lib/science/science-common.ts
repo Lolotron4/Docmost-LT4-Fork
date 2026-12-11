@@ -3,6 +3,7 @@
  * Gemeinsames für die Chemie- und Physik-Blöcke: Speicherarten (wie
  * Lückentext/Rechenaufgaben), Antworten als "Schlüssel=Wert", Attribut-Helfer.
  */
+import { lt4FieldDragStop } from '../lt4-field-drag';
 
 export type SciSaveMode = 'person' | 'group' | 'all' | 'allEdit' | 'none';
 
@@ -84,6 +85,8 @@ export const sciStopEvent =
   ({ event }: { event: Event }) => {
     const target = event.target as HTMLElement | null;
     if (!target) return false;
+    const fieldDrag = lt4FieldDragStop(event);
+    if (fieldDrag !== null) return fieldDrag;
     if (event.type === 'dragstart' || event.type === 'drop') return false;
     return !!target.closest?.(`input, textarea, select, button, label, [${marker}]`);
   };

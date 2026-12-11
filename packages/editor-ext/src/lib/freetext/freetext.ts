@@ -25,6 +25,7 @@ import {
   type PeerCriterion,
   type PeerVisibility,
 } from './peer-review-utils';
+import { lt4FieldDragStop } from '../lt4-field-drag';
 
 export interface FreetextAttributes {
   freetextId: string | null;
@@ -220,6 +221,8 @@ export const Freetext = Node.create<FreetextOptions, FreetextStorage>({
       stopEvent: ({ event }) => {
         const target = event.target as HTMLElement | null;
         if (!target) return false;
+        const fieldDrag = lt4FieldDragStop(event);
+        if (fieldDrag !== null) return fieldDrag;
         if (event.type === 'dragstart' || event.type === 'drop') return false;
         return !!target.closest?.(
           'input, textarea, select, button, label, [data-freetext-interactive]',

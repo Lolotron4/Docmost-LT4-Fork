@@ -24,6 +24,7 @@ import {
   type MatchingKind,
   type MatchingTarget,
 } from './matching-utils';
+import { lt4FieldDragStop } from '../lt4-field-drag';
 
 export type MatchingSaveMode = ClozeSaveMode;
 
@@ -235,6 +236,8 @@ export const Matching = Node.create<MatchingOptions, MatchingStorage>({
         if (!target) return false;
         // Eigenes Ziehen der Karten nicht an ProseMirror weitergeben
         if (target.closest?.('[data-matching-card], [data-matching-drop]')) return true;
+        const fieldDrag = lt4FieldDragStop(event);
+        if (fieldDrag !== null) return fieldDrag;
         if (event.type === 'dragstart' || event.type === 'drop') return false;
         return !!target.closest?.(
           'input, textarea, select, button, label, [data-matching-interactive]',

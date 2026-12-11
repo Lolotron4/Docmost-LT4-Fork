@@ -20,6 +20,7 @@ import {
   type FlashcardDirection,
   type FlashcardSaveMode,
 } from './flashcards-utils';
+import { lt4FieldDragStop } from '../lt4-field-drag';
 
 export interface FlashcardsAttributes {
   deckId: string | null;
@@ -177,6 +178,8 @@ export const Flashcards = Node.create<FlashcardsOptions, FlashcardsStorage>({
       stopEvent: ({ event }) => {
         const target = event.target as HTMLElement | null;
         if (!target) return false;
+        const fieldDrag = lt4FieldDragStop(event);
+        if (fieldDrag !== null) return fieldDrag;
         if (event.type === 'dragstart' || event.type === 'drop') return false;
         return !!target.closest?.(
           'input, textarea, select, button, label, [data-flashcards-interactive]',

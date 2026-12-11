@@ -38,7 +38,7 @@ import { useTranslation } from "react-i18next";
 import ReactClearModal from "react-clear-modal";
 import clsx from "clsx";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
-import type { WhiteboardAttributes } from "@docmost/editor-ext";
+import { stopFieldDragStart, type WhiteboardAttributes } from "@docmost/editor-ext";
 import { uploadFile } from "@/features/page/services/page-service.ts";
 import { getEditorUploadTarget } from "@/features/editor/utils/upload-target";
 import { notifyDiagramSaveError } from "@/features/editor/components/common/diagram-save-error";
@@ -355,6 +355,8 @@ export default function WhiteboardView(props: NodeViewProps) {
       className={clsx(classes.block, selected && "ProseMirror-selectednode")}
       contentEditable={false}
       data-drag-handle
+      // Text in Feldern ziehen ist Textauswahl, nicht "Block verschieben"
+      onDragStartCapture={stopFieldDragStart}
     >
       <Group justify="space-between" wrap="nowrap" className={classes.header} gap="xs">
         <Group gap={8} wrap="nowrap" style={{ minWidth: 0 }}>
