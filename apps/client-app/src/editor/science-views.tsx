@@ -45,6 +45,14 @@ export function useLocalTask(id: string, saveMode: unknown): SciTaskApi {
       setValues(next);
       if (persist) write(id, next);
     },
+    setValues: (patch) => {
+      setChecked(false);
+      const next = { ...values, ...patch };
+      for (const k of Object.keys(next)) if (next[k] === "") delete next[k];
+      setValues(next);
+      if (persist) write(id, next);
+    },
+    scopeKey: "local",
     check: () => setChecked(true),
     clear: () => {
       setChecked(false);

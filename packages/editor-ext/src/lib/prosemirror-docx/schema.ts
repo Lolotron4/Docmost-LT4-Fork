@@ -49,6 +49,7 @@ import { chemEqToPlainText } from '../science/chemeq-utils';
 import { moleculeToPlainText } from '../science/molecule-utils';
 import { physCalcToPlainText } from '../science/physcalc-utils';
 import { circuitToPlainText } from '../circuit/circuit-model';
+import { networkToPlainText } from '../network/network-model';
 import { periodicToPlainText } from '../science/periodic';
 import { mindmapToLines } from '../mindmap/mindmap-utils';
 
@@ -518,6 +519,10 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
   },
   circuit(state, node) {
     state.text(circuitToPlainText(node.attrs as any), { bold: true });
+    state.closeBlock(node);
+  },
+  network(state, node) {
+    state.text(networkToPlainText(node.attrs as any), { bold: true });
     state.closeBlock(node);
   },
   periodic(state, node) {

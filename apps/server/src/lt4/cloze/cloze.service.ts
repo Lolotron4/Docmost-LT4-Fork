@@ -43,7 +43,7 @@ export type ClozeScope = 'person' | 'group' | 'all';
 // Aufgaben ("matching") teilen sich Tabelle und Speicherlogik; nur die
 // Auswertung unterscheidet sich.
 type ClozeNodeAttrs = {
-  blockType: 'cloze' | 'quiz' | 'matching' | 'plot' | 'mathtask' | 'chemeq' | 'physcalc' | 'molecule' | 'circuit';
+  blockType: 'cloze' | 'quiz' | 'matching' | 'plot' | 'mathtask' | 'chemeq' | 'physcalc' | 'molecule' | 'circuit' | 'network';
   clozeId?: string;
   quizId?: string;
   matchingId?: string;
@@ -368,7 +368,7 @@ export class ClozeService {
                 ? // Zufallszahlen hängen am Speicherschlüssel (Person/Gruppe/alle)
                   scoreMathTask(block as any, answers, r.scopeKey)
               : isScienceBlockType(block.blockType)
-                ? scoreScienceBlock(block.blockType, block, answers)
+                ? scoreScienceBlock(block.blockType, block, answers, r.scopeKey)
               : scoreCloze(block.text, answers, { caseSensitive: !!block.caseSensitive });
         const kind = kindOf(r.scopeKey);
         return {

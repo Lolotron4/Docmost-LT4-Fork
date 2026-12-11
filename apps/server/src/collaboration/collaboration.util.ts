@@ -86,6 +86,7 @@ import {
   Periodic,
   Mindmap,
   Circuit,
+  Network,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -203,6 +204,7 @@ export const tiptapExtensions = [
   Periodic,
   Mindmap,
   Circuit,
+  Network,
 ] as any;
 
 export const templateExtensions: Extensions = [

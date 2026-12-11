@@ -149,6 +149,18 @@ export function useSciTaskWeb(opts: {
     checked,
     readOnly,
     solutionOnly,
+    scopeKey,
+    setValues: (patch) => {
+      if (readOnly) return;
+      lastEdit.current = Date.now();
+      setChecked(false);
+      const next = { ...values, ...patch };
+      for (const k of Object.keys(next)) if (next[k] === "") delete next[k];
+      setValues(next);
+      const encoded = encodeSciAnswers(next);
+      if (!noSave) writeLocalAnswers(pageId, localScope, encoded);
+      debouncedPush(encoded);
+    },
     setValue: (key, value) => {
       if (readOnly) return;
       lastEdit.current = Date.now();

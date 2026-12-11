@@ -1,0 +1,442 @@
+/* LT4-Fork: Netzwerk-Simulator */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.toolSep {
+  width: 1px;
+  height: 22px;
+  background: var(--mantine-color-default-border);
+  margin: 0 4px;
+}
+
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.canvasWrap {
+  position: relative;
+  flex: 1 1 560px;
+  min-width: 0;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(#fbfcfd, #15171a);
+  overflow: auto;
+  max-height: 75vh;
+  outline: none;
+}
+
+.canvasWrap:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: light-dark(#1f2328, #e6e8eb);
+}
+
+.canvas text {
+  font-family: var(--mantine-font-family);
+  pointer-events: none;
+}
+
+.cableMode {
+  cursor: crosshair;
+}
+
+.device {
+  cursor: pointer;
+}
+
+.deviceBox {
+  fill: light-dark(#ffffff, #23262b);
+  stroke: light-dark(#adb5bd, #5c636e);
+  stroke-width: 1.2;
+}
+
+.deviceSelected .deviceBox {
+  stroke: var(--mantine-primary-color-filled);
+  stroke-width: 2.5;
+}
+
+.deviceCableStart .deviceBox {
+  stroke: var(--mantine-color-orange-filled);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+}
+
+.deviceWarn .deviceBox {
+  stroke: var(--mantine-color-orange-filled);
+}
+
+.deviceFail .deviceBox {
+  stroke: var(--mantine-color-red-filled);
+  stroke-width: 2.5;
+}
+
+.deviceIcon {
+  color: var(--mantine-primary-color-filled);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  fill: currentColor;
+}
+
+.addr {
+  font-size: 11px;
+  fill: light-dark(#495057, #adb5bd);
+  font-family: var(--mantine-font-family-monospace) !important;
+}
+
+.port {
+  font-size: 9.5px;
+  fill: light-dark(#868e96, #909296);
+}
+
+.link {
+  stroke: light-dark(#5c636e, #909296);
+  stroke-width: 2;
+}
+
+.linkWifi {
+  stroke: var(--mantine-color-cyan-filled);
+  stroke-dasharray: 6 5;
+}
+
+.linkTrunk {
+  stroke-width: 3.5;
+  stroke: var(--mantine-color-violet-filled);
+}
+
+.linkSelected {
+  stroke: var(--mantine-primary-color-filled);
+  stroke-width: 3.5;
+}
+
+.linkHit {
+  stroke: transparent;
+  stroke-width: 14px;
+  cursor: pointer;
+}
+
+.packet {
+  fill: var(--mantine-color-blue-filled);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.packetReply {
+  fill: var(--mantine-color-green-filled);
+}
+
+.failMark {
+  stroke: var(--mantine-color-red-filled);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.badge {
+  fill: var(--mantine-color-yellow-filled);
+}
+
+.panel {
+  flex: 1 0 300px;
+  max-width: 100%;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  padding: 8px 10px;
+  max-height: 75vh;
+  overflow: auto;
+  background: var(--mantine-color-body);
+}
+
+
+.panelSection + .panelSection {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.mono {
+  font-family: var(--mantine-font-family-monospace);
+}
+
+.terminal {
+  margin-top: 10px;
+  border-radius: var(--mantine-radius-sm);
+  background: #101317;
+  color: #d7dde4;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12.5px;
+  overflow: hidden;
+}
+
+.termHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #1d2228;
+  color: #aab4bf;
+}
+
+.termOut {
+  padding: 6px 10px;
+  max-height: 260px;
+  min-height: 70px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.termOk {
+  color: #69db7c;
+}
+
+.termErr {
+  color: #ff8787;
+}
+
+.termInfo {
+  color: #74c0fc;
+}
+
+.termDim {
+  color: #7d8792;
+}
+
+.termLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 6px;
+  border-top: 1px solid #252b31;
+}
+
+.termInput {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+}
+
+.termPrompt {
+  color: #ffd43b;
+  white-space: nowrap;
+}
+
+.warnList {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Vollbild (wie Schaltungssimulator) */
+.fullscreen {
+  position: fixed !important;
+  inset: 0;
+  z-index: 190;
+  margin: 0 !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--mantine-color-body);
+}
+
+.fullscreen .main {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fullscreen .canvasWrap {
+  max-height: none;
+  height: calc(100vh - 330px);
+  min-height: 300px;
+}
+
+.fullscreen .canvas {
+  height: 100%;
+}
+
+.fullscreen .panel {
+  max-height: calc(100vh - 330px);
+}
+
+/* Geräte aus der Leiste ziehen */
+.paletteItem {
+  cursor: grab;
+  touch-action: none;
+}
+
+.paletteGhost {
+  position: fixed;
+  z-index: 400;
+  width: 56px;
+  height: 48px;
+  margin: -24px 0 0 -28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1.5px solid var(--mantine-primary-color-filled);
+  background: var(--mantine-color-body);
+  color: var(--mantine-primary-color-filled);
+  opacity: 0.85;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.dropTarget {
+  outline: 2px dashed var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+/* Schrittmodus */
+.deviceStep .deviceBox {
+  stroke: var(--mantine-color-yellow-filled);
+  stroke-width: 3;
+}
+
+.packetArp {
+  fill: var(--mantine-color-orange-filled);
+}
+
+.steps {
+  margin-top: 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  padding: 8px 10px;
+  background: var(--mantine-color-body);
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stepKind {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
+}
+
+.stepKindArp {
+  background: var(--mantine-color-orange-light);
+  color: var(--mantine-color-orange-light-color);
+}
+
+.stepKindReply {
+  background: var(--mantine-color-green-light);
+  color: var(--mantine-color-green-light-color);
+}
+
+.stepKindFail {
+  background: var(--mantine-color-red-light);
+  color: var(--mantine-color-red-light-color);
+}
+
+.stepGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.frame {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.frameLayer {
+  padding: 4px 8px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.frameLayer:first-child {
+  border-top: 0;
+}
+
+.frameL2 {
+  background: light-dark(#eef4ff, #1b2433);
+}
+
+.frameL3 {
+  background: light-dark(#eefaf1, #1a2a20);
+}
+
+.frameArp {
+  background: light-dark(#fff4e6, #33261a);
+}
+
+.frameLayerTitle {
+  font-weight: 700;
+  font-size: 11px;
+  opacity: 0.75;
+  margin-bottom: 2px;
+}
+
+.frameRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.frameRow code,
+.tableMini code {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11.5px;
+}
+
+.tableMini {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.tableMini th,
+.tableMini td {
+  text-align: left;
+  padding: 1px 6px 1px 0;
+}
+
+.tableMini th {
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.stepTermBtn {
+  margin-left: auto;
+}
+
+.fullscreen .withSteps .canvasWrap {
+  height: calc(100vh - 640px);
+}
+
+.fwRule {
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--mantine-color-default-border);
+}

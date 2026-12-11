@@ -7,7 +7,7 @@
         <a href="docs/lt4"><strong>Anleitungen</strong></a> |
         <a href="https://github.com/Lolotron4/Docmost-LT4-Fork/releases/tag/client-latest"><strong>Client-App herunterladen</strong></a>
     </p>
-    <p><b>LT4-Docs v1.33.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.19.0</p>
+    <p><b>LT4-Docs v1.34.0</b> · basiert auf Docmost v0.98.0 · Client-App v0.20.0</p>
 </div>
 <br />
 
@@ -22,6 +22,10 @@ Dazu kommen eigene Funktionen, vor allem für den Einsatz in der Schule (Übunge
 für private Notizen und für kleine Teams wie ein Minecraft-Serverteam.
 
 Die Versionsnummer von LT4-Docs steht in den Einstellungen unter der Docmost-Version.
+
+## Neu in v1.34.0
+
+- **Netzwerk-Simulator** (Lernfeld 5): PCs, Server, Switches, Router, Access Points und Internet verkabeln, IP-Adressen, Subnetzmasken, Gateway, DNS, DHCP und Routen einstellen, mit `ping`, `tracert`, `ipconfig` und `nslookup` in der Konsole testen – mit animierten Paketen und Erklärung, warum etwas nicht klappt. Ping Schritt für Schritt mit Frames, ARP und Switch-Tabellen. Aufgaben: Subnetting (auch mit Zufallszahlen je Person), VLSM, „Erreichbarkeit herstellen“ und „Ping vorhersagen“ (auch für TCP-Ports). NAT, Portweiterleitung und Dienste mit `curl`/`telnet`. Erweitert (ab 2. Lehrjahr): VLANs, Router-on-a-Stick, IPv6 mit SLAAC und Firewall-Regeln ([Anleitung](docs/lt4/netzwerk-simulator.md))
 
 ## Neu in v1.33.0
 
@@ -107,6 +111,7 @@ oder gar nicht gespeichert werden; Schreibberechtigte sehen eine Ergebnisübersi
 | Programmieraufgaben | Code-Block mit Testfällen (Eingaben, erwartete Ausgabe, Prüfcode), versteckten Tests, Musterlösung, Abgabe pro Person/Gruppe, „Alle prüfen“, Feedback und Punkten in der Notenübersicht | [programmieraufgaben.md](docs/lt4/programmieraufgaben.md) |
 | Rechenaufgaben | Feste Aufgaben oder Zufallszahlen (jede Person eigene Zahlen), automatische Prüfung | [rechenaufgaben.md](docs/lt4/rechenaufgaben.md) |
 | Schaltungssimulator | Stromkreise und Logikschaltungen live simulieren (Stromfluss, Messgeräte, 74xx-Bausteine, eigene Bausteine als Bibliothek), Aufgaben „Größe berechnen“, „Ausgang bestimmen“ und Wahrheitstabelle | [schaltungssimulator.md](docs/lt4/schaltungssimulator.md) |
+| Netzwerk-Simulator | Netze aufbauen und konfigurieren (IPv4, DHCP, DNS, Routing), Konsole mit ping/tracert, Aufgaben zu Subnetting und Erreichbarkeit; erweitert mit VLANs und IPv6 | [netzwerk-simulator.md](docs/lt4/netzwerk-simulator.md) |
 | Reaktionsgleichung | Gleichungen schön gesetzt, Atombilanz, automatisches Ausgleichen, molare Massen, Stoffmengen-Rechner und Aufgabe „Koeffizienten eintragen“ | [chemie-physik.md](docs/lt4/chemie-physik.md) |
 | Molekül | Strukturformel aus Stoffliste, Name (PubChem) oder SMILES, mit Summenformel und molarer Masse; Aufgabe „Name“ oder „Summenformel“ | [chemie-physik.md](docs/lt4/chemie-physik.md) |
 | Physik-Formel | Formelrechner mit Einheiten (jede Größe gesucht), Einheitenrechner, über 20 Formelvorlagen, Aufgaben mit Toleranz | [chemie-physik.md](docs/lt4/chemie-physik.md) |
