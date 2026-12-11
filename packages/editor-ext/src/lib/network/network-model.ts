@@ -573,7 +573,7 @@ export function freeNetPort(dev: NetDevice, links: NetLink[], other?: NetDevice)
   if (dev.type === 'ap' && other && NET_WIFI_TYPES.includes(other.type)) return -1;
   const used = new Set(links.flatMap((l) => [l.a === dev.id ? l.ap : null, l.b === dev.id ? l.bp : null]).filter((x) => x !== null));
   const n = netPortCount(dev);
-  for (let i = 0; i < n; i++) if (!used.has(i) && (dev.type === 'switch' || isPhysIface(dev.ifaces[i]))) return i;
+  for (let i = 0; i < n; i++) if (!used.has(i) && (isNetL2(dev.type) || isPhysIface(dev.ifaces[i]))) return i;
   return null;
 }
 

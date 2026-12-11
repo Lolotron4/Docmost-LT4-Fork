@@ -20,6 +20,8 @@ import {
   parseIp,
   traceroute,
   pingSteps,
+  freeNetPort,
+  newNetDevice,
   vlsmPlan,
   type NetDevice,
 } from '@docmost/editor-ext';
@@ -266,3 +268,16 @@ describe('LT4 Netzwerk-Simulator – Zufallszahlen und VLSM', () => {
 function ipToStr(n: number) {
   return [24, 16, 8, 0].map((b) => (n >>> b) & 255).join('.');
 }
+
+describe('LT4 Netzwerk-Simulator – Verkabeln', () => {
+  it('Access Point: LAN-Port frei, auch wenn schon Geräte per WLAN verbunden sind', () => {
+    const ap = newNetDevice('ap', 100, 100, 'AP1');
+    const lap = newNetDevice('laptop', 200, 100, 'Laptop1');
+    const r = newNetDevice('router', 300, 100, 'Router1');
+    const wifi = { id: 'l1', a: lap.id, ap: 0, b: ap.id, bp: freeNetPort(ap, [], lap)!, wifi: true };
+    expect(wifi.bp).toBe(-1);
+    expect(freeNetPort(ap, [wifi], r)).toBe(0);
+    const lan = { id: 'l2', a: ap.id, ap: 0, b: r.id, bp: 0 };
+    expect(freeNetPort(ap, [wifi, lan], r)).toBeNull();
+  });
+});
